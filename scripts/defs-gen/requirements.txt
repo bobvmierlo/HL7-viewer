@@ -1,0 +1,2 @@
+# Pinned so that generated definitions are reproducible.
+hl7apy==1.3.5

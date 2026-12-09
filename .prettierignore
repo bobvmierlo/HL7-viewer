@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+packages/hl7v2-defs/data/
+dist/
+dev-dist/
+docs/

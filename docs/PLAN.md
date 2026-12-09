@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v3) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v3) · Fase 0 gereed (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
@@ -86,13 +86,14 @@ Elke melding heeft: exact pad (`PID-3[2].1`), positie in de tekst (klik → spri
 |---|---|
 | Volledig statische site, geen server-side code | Er is niets dat berichten kán ontvangen |
 | CSP: `default-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; img-src 'self' blob: data:; frame-src blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'` | Zelfs een bug of gecompromitteerde dependency kan niet naar derden sturen |
-| Service worker precachet álle assets incl. definities | Na eerste bezoek geen netwerkverkeer meer nodig; volledig offline (PWA) |
+| Service worker precachet álle assets incl. definities; definities worden bij het opstarten geladen, niet pas bij plakken | Na eerste bezoek geen netwerkverkeer meer nodig; volledig offline (PWA) |
 | Geen externe CDN's, fonts, analytics- of trackingscripts | Geen enkele third-party request (zie §4.1) |
 | `spellcheck="false"`, `autocomplete="off"`, `autocorrect="off"` op invoervelden | Chrome/Edge "uitgebreide spellingcontrole" stuurt tekst naar Google/Microsoft |
 | Waarschuwing bij gedetecteerde browserextensies die tekstvelden lezen (best effort) + uitleg in FAQ | Extensies (bv. Grammarly) vallen buiten onze controle |
 | Standaard **niets** opslaan; opt-in lokale geschiedenis in IndexedDB met "alles wissen" | Gedeelde werkplekken in ziekenhuizen |
 | Geen "deel via link" met berichtinhoud (of alleen na anonimiseren, in `#fragment`, met waarschuwing) | URL's belanden in historie, proxylogs, chatapps |
 | PII-detectie: banner "Dit lijkt echte patiëntdata (geldig BSN gevonden)" + knop Anonimiseren | Bewustwording bij per ongeluk plakken |
+| Trusted Types (`require-trusted-types-for 'script'`) met één beleid dat alleen `/sw.js` toestaat | DOM-XSS onmogelijk maken |
 | `Referrer-Policy: no-referrer`, `Permissions-Policy` restrictief, `X-Content-Type-Options: nosniff`, COOP/CORP | Standaard hardening |
 | Lockfile, Dependabot, minimale dependencies, SRI/reproducible builds, SBOM | Supply-chain risico beperken |
 | Zichtbare "0 netwerkverzoeken"-indicator + Playwright-test die dit afdwingt | Verifieerbaar voor gebruikers én in CI |
@@ -155,7 +156,7 @@ Beoordeling (licenties nog formeel na te lopen vóór publicatie; zie `THIRD_PAR
 | Bron | Inhoud | Licentie | Gebruik |
 |---|---|---|---|
 | **hl7apy** (Python, CRS4) | Berichtstructuren, groepen, segmenten, velden, datatypes voor **v2.1 t/m 2.8.2** | MIT | **Primaire bron** voor structuren 2.1–2.8.2: generator leest de Python-modules en schrijft JSON |
-| **HL7 Terminology (THO)** – CodeSystems `v2-0001` … | Alle HL7-gedefinieerde v2-tabellen met waarden en (deels) NL-vertalingen | Creative Commons public domain / CC0 | **Primaire bron** voor tabellen en tabelwaarden |
+| **HL7 Terminology (THO)** – CodeSystems `v2-0001` … | Alle HL7-gedefinieerde v2-tabellen met waarden (geen NL-vertalingen; wel o.a. Duits) | Creative Commons public domain / CC0 | **Primaire bron** voor tabellen en tabelwaarden |
 | **HL7 v2+ / v2.9.1 vocabulary IG** (`hl7.v2plus`, `hl7.v2.uv.terminology.v291`) | v2.9/2.9.1-inhoud als FHIR-resources | CC0 (vocabulary IG), v2+ zelf HL7-licentie | Bron voor **v2.9.x**; controleren of structuren machine-leesbaar zijn |
 | **HL7 v2-to-FHIR IG** | Mappings segment/datatype → FHIR | CC0 (HL7 IG) | Fase 6 (v2→FHIR) |
 | HL7 International standaarddocumenten / HL7 v2 database | De officiële bron | Gratis te gebruiken voor implementatie; **herpubliceren van de publicatie zelf niet zonder licentie** | Referentie/controle; geen teksten kopiëren. Veldnamen/structuren zijn feitelijke data, uitgebreide beschrijvingen schrijven we zelf |
@@ -275,3 +276,27 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 - [ ] Import van HL7 conformance profiles (XML) uit IGAMT/Caristix-exports.
 - [ ] Desktop-wrapper (Tauri) naast de offline single-file build.
 - [ ] Extra interfacetalen naast NL/EN.
+
+## 13. Voortgang
+
+### Fase 0 – fundament (gereed)
+- Monorepo (pnpm workspaces): `apps/web`, `packages/core`, `packages/hl7v2-defs`, `scripts/defs-gen`.
+- Webapp: React 19 + Vite + Tailwind, NL/EN (i18next), PWA (offline), netwerkindicator, eerste
+  berichtweergave (versie, type, structuur, segmenten) als voorproef.
+- Beveiliging: `_headers` met strikte CSP, Trusted Types, Permissions-Policy, HSTS e.d.; ESLint-regel die
+  `fetch`/`XMLHttpRequest`/`WebSocket`/`sendBeacon` in app-code verbiedt.
+- Definitiegenerator: hl7apy 1.3.5 + HL7 Terminology 7.5.0 (checksum gepind) → v2.5.1: 151 segmenten,
+  213 berichtstructuren, 475 tabellen; 84 kB gzip.
+- Tests: Vitest (formaatdetectie, definities, voorproef) en Playwright (geen enkel verzoek na laden/plakken,
+  verzoek naar ander domein wordt geblokkeerd, CSP zonder overtredingen, offline werking, taalwissel).
+- CI (GitHub Actions): format, lint, typecheck, unit, build, e2e + controle dat definitie-JSON reproduceerbaar is.
+  Dependabot voor npm, Actions en pip. Deploy-instructies in `docs/DEPLOY.md`.
+
+### Bekende hiaten in de bronnen (op te lossen in fase 1–2)
+- **Trigger-event → berichtstructuur** (bv. `ADT^A04` → `ADT_A01`) staat niet in hl7apy; nu wordt MSH-9.3
+  gebruikt of `TYPE_EVENT` afgeleid. Bron zoeken (v2+ / tabel 0354-documentatie) of handmatig mappen.
+- **Maximale veldlengtes** ontbreken in hl7apy.
+- **Segmentnamen** (bv. "Patient Identification") en optionaliteit van componenten ontbreken.
+- Veldnamen worden afgeleid uit hl7apy-namen (`DATE_TIME_OF_BIRTH` → "Date Time of Birth"); leestekens
+  zoals `/` gaan verloren.
+- 128 tabellen (meestal gebruikerstabellen) hebben geen naam, 821 van 4892 codes geen omschrijving.

@@ -1,0 +1,51 @@
+{
+  "app": {
+    "title": "HL7 Viewer",
+    "tagline": "Parse and validate HL7 v2 messages, entirely in your browser."
+  },
+  "privacy": {
+    "badge": "100% local",
+    "requests_zero": "0 network requests since load",
+    "requests_other": "{{count}} network requests since load",
+    "requests_one": "1 network request since load",
+    "explanation": "Your message never leaves your computer. There is no server that receives anything, and the browser technically blocks every request to other websites. After the first visit this tool also works offline."
+  },
+  "input": {
+    "label": "HL7 message",
+    "placeholder": "Paste an HL7 v2 message here (starts with MSH|^~\\&|...)",
+    "clear": "Clear",
+    "example": "Load example"
+  },
+  "status": {
+    "loading": "Loading definitions…",
+    "ready": "Ready: HL7 v{{versions}} available",
+    "empty": "No input yet.",
+    "format": "Format",
+    "formats": {
+      "hl7v2": "HL7 v2",
+      "fhir-json": "FHIR (JSON) — support coming later",
+      "fhir-xml": "FHIR (XML) — support coming later",
+      "unknown": "Unknown format"
+    }
+  },
+  "preview": {
+    "title": "First look",
+    "note": "Preliminary view. Full parsing and validation follow in the next phase.",
+    "version": "Version",
+    "messageType": "Message type",
+    "structure": "Message structure",
+    "unknownStructure": "unknown",
+    "noDefinitions": "no definitions for this version (coming)",
+    "segments": "Segments",
+    "fields": "{{count}} fields",
+    "known": "known in v{{version}}",
+    "unknownSegment": "unknown segment",
+    "zSegment": "Z-segment (local)"
+  },
+  "footer": {
+    "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
+    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. Use does not constitute endorsement by HL7.",
+    "sources": "Definitions: hl7apy (MIT) and HL7 Terminology (CC0).",
+    "language": "Language"
+  }
+}
