@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v2) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v3) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
@@ -17,7 +17,8 @@ SmartHL7 Message Viewer, maar met een harde privacygarantie.
    Validatiefouten zijn meldingen, geen blokkades.
 3. **Alle v2-versies en varianten:** 2.1 t/m 2.9 (incl. 2.3.1, 2.5.1, 2.8.x), batches, Z-segmenten,
    afwijkende scheidingstekens, MLLP-framing, verschillende regeleinden en tekensets.
-4. **Nederlandse afwijkingen als eersteklas burger** via een laag van profielen (HL7 NL / IHE NL / leverancier / eigen site).
+4. **Nederlandse afwijkingen** voor zover gebaseerd op de standaard zelf (BSN, FN-namen, SAD-adressen, NL-regels) via een
+   profielenlaag; Nederlandse Z-segmenten en leveranciersprofielen staan op de nice-to-have-lijst (§12).
 5. **Open source en verifieerbaar** (Apache 2.0, al in de repo): iedereen kan controleren dat er niets wordt verstuurd.
 6. **Uitbreidbaar naar FHIR** zonder herbouw: de kern is formaat-agnostisch opgezet.
 
@@ -64,7 +65,7 @@ anonimiseren met één klik, vergelijken van berichten, en later FHIR + v2→FHI
    (MSH-9.3 of afgeleid uit event via de versiedefinities).
 3. **Veldniveau**: verplichte velden, max. (conformance)lengte, herhaalbaarheid, datatypeformaat
    (DT/DTM/TS, NM, SI, ID/IS tegen tabel, CWE/CE-opbouw, XPN/XAD/XCN-componenten).
-4. **Profielen** (conformance profiles): NL-nationaal, IHE-profielen (bv. PAM/PIX/PDQ), leverancier en eigen site.
+4. **Profielen** (conformance profiles): NL-basisprofiel en eigen (site-)profielen die gebruikers zelf importeren.
 5. **Semantische regels**: BSN 11-proef, AGB-codeformaat, Nederlandse postcode, datum-in-toekomst, MSH-10 uniek
    binnen batch, consistentie tussen velden.
 
@@ -84,9 +85,9 @@ Elke melding heeft: exact pad (`PID-3[2].1`), positie in de tekst (klik → spri
 | Maatregel | Waarom |
 |---|---|
 | Volledig statische site, geen server-side code | Er is niets dat berichten kán ontvangen |
-| CSP: `default-src 'self'; connect-src 'self' https://stats.<domein>; script-src 'self'; object-src 'none'; img-src 'self' blob: data:; frame-src blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'` | Zelfs een bug of gecompromitteerde dependency kan niet naar derden sturen |
+| CSP: `default-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; img-src 'self' blob: data:; frame-src blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'` | Zelfs een bug of gecompromitteerde dependency kan niet naar derden sturen |
 | Service worker precachet álle assets incl. definities | Na eerste bezoek geen netwerkverkeer meer nodig; volledig offline (PWA) |
-| Geen externe CDN's, fonts of analytics-scripts van derden | Geen third-party requests; statistiek alleen via eigen, inhoudsloze tellers (zie §4.1) |
+| Geen externe CDN's, fonts, analytics- of trackingscripts | Geen enkele third-party request (zie §4.1) |
 | `spellcheck="false"`, `autocomplete="off"`, `autocorrect="off"` op invoervelden | Chrome/Edge "uitgebreide spellingcontrole" stuurt tekst naar Google/Microsoft |
 | Waarschuwing bij gedetecteerde browserextensies die tekstvelden lezen (best effort) + uitleg in FAQ | Extensies (bv. Grammarly) vallen buiten onze controle |
 | Standaard **niets** opslaan; opt-in lokale geschiedenis in IndexedDB met "alles wissen" | Gedeelde werkplekken in ziekenhuizen |
@@ -94,35 +95,20 @@ Elke melding heeft: exact pad (`PID-3[2].1`), positie in de tekst (klik → spri
 | PII-detectie: banner "Dit lijkt echte patiëntdata (geldig BSN gevonden)" + knop Anonimiseren | Bewustwording bij per ongeluk plakken |
 | `Referrer-Policy: no-referrer`, `Permissions-Policy` restrictief, `X-Content-Type-Options: nosniff`, COOP/CORP | Standaard hardening |
 | Lockfile, Dependabot, minimale dependencies, SRI/reproducible builds, SBOM | Supply-chain risico beperken |
-| Zichtbare netwerkindicator ("0 bytes berichtdata verstuurd") + Playwright-test die dit afdwingt | Verifieerbaar voor gebruikers én in CI |
+| Zichtbare "0 netwerkverzoeken"-indicator + Playwright-test die dit afdwingt | Verifieerbaar voor gebruikers én in CI |
 
 Aanvullend: downloadbare **single-file/offline variant** (één HTML of zip) en later een desktop-wrapper (Tauri)
 voor organisaties die niets van internet willen laden; dit dekt de use-case van de SmartHL7-clientapplicatie.
 
 **Hosting (besloten): Cloudflare Pages.** Gratis voor statische sites, wereldwijd CDN, HTTP-headers via
-`_headers`, preview-deploys per branch/PR, en ingebouwde server-side verkeersstatistiek zonder script.
+`_headers` en preview-deploys per branch/PR. Vereist alleen een gratis Cloudflare-account voor de hosting zelf.
 GitHub Pages valt af: geen eigen headers (CSP alleen via `<meta>`, zonder `frame-ancestors`).
 Netlify is een gelijkwaardig alternatief als Cloudflare om organisatorische redenen niet kan.
 
-### 4.1 Statistieken (besloten: ja, privacyvriendelijk)
-Twee lagen, beide zonder cookies, zonder toestemmingsbanner (AVG/Telecomwet) en zónder berichtinhoud:
-
-1. **Bezoekersaantallen – server-side** via Cloudflare (pagina's, landen, verwijzers, browsers). Er draait geen
-   script in de pagina; dit komt uit de CDN-logs.
-2. **Gebruik van functies – anonieme tellers** via **Plausible** (open source, EU-gehost of zelf gehost op
-   `stats.<domein>`). We laden níet hun script, maar sturen met een eigen mini-functie (± 20 regels) alleen
-   events uit een vaste lijst, bv.:
-   - `parse` met eigenschappen `versie` (2.3/2.5.1/…), `berichttype` (ADT^A01), `aantal_berichten` (bucket 1/2–10/>10);
-   - `feature_used` (`anonymize`, `diff`, `export_json`, `nl_profile`, …);
-   - `validation_result` (`ok` / `warnings` / `errors`).
-
-   Waarden komen uit een **allowlist in de code** (nooit vrije tekst uit het bericht). Z-segmentnamen of
-   leveranciersgegevens worden niet verstuurd. Een unittest controleert dat de event-payload alleen
-   enum-waarden bevat, en de Playwright-test controleert dat geen enkel request berichtdata bevat.
-3. Gebruikers kunnen tellers met één schakelaar uitzetten (en `Do Not Track`/`Global Privacy Control` wordt
-   gerespecteerd). De privacyverklaring somt exact op wat er geteld wordt.
-
-Alternatief als je geen extern account wilt: GoatCounter (open source, gratis voor niet-commercieel gebruik).
+### 4.1 Statistieken (besloten: geen)
+Geen statistieken of tellers in de pagina: geen betaalde diensten, geen extra accounts, geen extra code die
+netwerkverkeer kan veroorzaken. Daarmee kan de site eerlijk claimen dat er na het laden **nul** verzoeken zijn.
+Wie inzicht wil in gebruik, kan dat via GitHub (stars, issues) of later heroverwegen.
 
 ## 5. Architectuur
 
@@ -134,10 +120,10 @@ monorepo (pnpm workspaces, TypeScript strict)
 │   ├── hl7v2-defs/      gegenereerde JSON-definities per versie (segmenten, velden, datatypes,
 │   │                    tabellen, berichtstructuren), lazy per versie geladen
 │   ├── hl7v2-validator/ validatielagen + regelengine
-│   ├── profiles/        profielformaat + meegeleverde profielen (nl-nationaal, ihe-pam-nl, …)
+│   ├── profiles/        profielformaat + meegeleverde profielen (nl-basis, later meer)
 │   ├── tools/           anonimiseren, diff, ACK, JSON/XML-conversie
 │   └── fhir-*/          (fase 5) parser, validator, v2→FHIR-mapping
-├── apps/web/            UI (Vite + React/Svelte), Web Worker, PWA
+├── apps/web/            UI (Vite + React), Web Worker, PWA
 └── scripts/defs-gen/    generator die bronbestanden omzet naar hl7v2-defs
 ```
 
@@ -184,31 +170,29 @@ Beoordeling (licenties nog formeel na te lopen vóór publicatie; zie `THIRD_PAR
 **Nederlandse bronnen**
 - **Nictiz / DECOR** – HL7v2 implementatiegidsen voor laboratoriumuitwisseling (Lab2Lab, Lab2PublicHealth),
   i.s.m. IHE NL, NVKC, NVMM en RIVM → eerste concrete NL-profielen (ORU/OML).
-- **IHE Nederland** – nationale extensies op IHE-profielen (o.a. PAM/ZBE, PIX/PDQ).
 - **zibs / Nictiz** (Nl.zorg.Patient, BSN-regels conform Wbsn-z) → semantische regels en codes
   (naamgebruik, geslacht, adres), ook herbruikbaar voor FHIR (nl-core).
 - **HL7 Nederland** – historische v2.x NL-afspraken (FN/SAD-gebruik, NL-tabellen); opvragen bij de vereniging.
-- **Praktijk**: geanonimiseerde berichten uit HiX-/Epic-/Cloverleaf-/labkoppelingen → leveranciersprofielen
-  en het testcorpus. Hier kun je zelf het meest bijdragen.
+- **Nederlandse Z-segmenten**: geen goede openbare bron gevonden → uitgesteld, zie §12 (nice to have).
 
 **Gekozen combinatie**: structuren uit **hl7apy** (2.1–2.8.2) + tabellen uit **THO** + v2.9.x uit **v2+/vocabulary IG**,
 kruisgecontroleerd tegen `hl7v2-dictionary`/HAPI in een CI-test die verschillen rapporteert.
-NL-profielen bouwen we zelf op basis van Nictiz/IHE NL-publicaties en praktijkberichten.
+Het NL-basisprofiel bouwen we zelf op basis van de standaard (FN/SAD), Nictiz-publicaties en de zibs.
 
 ### 5.3 Profielsysteem (basis voor NL-varianten)
 Een profiel is een JSON/YAML-overlay op de basisversie:
 - velden extra verplicht/verboden maken, lengtes/datatypes aanpassen, tabellen uitbreiden of vervangen;
 - Z-segmenten definiëren (naam, velden, plaats in structuur);
 - extra regels (bv. "PID-3 moet een identifier met `NLMINBIZA`/`NNNLD` bevatten");
-- profielen stapelen: **standaard → nationaal (NL) → IHE → leverancier → eigen site**.
+- profielen stapelen: **standaard → NL-basis → eigen site** (later uitbreidbaar met IHE/leverancier, zie §12).
 
 Gebruikers kunnen eigen profielen importeren/exporteren; die worden alleen lokaal bewaard (opt-in).
 Later: import van HL7 conformance profiles (XML) en Caristix-/IGAMT-exporten.
 
 ## 6. Nederlandse afwijkingen (eerste inventarisatie)
 
-Te valideren met HL7 Nederland-publicaties, IHE NL en praktijkberichten (geanonimiseerd!) uit
-o.a. HiX-, Epic-, Cloverleaf- en labomgevingen.
+Alleen onderwerpen die uit de standaard zelf of uit openbare NL-bronnen (Nictiz/zibs) volgen.
+Nederlandse Z-segmenten zijn bewust buiten scope gelaten (§12).
 
 | Onderwerp | NL-specifiek | Ondersteuning in tool |
 |---|---|---|
@@ -217,7 +201,7 @@ o.a. HiX-, Epic-, Cloverleaf- en labomgevingen.
 | Adres | **SAD** (straat / straatnaam / huisnummer) + huisnummertoevoeging, postcode `1234 AB` | Uitsplitsen, postcodecontrole |
 | Zorgverleners | AGB-code (Vektis), UZI-nummer, BIG-nummer in XCN/PRD | Identifiertype herkennen + formaatcontrole |
 | Verzekering | UZOVI-code, polisnummer in IN1 | Herkennen, tabel UZOVI (indien licentie toestaat) |
-| Z-/IHE-segmenten | o.a. ZBE (movement, IHE PAM), leveranciersspecifieke Z-segmenten | Definities via NL/IHE- en leveranciersprofielen |
+| Z-segmenten (algemeen) | Onbekende Z-segmenten | Generiek tonen (velden/componenten genummerd), geen foutmelding; gebruiker kan zelf namen toekennen via eigen profiel |
 | Codesystemen | NHG-labcodes, LOINC, SNOMED CT, G-standaard (Z-index) in CWE | Codesysteem herkennen en benoemen (geen online lookup) |
 | Datums | Onvolledige geboortedatums (onbekende dag/maand) | Tolerante parsing met specifieke melding |
 | Tekenset | Vaak 8859/1, regelmatig UTF-8/1252-mix (accenten in namen) | Detectie + waarschuwing |
@@ -230,8 +214,7 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
   pre-commit check op geldige BSN's).
 - **Property-based tests** (fast-check): parse → serialize is identiek (round-trip), parser crasht nooit.
 - **Corpus-tests**: honderden voorbeeldberichten over alle versies/types met verwachte meldingen (snapshot).
-- **Playwright e2e**: kernflows + test die faalt als er na het plakken een request is naar iets anders dan de
-  statistiek-endpoint, of als een request (ook naar statistiek) berichtinhoud bevat.
+- **Playwright e2e**: kernflows + test die faalt als er na het plakken ook maar één netwerkverzoek is.
 - Performance-budget: bericht van 1 MB < 300 ms parse; bundle initieel < 300 kB gz (definities lazy).
 - Toegankelijkheid (WCAG 2.2 AA) en CI met lint/typecheck/test/build bij elke PR.
 
@@ -242,7 +225,7 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 | **0. Fundament** (1–2 wk) | Monorepo, CI, CSP/headers, hosting, PWA-skelet, definitiegenerator-proef (v2.5.1) | Lege maar "privacy-dichte" site online |
 | **1. MVP viewer** (3–4 wk) | Tolerante parser, editor met highlighting/hover, boom + grid, detailpaneel, meerdere berichten, v2.3–2.5.1 definities | Bruikbaar alternatief voor hl7viewer.com |
 | **2. Validatie** (3–4 wk) | Lagen 1–3, alle versies 2.1–2.9, meldingenpaneel, berichtstructuur-matching | Volwaardige validator |
-| **3. NL & profielen** (3–4 wk) | Profielengine, NL-nationaal profiel, IHE PAM NL, BSN/AGB/postcode-regels, FN/SAD-weergave, eigen profielen importeren | Onderscheidend voor NL-markt |
+| **3. NL & profielen** (3–4 wk) | Profielengine, NL-basisprofiel, BSN/AGB/postcode-regels, FN/SAD-weergave, eigen profielen importeren | Onderscheidend voor NL-markt |
 | **4. Gereedschap** (3–4 wk) | Anonimiseren, PII-banner, diff, bewerken, ACK, JSON/XML-export, offline single-file build | Productierijp v1.0 |
 | **5. FHIR** | FHIR JSON/XML parser en viewer, validatie tegen StructureDefinitions (lokaal), Nictiz nl-core/zib-packages, FHIRPath | FHIR-viewer |
 | **6. Brug v2↔FHIR** | v2→FHIR-mapping (HL7 v2-to-FHIR IG) in de browser | Uniek totaalpakket |
@@ -270,17 +253,25 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 |---|---|
 | UI-framework | React + TypeScript + Vite (Tailwind, Radix UI, CodeMirror 6, i18next) |
 | Hosting | Cloudflare Pages |
-| Statistieken | Ja: Cloudflare server-side + inhoudsloze event-tellers via Plausible (opt-out mogelijk) |
+| Statistieken | Geen (geen betaalde diensten of extra accounts) |
 | Interface-taal | Nederlands en Engels |
+| NL Z-segmenten | Uitgesteld → nice to have (§12) |
 | Definitiebronnen | hl7apy (structuren) + HL7 THO (tabellen) + v2+ (2.9.x); Caristix/hl7.eu alleen handmatige naslag |
 
 ### Nog open
-1. Domeinnaam (rekening houden met HL7®-merkrecht, zie §9).
-2. Plausible: EU-cloud (betaald, geen beheer) of zelf hosten?
-3. Toegang tot NL-specificaties van HL7 Nederland / IHE NL en geanonimiseerde praktijkberichten.
+1. Domeinnaam: nog te bepalen (rekening houden met HL7®-merkrecht, zie §9). Tot die tijd draait de site op
+   het gratis `*.pages.dev`-adres van Cloudflare.
 
 ## 11. Eerstvolgende stappen
-1. Openstaande punten uit §10 afronden.
-2. Fase 0 opzetten: monorepo, CI, hosting met headers, PWA-skelet.
-3. Definitiegenerator bouwen op hl7apy + THO voor v2.5.1 als proef en de bundlegrootte meten.
-4. Corpus van synthetische testberichten (incl. NL-varianten) aanleggen.
+1. Fase 0 opzetten: monorepo, CI, hosting met headers, PWA-skelet.
+2. Definitiegenerator bouwen op hl7apy + THO voor v2.5.1 als proef en de bundlegrootte meten.
+3. Corpus van synthetische testberichten (incl. NL-basisvarianten) aanleggen.
+
+## 12. Todo-lijst: nice to have
+- [ ] **Nederlandse Z-segmenten**: definities en weergave van gangbare NL Z-segmenten (zodra er een goede bron is,
+      bv. via HL7 Nederland of geanonimiseerde praktijkberichten).
+- [ ] **IHE-profielen met NL-extensies** (PAM incl. ZBE, PIX/PDQ).
+- [ ] **Leveranciersprofielen** (HiX, Epic, Cloverleaf-sites, labsystemen) als meegeleverde profielen.
+- [ ] Import van HL7 conformance profiles (XML) uit IGAMT/Caristix-exports.
+- [ ] Desktop-wrapper (Tauri) naast de offline single-file build.
+- [ ] Extra interfacetalen naast NL/EN.
