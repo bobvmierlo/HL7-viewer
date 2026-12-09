@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "pnpm --filter @hl7-viewer/web e2e",
-    "defs": "cd scripts/defs-gen && python3 generate.py --versions 2.5.1 --out ../../packages/hl7v2-defs/data"
+    "defs": "pnpm --filter @hl7-viewer/defs-gen generate"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

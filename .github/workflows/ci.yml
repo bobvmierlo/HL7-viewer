@@ -34,9 +34,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.13'
-      - run: pip install -r scripts/defs-gen/requirements.txt
-      - run: python scripts/defs-gen/generate.py --versions 2.5.1 --out packages/hl7v2-defs/data
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm defs
       - run: git diff --exit-code packages/hl7v2-defs/data

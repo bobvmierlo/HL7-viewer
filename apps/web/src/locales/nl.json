@@ -18,7 +18,7 @@
   },
   "status": {
     "loading": "Definities laden…",
-    "ready": "Klaar: HL7 v{{versions}} beschikbaar",
+    "ready": "Klaar: definities voor HL7 v{{first}} t/m v{{last}} geladen",
     "empty": "Nog geen invoer.",
     "format": "Formaat",
     "formats": {
@@ -28,24 +28,83 @@
       "unknown": "Onbekend formaat"
     }
   },
-  "preview": {
-    "title": "Eerste blik",
-    "note": "Voorlopige weergave. Volledige ontleding en validatie volgen in de volgende fase.",
-    "version": "Versie",
-    "messageType": "Berichttype",
-    "structure": "Berichtstructuur",
-    "unknownStructure": "onbekend",
-    "noDefinitions": "geen definities voor deze versie (volgt)",
-    "segments": "Segmenten",
-    "fields": "{{count}} velden",
-    "known": "bekend in v{{version}}",
-    "unknownSegment": "onbekend segment",
-    "zSegment": "Z-segment (lokaal)"
-  },
   "footer": {
     "disclaimer": "Ontwikkelaarstool, geen medisch hulpmiddel. Aan de validatie kunnen geen rechten worden ontleend.",
     "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. Gebruik betekent geen goedkeuring door HL7.",
-    "sources": "Definities: hl7apy (MIT) en HL7 Terminology (CC0).",
+    "sources": "Definities: hl7v2-dictionary (BSD-3-Clause), afgeleid van de HL7 v2-schema’s.",
     "language": "Taal"
+  },
+  "summary": {
+    "messageType": "Berichttype",
+    "event": "Gebeurtenis",
+    "structure": "Structuur",
+    "controlId": "Control-ID",
+    "version": "Versie",
+    "processingId": "Verwerking",
+    "timestamp": "Tijdstip",
+    "sending": "Verzender",
+    "receiving": "Ontvanger",
+    "segments": "Segmenten",
+    "definitions": "Definities: HL7 v{{version}}",
+    "fallback": "MSH-12 zegt “{{requested}}”; dichtstbijzijnde versie gebruikt",
+    "messages": "{{count}} berichten in invoer",
+    "message": "Bericht {{n}}"
+  },
+  "tree": {
+    "title": "Structuur",
+    "showEmpty": "Lege velden tonen",
+    "expandAll": "Alles uitklappen",
+    "collapseAll": "Alles inklappen",
+    "unknown": "onbekend",
+    "notInStandard": "niet in standaard",
+    "zSegment": "Z-segment (lokaal)",
+    "empty": "leeg"
+  },
+  "detail": {
+    "title": "Details",
+    "hint": "Klik op een segment, veld, subveld of subsubveld voor de definitie en waarde.",
+    "kind": {
+      "segment": "Segment",
+      "field": "Veld",
+      "repetition": "Herhaling",
+      "component": "Subveld (component)",
+      "subcomponent": "Subsubveld (subcomponent)"
+    },
+    "path": "Positie",
+    "name": "Naam",
+    "datatype": "Datatype",
+    "optionality": "Optionaliteit",
+    "repeat": "Herhaling",
+    "repeatOnce": "niet herhalend",
+    "repeatMax": "max. {{count}}x",
+    "repeatUnbounded": "onbeperkt herhalend",
+    "length": "Max. lengte",
+    "confLength": "Conformance-lengte",
+    "table": "Tabel",
+    "raw": "Ruwe waarde",
+    "value": "Waarde (gedecodeerd)",
+    "meaning": "Betekenis",
+    "unknownCode": "Code staat niet in HL7-tabel {{table}}",
+    "tableValues": "Waarden in tabel {{table}}",
+    "fields": "Velden",
+    "opt": {
+      "R": "Verplicht (R)",
+      "O": "Optioneel (O)",
+      "C": "Conditioneel (C)",
+      "B": "Achterwaarts compatibel (B)",
+      "X": "Niet ondersteund (X)",
+      "W": "Vervallen (W)",
+      "S": "S"
+    },
+    "undefined": "Deze positie is niet gedefinieerd in de standaard voor deze versie.",
+    "segmentUnknown": "Dit segment is niet gedefinieerd in HL7 v{{version}}."
+  },
+  "diagnostics": {
+    "title": "Meldingen",
+    "invalidHeader": "Ongeldige header: scheidingstekens ontbreken",
+    "textBeforeHeader": "Tekst vóór de eerste MSH wordt genegeerd",
+    "invalidSegmentId": "Ongeldige segmentnaam",
+    "segmentOutsideMessage": "Segment buiten een bericht",
+    "noMsh": "Geen MSH-segment gevonden"
   }
 }

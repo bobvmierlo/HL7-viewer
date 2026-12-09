@@ -41,6 +41,9 @@ importers:
       '@hl7-viewer/hl7v2-defs':
         specifier: workspace:*
         version: link:../../packages/hl7v2-defs
+      '@hl7-viewer/hl7v2-parser':
+        specifier: workspace:*
+        version: link:../../packages/hl7v2-parser
       i18next:
         specifier: ^27.2.11
         version: 27.2.11(typescript@5.9.3)
@@ -91,6 +94,12 @@ importers:
   packages/core: {}
 
   packages/hl7v2-defs: {}
+
+  packages/hl7v2-parser:
+    dependencies:
+      '@hl7-viewer/core':
+        specifier: workspace:*
+        version: link:../core
 
 packages:
 

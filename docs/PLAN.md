@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v3) · Fase 0 gereed (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v4) · Fase 0 gereed, fase 1 in uitvoering (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
@@ -155,14 +155,15 @@ Beoordeling (licenties nog formeel na te lopen vóór publicatie; zie `THIRD_PAR
 
 | Bron | Inhoud | Licentie | Gebruik |
 |---|---|---|---|
-| **hl7apy** (Python, CRS4) | Berichtstructuren, groepen, segmenten, velden, datatypes voor **v2.1 t/m 2.8.2** | MIT | **Primaire bron** voor structuren 2.1–2.8.2: generator leest de Python-modules en schrijft JSON |
-| **HL7 Terminology (THO)** – CodeSystems `v2-0001` … | Alle HL7-gedefinieerde v2-tabellen met waarden (geen NL-vertalingen; wel o.a. Duits) | Creative Commons public domain / CC0 | **Primaire bron** voor tabellen en tabelwaarden |
+| **hl7v2-dictionary** (npm, Panates) | Segmenten (met namen), velden, datatypes met componenten en subcomponenten, optionaliteit, lengtes, berichtstructuren, trigger-events → structuur, tabellen met omschrijvingen, **v2.1 t/m 2.9** | BSD-3-Clause | **Primaire bron** (sinds fase 1): generator `scripts/defs-gen/generate.mjs` |
+| **hl7apy** (Python, CRS4) | Structuren v2.1–2.8.2, tabelcodes zonder omschrijving; geen segmentnamen, lengtes of event-mapping | MIT | Was de bron in fase 0; vervangen door hl7v2-dictionary |
+| **HL7 Terminology (THO)** – CodeSystems `v2-0001` … | Alle HL7-gedefinieerde v2-tabellen met waarden (geen NL-vertalingen; wel o.a. Duits) | CC0 | Reserve/kruiscontrole voor tabellen |
 | **HL7 v2+ / v2.9.1 vocabulary IG** (`hl7.v2plus`, `hl7.v2.uv.terminology.v291`) | v2.9/2.9.1-inhoud als FHIR-resources | CC0 (vocabulary IG), v2+ zelf HL7-licentie | Bron voor **v2.9.x**; controleren of structuren machine-leesbaar zijn |
 | **HL7 v2-to-FHIR IG** | Mappings segment/datatype → FHIR | CC0 (HL7 IG) | Fase 6 (v2→FHIR) |
 | HL7 International standaarddocumenten / HL7 v2 database | De officiële bron | Gratis te gebruiken voor implementatie; **herpubliceren van de publicatie zelf niet zonder licentie** | Referentie/controle; geen teksten kopiëren. Veldnamen/structuren zijn feitelijke data, uitgebreide beschrijvingen schrijven we zelf |
 | HAPI HL7v2 (Java) | Gegenereerde structuren 2.1–2.8.1 | MPL 1.1 / GPL | Alleen kruiscontrole in tests, geen code/data overnemen (MPL-verplichtingen vermijden) |
-| `hl7v2-dictionary` (npm) | Definities 2.1–2.8 als JS-objecten | MIT (volgens readme) | Kruiscontrole / snelle prototype-bron |
-| `hl7-dictionary` (npm) | Definities 2.1–2.7.1 | Onbekend | Niet gebruiken tot licentie duidelijk is |
+| `hl7-dictionary` (npm, ouder) | Definities 2.1–2.7.1 | MIT | Gebruikt in PACSAdminTool voor tabellen; niet nodig naast hl7v2-dictionary |
+| **PACSAdminTool** (eigen repo) | HL7-inspector (drill-down tot subcomponent, detailpaneel, samenvatting, versie-terugval) op hl7apy + hl7-dictionary + handmatige segmentnamen | Apache 2.0 | **Referentie voor UX**: samenvattingsbalk, boom + detailpaneel en versie-terugval zijn overgenomen |
 | **python-hl7** | Alleen parser (geen definities), MLLP-client | BSD | Inspiratie voor tolerante parsing; geen data |
 | **Caristix HL7-Definition** | Zeer complete online naslag (v2 + FHIR) | Commercieel/eigendom Caristix, geen open licentie | **Niet scrapen of overnemen.** Alleen handmatig naslaan om eigen data te controleren |
 | hl7.eu (Frank Oemig) | Online v2-standaarden, versievergelijkingen | Auteursrechtelijk beschermd | Alleen handmatige naslag |
@@ -176,8 +177,9 @@ Beoordeling (licenties nog formeel na te lopen vóór publicatie; zie `THIRD_PAR
 - **HL7 Nederland** – historische v2.x NL-afspraken (FN/SAD-gebruik, NL-tabellen); opvragen bij de vereniging.
 - **Nederlandse Z-segmenten**: geen goede openbare bron gevonden → uitgesteld, zie §12 (nice to have).
 
-**Gekozen combinatie**: structuren uit **hl7apy** (2.1–2.8.2) + tabellen uit **THO** + v2.9.x uit **v2+/vocabulary IG**,
-kruisgecontroleerd tegen `hl7v2-dictionary`/HAPI in een CI-test die verschillen rapporteert.
+**Gekozen bron** (fase 1): **hl7v2-dictionary** voor alles (v2.1–2.9). Volgens de makers is de data
+gegenereerd uit de HL7 v2 XML-schema's; dezelfde juridische positie als hl7apy (afgeleid van de HL7-database).
+Tabellen zijn in alle versies gelijk en staan in één gedeeld bestand. Totaal ± 505 kB gzip voor 14 versies.
 Het NL-basisprofiel bouwen we zelf op basis van de standaard (FN/SAD), Nictiz-publicaties en de zibs.
 
 ### 5.3 Profielsysteem (basis voor NL-varianten)
@@ -257,7 +259,7 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 | Statistieken | Geen (geen betaalde diensten of extra accounts) |
 | Interface-taal | Nederlands en Engels |
 | NL Z-segmenten | Uitgesteld → nice to have (§12) |
-| Definitiebronnen | hl7apy (structuren) + HL7 THO (tabellen) + v2+ (2.9.x); Caristix/hl7.eu alleen handmatige naslag |
+| Definitiebronnen | hl7v2-dictionary (v2.1–2.9, BSD-3); THO als reserve; Caristix/hl7.eu alleen handmatige naslag |
 
 ### Nog open
 1. Domeinnaam: nog te bepalen (rekening houden met HL7®-merkrecht, zie §9). Tot die tijd draait de site op
@@ -265,7 +267,7 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 
 ## 11. Eerstvolgende stappen
 1. Fase 0 opzetten: monorepo, CI, hosting met headers, PWA-skelet.
-2. Definitiegenerator bouwen op hl7apy + THO voor v2.5.1 als proef en de bundlegrootte meten.
+2. ~~Definitiegenerator bouwen~~ (gereed, zie §13).
 3. Corpus van synthetische testberichten (incl. NL-basisvarianten) aanleggen.
 
 ## 12. Todo-lijst: nice to have
@@ -292,11 +294,17 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 - CI (GitHub Actions): format, lint, typecheck, unit, build, e2e + controle dat definitie-JSON reproduceerbaar is.
   Dependabot voor npm, Actions en pip. Deploy-instructies in `docs/DEPLOY.md`.
 
-### Bekende hiaten in de bronnen (op te lossen in fase 1–2)
-- **Trigger-event → berichtstructuur** (bv. `ADT^A04` → `ADT_A01`) staat niet in hl7apy; nu wordt MSH-9.3
-  gebruikt of `TYPE_EVENT` afgeleid. Bron zoeken (v2+ / tabel 0354-documentatie) of handmatig mappen.
-- **Maximale veldlengtes** ontbreken in hl7apy.
-- **Segmentnamen** (bv. "Patient Identification") en optionaliteit van componenten ontbreken.
-- Veldnamen worden afgeleid uit hl7apy-namen (`DATE_TIME_OF_BIRTH` → "Date Time of Birth"); leestekens
-  zoals `/` gaan verloren.
-- 128 tabellen (meestal gebruikerstabellen) hebben geen naam, 821 van 4892 codes geen omschrijving.
+### Fase 1 – inspector (in uitvoering)
+- Overgestapt op **hl7v2-dictionary** (v2.1–2.9): segmentnamen, lengtes, optionaliteit tot op subveld,
+  trigger-event → structuur. De hiaten uit fase 0 (event-mapping, lengtes, segmentnamen) zijn daarmee opgelost.
+- Nieuw pakket **`hl7v2-parser`**: tolerante parser tot op subsubveld met exacte posities, escape-decodering,
+  batches, meerdere berichten, MLLP, eigen scheidingstekens.
+- **Inspector**: samenvatting (type, gebeurtenis, structuur, control-ID, verzender/ontvanger, versie met
+  terugval), boom segment → veld → herhaling → subveld → subsubveld met namen en tabelbetekenissen, en een
+  detailpaneel met datatype, optionaliteit, herhaling, lengte, tabel (met alle tabelwaarden), ruwe en
+  gedecodeerde waarde. OBX-5 krijgt het datatype uit OBX-2.
+- Nog te doen in fase 1: CodeMirror-editor met highlighting en koppeling editor ↔ boom, grid-weergave,
+  zoeken op pad.
+
+### Bekende hiaten
+- Nederlandse codes (bv. `NNNLD` in tabel 0203) staan niet in de basisstandaard → NL-profiel (fase 3).
