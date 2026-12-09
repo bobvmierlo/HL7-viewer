@@ -16,7 +16,7 @@ deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.j
    | Production branch | `main` |
    | Build command | `pnpm install --frozen-lockfile && pnpm --filter @hl7-viewer/web build` |
    | Deploy command | `npx wrangler deploy` |
-   | Non-production branch deploy command | `npx wrangler versions upload` (standaard) |
+   | Non-production branch deploy command | `npx wrangler preview` (standaard; vereist het `previews`-blok in `wrangler.jsonc`) |
    | Root directory | `/` |
    | Build variables | geen nodig (Node 22 en pnpm 10.28.0 worden uit `.nvmrc` en `package.json` gehaald) |
 
