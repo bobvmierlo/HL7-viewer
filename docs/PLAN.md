@@ -57,7 +57,7 @@ anonimiseren met één klik, vergelijken van berichten, en later FHIR + v2→FHI
 - Datums leesbaar tonen (`20261209143000+0100` → `9 dec 2026 14:30:00 (+01:00)`).
 - Ingebedde data (ED/RP, bv. base64-PDF in OBX-5) lokaal openen/downloaden via `blob:`-URL.
 - Zoeken/filteren op pad (`PID-3`, `OBX-5`, `*-3.4`) of waarde; "kopieer pad"/"kopieer waarde".
-- Licht/donker thema, toetsenbordbediening, interface in **Nederlands en Engels** (i18n vanaf dag één; meer talen later mogelijk).
+- Licht/donker thema (nu: volgt systeem; schakelaar staat op de todo-lijst §12), toetsenbordbediening, interface in **Nederlands en Engels** (i18n vanaf dag één; meer talen later mogelijk).
 
 ### 3.3 Validatie (in lagen, met ernst *fout / waarschuwing / info*)
 1. **Syntax**: MSH aanwezig, geldige scheidingstekens, geldige escape-sequenties, lege/onbekende segmenten.
@@ -234,7 +234,7 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 | **6. Brug v2↔FHIR** | v2→FHIR-mapping (HL7 v2-to-FHIR IG) in de browser | Uniek totaalpakket |
 
 ### 8.1 FHIR-vooruitblik
-- Formaatdetectie in `core` (begint met `MSH|` → v2, `{"resourceType"` → FHIR JSON, `<… xmlns="http://hl7.org/fhir">` → FHIR XML).
+- Formaatdetectie in `core` (begint met `MSH|` → v2, `UNA`/`UNB` → EDIFACT (§12), `{"resourceType"` → FHIR JSON, `<… xmlns="http://hl7.org/fhir">` → FHIR XML).
 - Validatie lokaal: StructureDefinitions/ValueSets uit FHIR-packages (R4 + R5; Nictiz-packages voor NL) worden bij
   de build gebundeld; geen terminologieserver-calls (eventueel opt-in, met expliciete waarschuwing).
 - Volledige conformiteit van de officiële Java-validator is in de browser niet haalbaar; we richten ons op
@@ -270,7 +270,24 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 2. ~~Definitiegenerator bouwen~~ (gereed, zie §13).
 3. Corpus van synthetische testberichten (incl. NL-basisvarianten) aanleggen.
 
-## 12. Todo-lijst: nice to have
+## 12. Todo-lijst
+
+### Gepland
+- [ ] **Vergelijken (compare)**: twee berichten naast elkaar, verschillen per veld, subveld en subsubveld
+      gemarkeerd. Opties om MSH-7/MSH-10 en andere tijdstempels/ID's te negeren; ook twee batches
+      vergelijken (bericht voor bericht). Hoort bij fase 4.
+- [ ] **Licht/donker thema met schakelaar**: nu volgt de site alleen de systeeminstelling; toevoegen:
+      keuze licht / donker / systeem, lokaal onthouden (alleen de voorkeur, nooit berichtinhoud).
+- [ ] **EDIFACT-ondersteuning** voor Nederlandse zorgberichten, o.a. **MEDRAD** (radiologie),
+      **MEDLAB** (laboratorium) en andere ziekenhuisgerelateerde EDIFACT-berichten (te inventariseren).
+      Zelfde privacy-principes (alles lokaal). Aanpak:
+  - formaatdetectie in `packages/core` uitbreiden (`UNA`/`UNB`/`UNH`);
+  - nieuw pakket `edifact-parser` (segmenten `'`, elementen `+`, componenten `:`, release-teken `?`,
+    service string advice via `UNA`), met dezelfde boom/detail-weergave als HL7 v2;
+  - definities per berichttype (segmenten, elementen, codelijsten); eerst bronnen en licenties
+    uitzoeken (o.a. publicaties van Nictiz/Edifact-werkgroepen en leveranciersdocumentatie).
+
+### Nice to have
 - [ ] **Nederlandse Z-segmenten**: definities en weergave van gangbare NL Z-segmenten (zodra er een goede bron is,
       bv. via HL7 Nederland of geanonimiseerde praktijkberichten).
 - [ ] **IHE-profielen met NL-extensies** (PAM incl. ZBE, PIX/PDQ).
