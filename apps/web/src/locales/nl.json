@@ -1,0 +1,125 @@
+{
+  "app": {
+    "title": "HL7 Viewer",
+    "tagline": "HL7 v2-berichten ontleden en valideren, volledig in je browser."
+  },
+  "privacy": {
+    "badge": "100% lokaal",
+    "requests_zero": "0 netwerkverzoeken sinds laden",
+    "requests_other": "{{count}} netwerkverzoeken sinds laden",
+    "requests_one": "1 netwerkverzoek sinds laden",
+    "explanation": "Je bericht verlaat je computer niet. Er is geen server die iets ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline."
+  },
+  "input": {
+    "label": "HL7-bericht",
+    "placeholder": "Plak hier een HL7 v2-bericht (begint met MSH|^~\\&|...)",
+    "clear": "Wissen",
+    "example": "Voorbeeld laden"
+  },
+  "status": {
+    "loading": "Definities laden…",
+    "ready": "Klaar: definities voor HL7 v{{first}} t/m v{{last}} geladen",
+    "empty": "Nog geen invoer.",
+    "format": "Formaat",
+    "formats": {
+      "hl7v2": "HL7 v2",
+      "fhir-json": "FHIR (JSON) — ondersteuning volgt later",
+      "fhir-xml": "FHIR (XML) — ondersteuning volgt later",
+      "unknown": "Onbekend formaat"
+    }
+  },
+  "footer": {
+    "disclaimer": "Ontwikkelaarstool, geen medisch hulpmiddel. Aan de validatie kunnen geen rechten worden ontleend.",
+    "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. Gebruik betekent geen goedkeuring door HL7.",
+    "sources": "Definities: hl7v2-dictionary (BSD-3-Clause), afgeleid van de HL7 v2-schema’s.",
+    "language": "Taal",
+    "source": "Broncode (open source)"
+  },
+  "summary": {
+    "messageType": "Berichttype",
+    "event": "Gebeurtenis",
+    "structure": "Structuur",
+    "controlId": "Control-ID",
+    "version": "Versie",
+    "processingId": "Verwerking",
+    "timestamp": "Tijdstip",
+    "sending": "Verzender",
+    "receiving": "Ontvanger",
+    "segments": "Segmenten",
+    "definitions": "Definities: HL7 v{{version}}",
+    "fallback": "MSH-12 zegt “{{requested}}”; dichtstbijzijnde versie gebruikt",
+    "messages": "{{count}} berichten in invoer",
+    "message": "Bericht {{n}}",
+    "previous": "Vorig bericht",
+    "next": "Volgend bericht"
+  },
+  "tree": {
+    "title": "Structuur",
+    "showEmpty": "Lege velden tonen",
+    "expandAll": "Alles uitklappen",
+    "collapseAll": "Alles inklappen",
+    "unknown": "onbekend",
+    "notInStandard": "niet in standaard",
+    "zSegment": "Z-segment (lokaal)",
+    "empty": "leeg"
+  },
+  "detail": {
+    "title": "Details",
+    "hint": "Klik op een segment, veld, subveld of subsubveld voor de definitie en waarde.",
+    "kind": {
+      "segment": "Segment",
+      "field": "Veld",
+      "repetition": "Herhaling",
+      "component": "Subveld (component)",
+      "subcomponent": "Subsubveld (subcomponent)"
+    },
+    "path": "Positie",
+    "name": "Naam",
+    "datatype": "Datatype",
+    "optionality": "Optionaliteit",
+    "repeat": "Herhaling",
+    "repeatOnce": "niet herhalend",
+    "repeatMax": "max. {{count}}x",
+    "repeatUnbounded": "onbeperkt herhalend",
+    "length": "Max. lengte",
+    "confLength": "Conformance-lengte",
+    "table": "Tabel",
+    "raw": "Ruwe waarde",
+    "value": "Waarde (gedecodeerd)",
+    "meaning": "Betekenis",
+    "unknownCode": "Code staat niet in HL7-tabel {{table}}",
+    "tableValues": "Waarden in tabel {{table}}",
+    "fields": "Velden",
+    "opt": {
+      "R": "Verplicht (R)",
+      "O": "Optioneel (O)",
+      "C": "Conditioneel (C)",
+      "B": "Achterwaarts compatibel (B)",
+      "X": "Niet ondersteund (X)",
+      "W": "Vervallen (W)",
+      "S": "S"
+    },
+    "undefined": "Deze positie is niet gedefinieerd in de standaard voor deze versie.",
+    "segmentUnknown": "Dit segment is niet gedefinieerd in HL7 v{{version}}."
+  },
+  "diagnostics": {
+    "title": "Meldingen",
+    "invalidHeader": "Ongeldige header: scheidingstekens ontbreken",
+    "textBeforeHeader": "Tekst vóór de eerste MSH wordt genegeerd",
+    "invalidSegmentId": "Ongeldige segmentnaam",
+    "segmentOutsideMessage": "Segment buiten een bericht",
+    "noMsh": "Geen MSH-segment gevonden"
+  },
+  "grid": {
+    "title": "Tabel",
+    "position": "Positie",
+    "name": "Naam",
+    "datatype": "Type",
+    "opt": "Opt.",
+    "value": "Waarde"
+  },
+  "search": {
+    "placeholder": "Zoek op pad (PID-5.1) of waarde",
+    "none": "Geen resultaten."
+  }
+}

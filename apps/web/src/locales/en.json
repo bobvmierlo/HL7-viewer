@@ -1,0 +1,125 @@
+{
+  "app": {
+    "title": "HL7 Viewer",
+    "tagline": "Parse and validate HL7 v2 messages, entirely in your browser."
+  },
+  "privacy": {
+    "badge": "100% local",
+    "requests_zero": "0 network requests since load",
+    "requests_other": "{{count}} network requests since load",
+    "requests_one": "1 network request since load",
+    "explanation": "Your message never leaves your computer. There is no server that receives anything, and the browser technically blocks every request to other websites. After the first visit this tool also works offline."
+  },
+  "input": {
+    "label": "HL7 message",
+    "placeholder": "Paste an HL7 v2 message here (starts with MSH|^~\\&|...)",
+    "clear": "Clear",
+    "example": "Load example"
+  },
+  "status": {
+    "loading": "Loading definitions…",
+    "ready": "Ready: definitions for HL7 v{{first}} to v{{last}} loaded",
+    "empty": "No input yet.",
+    "format": "Format",
+    "formats": {
+      "hl7v2": "HL7 v2",
+      "fhir-json": "FHIR (JSON) — support coming later",
+      "fhir-xml": "FHIR (XML) — support coming later",
+      "unknown": "Unknown format"
+    }
+  },
+  "footer": {
+    "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
+    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. Use does not constitute endorsement by HL7.",
+    "sources": "Definitions: hl7v2-dictionary (BSD-3-Clause), derived from the HL7 v2 schemas.",
+    "language": "Language",
+    "source": "Source code (open source)"
+  },
+  "summary": {
+    "messageType": "Message type",
+    "event": "Event",
+    "structure": "Structure",
+    "controlId": "Control ID",
+    "version": "Version",
+    "processingId": "Processing",
+    "timestamp": "Timestamp",
+    "sending": "Sending",
+    "receiving": "Receiving",
+    "segments": "Segments",
+    "definitions": "Definitions: HL7 v{{version}}",
+    "fallback": "MSH-12 says “{{requested}}”; using nearest version",
+    "messages": "{{count}} messages in input",
+    "message": "Message {{n}}",
+    "previous": "Previous message",
+    "next": "Next message"
+  },
+  "tree": {
+    "title": "Structure",
+    "showEmpty": "Show empty fields",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "unknown": "unknown",
+    "notInStandard": "not in standard",
+    "zSegment": "Z-segment (local)",
+    "empty": "empty"
+  },
+  "detail": {
+    "title": "Details",
+    "hint": "Click a segment, field, component or subcomponent to see its definition and value.",
+    "kind": {
+      "segment": "Segment",
+      "field": "Field",
+      "repetition": "Repetition",
+      "component": "Component",
+      "subcomponent": "Subcomponent"
+    },
+    "path": "Position",
+    "name": "Name",
+    "datatype": "Data type",
+    "optionality": "Optionality",
+    "repeat": "Repetition",
+    "repeatOnce": "not repeating",
+    "repeatMax": "max. {{count}}x",
+    "repeatUnbounded": "unbounded",
+    "length": "Max. length",
+    "confLength": "Conformance length",
+    "table": "Table",
+    "raw": "Raw value",
+    "value": "Value (decoded)",
+    "meaning": "Meaning",
+    "unknownCode": "Code is not in HL7 table {{table}}",
+    "tableValues": "Values in table {{table}}",
+    "fields": "Fields",
+    "opt": {
+      "R": "Required (R)",
+      "O": "Optional (O)",
+      "C": "Conditional (C)",
+      "B": "Backward compatible (B)",
+      "X": "Not supported (X)",
+      "W": "Withdrawn (W)",
+      "S": "S"
+    },
+    "undefined": "This position is not defined in the standard for this version.",
+    "segmentUnknown": "This segment is not defined in HL7 v{{version}}."
+  },
+  "diagnostics": {
+    "title": "Messages",
+    "invalidHeader": "Invalid header: delimiters missing",
+    "textBeforeHeader": "Text before the first MSH is ignored",
+    "invalidSegmentId": "Invalid segment name",
+    "segmentOutsideMessage": "Segment outside a message",
+    "noMsh": "No MSH segment found"
+  },
+  "grid": {
+    "title": "Table",
+    "position": "Position",
+    "name": "Name",
+    "datatype": "Type",
+    "opt": "Opt.",
+    "value": "Value"
+  },
+  "search": {
+    "placeholder": "Search by path (PID-5.1) or value",
+    "none": "No results."
+  }
+}

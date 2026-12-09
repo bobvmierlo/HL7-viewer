@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.vite/
+test-results/
+playwright-report/
+scripts/defs-gen/.venv/
+scripts/defs-gen/.cache/
+__pycache__/
+.DS_Store

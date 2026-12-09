@@ -1,0 +1,52 @@
+name: Release
+
+# Push a tag like v0.1.0 (after merging to main) to create a GitHub Release.
+# The live site itself is deployed by Cloudflare Pages from the main branch.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check that the tag matches the app version
+        run: |
+          version=$(node -p "require('./apps/web/package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME != v$version"; exit 1; }
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Install Playwright browser
+        run: pnpm --filter @hl7-viewer/web exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - name: Package static site (for self-hosting on an intranet)
+        run: |
+          cd apps/web/dist
+          zip -r "../../../hl7-viewer-${GITHUB_REF_NAME}.zip" . -x '*.map'
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found && !/^\[/ {print}
+          ' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "hl7-viewer-${GITHUB_REF_NAME}.zip" \
+            --title "HL7 Viewer $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
