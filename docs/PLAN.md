@@ -101,7 +101,7 @@ Elke melding heeft: exact pad (`PID-3[2].1`), positie in de tekst (klik → spri
 Aanvullend: downloadbare **single-file/offline variant** (één HTML of zip) en later een desktop-wrapper (Tauri)
 voor organisaties die niets van internet willen laden; dit dekt de use-case van de SmartHL7-clientapplicatie.
 
-**Hosting (besloten): Cloudflare Pages.** Gratis voor statische sites, wereldwijd CDN, HTTP-headers via
+**Hosting (besloten): Cloudflare Workers met statische assets** (de opvolger van Cloudflare Pages). Gratis voor statische sites, wereldwijd CDN, HTTP-headers via
 `_headers` en preview-deploys per branch/PR. Vereist alleen een gratis Cloudflare-account voor de hosting zelf.
 GitHub Pages valt af: geen eigen headers (CSP alleen via `<meta>`, zonder `frame-ancestors`).
 Netlify is een gelijkwaardig alternatief als Cloudflare om organisatorische redenen niet kan.
@@ -255,7 +255,7 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 | Onderwerp | Besluit |
 |---|---|
 | UI-framework | React + TypeScript + Vite (Tailwind, Radix UI, CodeMirror 6, i18next) |
-| Hosting | Cloudflare Pages |
+| Hosting | Cloudflare Workers (static assets) |
 | Statistieken | Geen (geen betaalde diensten of extra accounts) |
 | Interface-taal | Nederlands en Engels |
 | NL Z-segmenten | Uitgesteld → nice to have (§12) |

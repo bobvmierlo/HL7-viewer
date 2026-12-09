@@ -1,43 +1,50 @@
-# Deployen naar Cloudflare Pages
+# Deployen naar Cloudflare (Workers & Pages)
 
-De site is volledig statisch. Cloudflare Pages bouwt hem rechtstreeks uit GitHub; er zijn geen
-API-tokens of secrets in deze repository nodig.
+De site is volledig statisch en draait als Cloudflare Worker **met alleen statische assets** (geen
+Worker-script). Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
+deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.jsonc) in de root.
 
 ## Eenmalig instellen
 
-1. Log in op het Cloudflare-dashboard (gratis account) → **Workers & Pages** → **Create** → **Pages** →
-   **Connect to Git** en kies deze repository.
+1. Cloudflare-dashboard (gratis account) → **Workers & Pages** → **Create** → **Import a repository**
+   en kies deze repository.
 2. Build-instellingen:
 
    | Instelling | Waarde |
    |---|---|
+   | Project name | `hl7-viewer` (moet gelijk zijn aan `name` in `wrangler.jsonc`) |
    | Production branch | `main` |
-   | Framework preset | None |
    | Build command | `pnpm install --frozen-lockfile && pnpm --filter @hl7-viewer/web build` |
-   | Build output directory | `apps/web/dist` |
-   | Root directory | `/` (leeg laten) |
-   | Environment variables | `NODE_VERSION` = `22`, `PNPM_VERSION` = `10.28.0` |
+   | Deploy command | `npx wrangler deploy` |
+   | Non-production branch deploy command | `npx wrangler versions upload` (standaard) |
+   | Root directory | `/` |
+   | Build variables | geen nodig (Node 22 en pnpm 10.28.0 worden uit `.nvmrc` en `package.json` gehaald) |
 
-3. Opslaan en deployen. De site komt op `https://<projectnaam>.pages.dev`. Elke pull request krijgt
-   automatisch een preview-URL.
-4. **Web Analytics niet inschakelen**: dat voegt een extern script toe, wat door de CSP wordt geblokkeerd
-   en in strijd is met het privacyontwerp.
+3. Opslaan en deployen. De site komt op `https://hl7-viewer.<account>.workers.dev`.
+4. **Web Analytics / Observability-scripts niet inschakelen**: een extern script wordt door de CSP
+   geblokkeerd en is in strijd met het privacyontwerp.
+
+`wrangler deploy` uploadt `apps/web/dist`. Onbekende paden krijgen `index.html`
+(`not_found_handling: single-page-application`). Source maps worden niet gepubliceerd
+(`apps/web/public/.assetsignore`).
 
 ## Beveiligingsheaders
 
-`apps/web/public/_headers` wordt meegekopieerd naar `dist/` en door Cloudflare Pages toegepast
-(CSP, Trusted Types, Referrer-Policy, Permissions-Policy, HSTS, …). Controleer na de eerste deploy:
+`apps/web/public/_headers` wordt meegekopieerd naar `dist/` en door Cloudflare toegepast op de statische
+assets (CSP, Trusted Types, Referrer-Policy, Permissions-Policy, HSTS, …). Controleer na de eerste
+deploy:
 
 ```sh
-curl -sI https://<projectnaam>.pages.dev | grep -i -E "content-security|referrer|permissions"
+curl -sI https://hl7-viewer.<account>.workers.dev | grep -i -E "content-security|referrer|permissions"
 ```
 
-De e2e-tests (`pnpm e2e`) draaien tegen een lokale server die exact dit bestand toepast.
+Lokaal precies zoals Cloudflare het serveert: `pnpm --filter @hl7-viewer/web build && npx wrangler dev`.
+De e2e-tests (`pnpm e2e`) draaien tegen een lokale server die hetzelfde `_headers`-bestand toepast.
 
 ## Een release uitbrengen
 
 1. Werk `CHANGELOG.md` bij en verhoog `version` in `apps/web/package.json` (en de root `package.json`).
-2. Pull request → CI groen → mergen naar `main`. Cloudflare Pages zet `main` automatisch live.
+2. Pull request → CI groen → mergen naar `main`. Cloudflare zet `main` automatisch live.
 3. Tag de merge-commit en push de tag:
 
    ```sh
@@ -52,4 +59,5 @@ Het versienummer staat onderaan de site, zodat je kunt zien welke versie live st
 
 ## Eigen domein (later)
 
-Workers & Pages → project → **Custom domains**. Het `.pages.dev`-adres blijft daarnaast werken.
+Workers & Pages → project → **Settings** → **Domains & Routes** → **Add** → *Custom domain*. Het
+`workers.dev`-adres blijft daarnaast werken (uit te zetten onder dezelfde instelling).
