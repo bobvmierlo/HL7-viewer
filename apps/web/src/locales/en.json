@@ -32,7 +32,8 @@
     "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
     "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. Use does not constitute endorsement by HL7.",
     "sources": "Definitions: hl7v2-dictionary (BSD-3-Clause), derived from the HL7 v2 schemas.",
-    "language": "Language"
+    "language": "Language",
+    "source": "Source code (open source)"
   },
   "summary": {
     "messageType": "Message type",
@@ -48,7 +49,9 @@
     "definitions": "Definitions: HL7 v{{version}}",
     "fallback": "MSH-12 says “{{requested}}”; using nearest version",
     "messages": "{{count}} messages in input",
-    "message": "Message {{n}}"
+    "message": "Message {{n}}",
+    "previous": "Previous message",
+    "next": "Next message"
   },
   "tree": {
     "title": "Structure",
@@ -106,5 +109,17 @@
     "invalidSegmentId": "Invalid segment name",
     "segmentOutsideMessage": "Segment outside a message",
     "noMsh": "No MSH segment found"
+  },
+  "grid": {
+    "title": "Table",
+    "position": "Position",
+    "name": "Name",
+    "datatype": "Type",
+    "opt": "Opt.",
+    "value": "Value"
+  },
+  "search": {
+    "placeholder": "Search by path (PID-5.1) or value",
+    "none": "No results."
   }
 }

@@ -4,7 +4,9 @@ HL7 v2-berichten ontleden en valideren, **volledig in de browser**. Er is geen s
 ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste
 bezoek werkt de tool offline. FHIR volgt later.
 
-> Status: fase 0 gereed, fase 1 (inspector) in uitvoering. Zie [docs/PLAN.md](docs/PLAN.md) voor het volledige plan en de roadmap.
+> Status: v0.1.0, fase 1 (viewer) gereed. Zie [CHANGELOG.md](CHANGELOG.md).
+
+![Inspector](docs/inspector.png) Zie [docs/PLAN.md](docs/PLAN.md) voor het volledige plan en de roadmap.
 
 ## Ontwikkelen
 

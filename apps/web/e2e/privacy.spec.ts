@@ -1,4 +1,25 @@
-import { expect, test, type Request } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
+
+/** Screen coordinates of character `index` inside the first editor line containing `lineText`. */
+async function charPoint(page: Page, lineText: string, index: number) {
+  const line = page.locator('.cm-line', { hasText: lineText }).first();
+  return line.evaluate((el, i) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let remaining = i;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const len = n.textContent!.length;
+      if (remaining < len) {
+        const range = document.createRange();
+        range.setStart(n, remaining);
+        range.setEnd(n, remaining + 1);
+        const r = range.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      }
+      remaining -= len;
+    }
+    throw new Error('index outside line');
+  }, index);
+}
 
 const MESSAGE = [
   'MSH|^~\\&|HIS|ZKH|LAB|ZKH|20261209101500||ADT^A04^ADT_A01|MSG0001|P|2.5.1',
@@ -161,5 +182,56 @@ test.describe('offline', () => {
     await expect(page.getByTestId('status')).toContainText(/2\.9/);
     await page.getByRole('button', { name: /Voorbeeld laden|Load example/ }).click();
     await expect(page.getByTestId('summary-type')).toHaveText('ADT^A04');
+  });
+});
+
+test.describe('editor, grid and search', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('combobox').selectOption('en');
+    await page.getByTestId('hl7-input').fill(MESSAGE);
+    await expect(page.getByTestId('summary-type')).toHaveText('ADT^A04');
+  });
+
+  test('colours delimiters in the editor', async ({ page }) => {
+    await expect(page.locator('.cm-hl7-seg').first()).toHaveText('MSH');
+    await expect(page.locator('.cm-hl7-cs').first()).toHaveText('^');
+    await expect(page.locator('.cm-hl7-ss').first()).toHaveText('&');
+  });
+
+  test('clicking in the editor selects the node in the tree', async ({ page }) => {
+    const pid = MESSAGE.split('\r').find((l) => l.startsWith('PID'))!;
+    const p = await charPoint(page, 'PID|', pid.indexOf('&de&') + 1);
+    await page.mouse.click(p.x, p.y);
+    await expect(page.getByTestId('detail-path')).toHaveText('PID-5.1.2');
+    await expect(page.locator('[data-path="PID-5.1.2"]')).toBeVisible();
+  });
+
+  test('selecting in the tree highlights the value in the editor', async ({ page }) => {
+    await page.locator('[data-path="PID-8"]').click();
+    await expect(page.locator('.cm-hl7-selected')).toHaveText('F');
+  });
+
+  test('shows a hover tooltip with the field name', async ({ page }) => {
+    const pid = MESSAGE.split('\r').find((l) => l.startsWith('PID'))!;
+    const p = await charPoint(page, 'PID|', pid.lastIndexOf('|F') + 1);
+    await page.mouse.move(p.x, p.y);
+    await expect(page.locator('.cm-hl7-tooltip')).toContainText('PID-8');
+    await expect(page.locator('.cm-hl7-tooltip')).toContainText('Female');
+  });
+
+  test('grid view lists fields', async ({ page }) => {
+    await page.getByRole('tab', { name: 'Table' }).click();
+    await expect(page.getByTestId('grid').locator('[data-path="PID-8"]')).toContainText('Female');
+  });
+
+  test('search by path and by value', async ({ page }) => {
+    await page.getByTestId('search').fill('pid-5.1');
+    await expect(
+      page.getByTestId('search-results').locator('[data-path="PID-5.1.2"]'),
+    ).toBeVisible();
+    await page.getByTestId('search').fill('Female');
+    await page.getByTestId('search-results').locator('[data-path="PID-8"]').click();
+    await expect(page.getByTestId('detail-meaning')).toHaveText('Female');
   });
 });

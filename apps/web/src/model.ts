@@ -267,3 +267,84 @@ export function findNode(nodes: TreeNode[], path: string): TreeNode | undefined 
   }
   return undefined;
 }
+
+/** Deepest node whose range contains `pos` (end inclusive, so empty values can be hit). */
+export function nodeAt(nodes: TreeNode[], pos: number): TreeNode | undefined {
+  for (const n of nodes) {
+    if (pos >= n.start && pos <= n.end) {
+      return nodeAt(n.children, pos) ?? n;
+    }
+  }
+  return undefined;
+}
+
+/** Paths of all ancestors of `path` (outermost first), or [] when not found. */
+export function ancestorsOf(nodes: TreeNode[], path: string, trail: string[] = []): string[] {
+  for (const n of nodes) {
+    if (n.path === path) return trail;
+    const hit = ancestorsOf(n.children, path, [...trail, n.path]);
+    if (hit.length || n.children.some((c) => c.path === path)) return hit;
+  }
+  return [];
+}
+
+/** All nodes depth-first. */
+export function flatten(nodes: TreeNode[], out: TreeNode[] = []): TreeNode[] {
+  for (const n of nodes) {
+    out.push(n);
+    flatten(n.children, out);
+  }
+  return out;
+}
+
+const PATH_QUERY = /^[A-Z0-9]{3}(\[\d+\])?(-[\d[\].]*)?$/i;
+
+/** Normalise a path for comparison: upper case, without the implicit `[1]`. */
+const normalisePath = (p: string) => p.toUpperCase().replaceAll('[1]', '');
+
+/**
+ * Search by path prefix (`PID-3`, `pid-5.1`, `OBX[2]-5`) or by text in names and values.
+ */
+export function searchNodes(nodes: TreeNode[], query: string, limit = 200): TreeNode[] {
+  const q = query.trim();
+  if (!q) return [];
+  const all = flatten(nodes);
+  if (PATH_QUERY.test(q)) {
+    const nq = normalisePath(q);
+    const stripIndex = (p: string) => p.replace(/\[\d+\]$/, '');
+    if (!nq.includes('-')) {
+      // Segment query: `OBX` matches every OBX, `OBX[2]` only the second one.
+      const withIndex = nq !== stripIndex(nq);
+      const segments = all.filter((n) => {
+        if (n.kind !== 'segment') return false;
+        const np = normalisePath(n.path);
+        return withIndex ? np === nq : stripIndex(np) === nq;
+      });
+      // A three-letter word like "Jan" is more likely a value: fall back to text search.
+      if (segments.length) return segments;
+      return textSearch(all, q, limit);
+    }
+    return all
+      .filter((n) => {
+        const np = normalisePath(n.path);
+        return np === nq || np.startsWith(nq + '.') || np.startsWith(nq + '[');
+      })
+      .filter((n) => n.raw !== '' || n.kind === 'segment')
+      .slice(0, limit);
+  }
+  return textSearch(all, q, limit);
+}
+
+function textSearch(all: TreeNode[], q: string, limit: number): TreeNode[] {
+  const lq = q.toLowerCase();
+  return all
+    .filter(
+      (n) =>
+        n.kind !== 'segment' &&
+        n.raw !== '' &&
+        ((n.children.length === 0 && n.value.toLowerCase().includes(lq)) ||
+          n.name.toLowerCase().includes(lq) ||
+          (n.meaning ?? '').toLowerCase().includes(lq)),
+    )
+    .slice(0, limit);
+}

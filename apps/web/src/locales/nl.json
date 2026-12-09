@@ -32,7 +32,8 @@
     "disclaimer": "Ontwikkelaarstool, geen medisch hulpmiddel. Aan de validatie kunnen geen rechten worden ontleend.",
     "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. Gebruik betekent geen goedkeuring door HL7.",
     "sources": "Definities: hl7v2-dictionary (BSD-3-Clause), afgeleid van de HL7 v2-schema’s.",
-    "language": "Taal"
+    "language": "Taal",
+    "source": "Broncode (open source)"
   },
   "summary": {
     "messageType": "Berichttype",
@@ -48,7 +49,9 @@
     "definitions": "Definities: HL7 v{{version}}",
     "fallback": "MSH-12 zegt “{{requested}}”; dichtstbijzijnde versie gebruikt",
     "messages": "{{count}} berichten in invoer",
-    "message": "Bericht {{n}}"
+    "message": "Bericht {{n}}",
+    "previous": "Vorig bericht",
+    "next": "Volgend bericht"
   },
   "tree": {
     "title": "Structuur",
@@ -106,5 +109,17 @@
     "invalidSegmentId": "Ongeldige segmentnaam",
     "segmentOutsideMessage": "Segment buiten een bericht",
     "noMsh": "Geen MSH-segment gevonden"
+  },
+  "grid": {
+    "title": "Tabel",
+    "position": "Positie",
+    "name": "Naam",
+    "datatype": "Type",
+    "opt": "Opt.",
+    "value": "Waarde"
+  },
+  "search": {
+    "placeholder": "Zoek op pad (PID-5.1) of waarde",
+    "none": "Geen resultaten."
   }
 }

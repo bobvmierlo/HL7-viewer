@@ -83,3 +83,34 @@ describe('buildMessageView', async () => {
     expect(v.defs.version).toBe('2.5.1');
   });
 });
+
+describe('navigation helpers', async () => {
+  const { ancestorsOf, nodeAt, searchNodes } = await import('./model');
+  const ref = await preloadAll();
+  const view = buildMessageView(parseHl7v2(MSG).messages[0]!, ref);
+
+  it('finds the deepest node at an offset', () => {
+    const pos = MSG.indexOf('&de&') + 1; // inside "de"
+    expect(nodeAt(view.segments, pos)?.path).toBe('PID-5.1.2');
+    expect(nodeAt(view.segments, 1)?.path).toBe('MSH');
+  });
+
+  it('lists ancestors', () => {
+    expect(ancestorsOf(view.segments, 'PID-5.1.2')).toEqual(['PID', 'PID-5', 'PID-5.1']);
+    expect(ancestorsOf(view.segments, 'PID-3[2].5')).toEqual(['PID', 'PID-3', 'PID-3[2]']);
+  });
+
+  it('searches by path and by text', () => {
+    expect(searchNodes(view.segments, 'pid-5.1').map((n) => n.path)).toEqual([
+      'PID-5.1',
+      'PID-5.1.1',
+      'PID-5.1.2',
+      'PID-5.1.3',
+    ]);
+    expect(searchNodes(view.segments, 'OBX').map((n) => n.path)).toEqual(['OBX', 'OBX[2]']);
+    expect(searchNodes(view.segments, 'OBX[2]').map((n) => n.path)).toEqual(['OBX[2]']);
+    expect(searchNodes(view.segments, 'female').map((n) => n.path)).toEqual(['PID-8']);
+    expect(searchNodes(view.segments, 'Jan').map((n) => n.path)).toEqual(['PID-5.2']);
+    expect(searchNodes(view.segments, 'NLMINBIZA').map((n) => n.path)).toContain('PID-3[1].4.1');
+  });
+});

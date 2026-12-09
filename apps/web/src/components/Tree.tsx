@@ -5,6 +5,7 @@ interface Props {
   nodes: TreeNode[];
   expanded: Set<string>;
   selected: string | undefined;
+  revealSelected: boolean;
   showEmpty: boolean;
   onToggle: (path: string) => void;
   onSelect: (node: TreeNode) => void;
@@ -28,6 +29,7 @@ function TreeItem({
   depth,
   expanded,
   selected,
+  revealSelected,
   showEmpty,
   onToggle,
   onSelect,
@@ -52,6 +54,11 @@ function TreeItem({
             : 'hover:bg-slate-100 dark:hover:bg-slate-800'
         }`}
         data-path={node.path}
+        ref={
+          isSelected && revealSelected
+            ? (el) => el?.scrollIntoView({ block: 'nearest' })
+            : undefined
+        }
         onClick={() => {
           onSelect(node);
           if (hasChildren && !open) onToggle(node.path);
@@ -107,6 +114,7 @@ function TreeItem({
               depth={depth + 1}
               expanded={expanded}
               selected={selected}
+              revealSelected={revealSelected}
               showEmpty={showEmpty}
               onToggle={onToggle}
               onSelect={onSelect}

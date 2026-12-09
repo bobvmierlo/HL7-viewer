@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v4) · Fase 0 gereed, fase 1 in uitvoering (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v4) · Fase 0 en 1 gereed, release v0.1.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
@@ -294,7 +294,7 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 - CI (GitHub Actions): format, lint, typecheck, unit, build, e2e + controle dat definitie-JSON reproduceerbaar is.
   Dependabot voor npm, Actions en pip. Deploy-instructies in `docs/DEPLOY.md`.
 
-### Fase 1 – inspector (in uitvoering)
+### Fase 1 – viewer (gereed, v0.1.0)
 - Overgestapt op **hl7v2-dictionary** (v2.1–2.9): segmentnamen, lengtes, optionaliteit tot op subveld,
   trigger-event → structuur. De hiaten uit fase 0 (event-mapping, lengtes, segmentnamen) zijn daarmee opgelost.
 - Nieuw pakket **`hl7v2-parser`**: tolerante parser tot op subsubveld met exacte posities, escape-decodering,
@@ -303,8 +303,11 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
   terugval), boom segment → veld → herhaling → subveld → subsubveld met namen en tabelbetekenissen, en een
   detailpaneel met datatype, optionaliteit, herhaling, lengte, tabel (met alle tabelwaarden), ruwe en
   gedecodeerde waarde. OBX-5 krijgt het datatype uit OBX-2.
-- Nog te doen in fase 1: CodeMirror-editor met highlighting en koppeling editor ↔ boom, grid-weergave,
-  zoeken op pad.
+- **Editor** (CodeMirror 6, in een shadow root zodat de strikte CSP geen inline styles hoeft toe te staan):
+  kleuren per scheidingsteken, hover-uitleg, zoeken; klik in editor ↔ selectie in boom.
+- **Tabelweergave** per veld en **zoeken** op pad (`PID-5.1`, `OBX[2]`) of waarde/naam/betekenis.
+- Prestatie: 1 MB (3200 berichten) plakken en tonen in ± 0,5 s; bij meer dan 20 berichten een keuzelijst.
+- Release-workflow (tag `v*` → GitHub Release met notities en zip), versie zichtbaar in de footer.
 
 ### Bekende hiaten
 - Nederlandse codes (bv. `NNNLD` in tabel 0203) staan niet in de basisstandaard → NL-profiel (fase 3).

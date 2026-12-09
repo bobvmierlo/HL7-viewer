@@ -1,6 +1,6 @@
 {
   "name": "@hl7-viewer/web",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,10 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
     "@hl7-viewer/core": "workspace:*",
     "@hl7-viewer/hl7v2-defs": "workspace:*",
     "@hl7-viewer/hl7v2-parser": "workspace:*",
