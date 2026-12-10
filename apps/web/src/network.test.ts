@@ -1,23 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { classifyRequest } from './network';
+import { classifyRequest, type ResourceEntry } from './network';
 
 const O = 'https://hl7.example';
+const net = (name: string, initiatorType: string, more: Partial<ResourceEntry> = {}) =>
+  classifyRequest({ name, initiatorType, transferSize: 300, decodedBodySize: 100, ...more }, O);
 
 describe('classifyRequest', () => {
-  it('ignores local blob: and data: URLs', () => {
-    expect(classifyRequest('blob:https://hl7.example/1234', 'other', O)).toBeUndefined();
-    expect(classifyRequest('data:image/png;base64,AAA', 'img', O)).toBeUndefined();
+  it('ignores what never leaves the browser', () => {
+    expect(net('blob:https://hl7.example/1234', 'other')).toBeUndefined();
+    expect(net('data:image/png;base64,AAA', 'img')).toBeUndefined();
+    expect(net('chrome-extension://abc/inject.js', 'script')).toBeUndefined();
+    expect(net('moz-extension://abc/x.css', 'link')).toBeUndefined();
+    // From the HTTP cache or the service worker.
+    expect(net(`${O}/whatever`, 'fetch', { transferSize: 0, decodedBodySize: 50 })).toBeUndefined();
+    expect(net('https://elders.example/p', 'img', { deliveryType: 'cache' })).toBeUndefined();
   });
 
-  it('tells files of this site, extensions and other sites apart', () => {
-    expect(classifyRequest(`${O}/assets/x.js?v=1`, 'script', O)).toEqual({
-      url: `${O}/assets/x.js`,
-      kind: 'app',
-      initiator: 'script',
+  it("does not count the tool's own files", () => {
+    expect(net(`${O}/assets/index-abc.js`, 'script')).toBeUndefined();
+    expect(net(`${O}/icon.svg`, 'img')).toBeUndefined();
+    expect(net(`${O}/manifest.webmanifest`, 'link')).toBeUndefined();
+  });
+
+  it('counts own files sent with a query string or with fetch', () => {
+    expect(net(`${O}/icon.svg?probe`, 'img')).toEqual({
+      url: `${O}/icon.svg`,
+      kind: 'site',
+      initiator: 'img',
     });
-    expect(classifyRequest('chrome-extension://abc/inject.js', 'script', O)?.kind).toBe(
-      'extension',
-    );
-    expect(classifyRequest('https://elders.example/p', 'img', O)?.kind).toBe('other');
+    expect(net(`${O}/assets/x.js`, 'fetch')?.kind).toBe('site');
+    expect(net(`${O}/assets/x.js`, 'beacon')?.kind).toBe('site');
+  });
+
+  it('counts injected requests to this site and requests to other sites', () => {
+    // As NordVPN Threat Protection does: a random same-origin path.
+    expect(net(`${O}/9uY2NRE0nyaz14E4BBgRllcFvx`, 'fetch')?.kind).toBe('site');
+    expect(net(`${O}/I-A2jxG0WYwTojf`, 'script')?.kind).toBe('site');
+    // Cross-origin without Timing-Allow-Origin reports zero sizes: still counted.
+    expect(
+      net('https://elders.example/p', 'img', { transferSize: 0, decodedBodySize: 0 })?.kind,
+    ).toBe('other');
   });
 });

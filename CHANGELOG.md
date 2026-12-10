@@ -2,6 +2,17 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.6.1] - 2026-12-10
+
+### Hersteld
+
+- **Netwerkindicator telt alleen nog verzoeken die echt de browser verlaten.** Niet meer meegeteld:
+  bestanden uit de cache of de service worker, de eigen programmacode van de tool, downloads en
+  bestanden van browserextensies. Software die zich in de pagina nestelt (zoals NordVPN Threat
+  Protection, die scripts op willekeurige adressen van de site zelf laadt) werd ten onrechte
+  aangeduid als "bestand van deze site zelf"; zo'n verzoek heet nu "naar deze site, maar niet van
+  deze tool", met hoe het gestart is.
+
 ## [0.6.0] - 2026-12-10
 
 Vindbaarheid in zoekmachines.
@@ -158,6 +169,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.6.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.1
 [0.6.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.0
 [0.5.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.5.0
 [0.4.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.4.0

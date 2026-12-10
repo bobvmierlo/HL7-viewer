@@ -1,4 +1,10 @@
-export type RequestKind = 'app' | 'extension' | 'other';
+/**
+ * - `site`: a request to this site that is not one of the tool's own files, for instance a script
+ *   that security or VPN software on the device injected into the page (it is then answered by
+ *   that software on the way out, but it does leave the browser).
+ * - `other`: a request to another website.
+ */
+export type RequestKind = 'site' | 'other';
 
 export interface SeenRequest {
   /** Origin and path only: a query string is not shown (and the app never adds one). */
@@ -8,25 +14,52 @@ export interface SeenRequest {
   initiator: string;
 }
 
+/** The parts of a `PerformanceResourceTiming` entry that decide whether data left the browser. */
+export interface ResourceEntry {
+  name: string;
+  initiatorType: string;
+  transferSize?: number;
+  decodedBodySize?: number;
+  /** `'cache'` when served from the browser's cache (Chromium); not every browser has it. */
+  deliveryType?: string;
+}
+
+/** The tool's own files: fetched to run the app, they carry no data from the page. */
+function isAppFile(path: string): boolean {
+  return (
+    path.startsWith('/assets/') ||
+    /^\/(icon\.svg|og-image\.png|manifest\.webmanifest|sw\.js|registerSW\.js|workbox-[\w-]+\.js|favicon\.ico)$/.test(
+      path,
+    )
+  );
+}
+
+/** Initiators that can send a request body (and so data), unlike loading a script or an image. */
+const CAN_SEND = new Set(['fetch', 'xmlhttprequest', 'beacon']);
+
 /**
- * Classify a resource the browser loaded. `blob:` and `data:` URLs never touch the network (a
- * download or export made in the page) and are not counted at all.
+ * Decide whether a resource the browser loaded is a request that left the browser and could carry
+ * data, and if so, what it was. Everything else is not counted:
+ * - `blob:` and `data:` URLs (a download or export made in the page);
+ * - files inside the browser itself, such as those of an extension (`chrome-extension:` …);
+ * - responses from the browser's cache or the service worker, which never reach a server;
+ * - the tool's own program files on this site (no query string, not sent with fetch or a beacon).
  */
-export function classifyRequest(
-  name: string,
-  initiator: string,
-  origin: string,
-): SeenRequest | undefined {
+export function classifyRequest(entry: ResourceEntry, origin: string): SeenRequest | undefined {
   let url: URL;
   try {
-    url = new URL(name);
+    url = new URL(entry.name);
   } catch {
     return undefined;
   }
-  if (url.protocol === 'blob:' || url.protocol === 'data:') return undefined;
-  const short = `${url.origin === 'null' ? url.protocol : url.origin}${url.pathname}`;
-  if (/^(chrome|moz|safari-web|ms-browser)-extension:$/.test(url.protocol)) {
-    return { url: short, kind: 'extension', initiator };
-  }
-  return { url: short, kind: url.origin === origin ? 'app' : 'other', initiator };
+  if (!/^https?:$/.test(url.protocol)) return undefined;
+  const fromCache =
+    entry.deliveryType === 'cache' ||
+    (entry.transferSize === 0 && (entry.decodedBodySize ?? 0) > 0);
+  if (fromCache) return undefined;
+  const short = `${url.origin}${url.pathname}`;
+  const initiator = entry.initiatorType;
+  if (url.origin !== origin) return { url: short, kind: 'other', initiator };
+  if (!url.search && isAppFile(url.pathname) && !CAN_SEND.has(initiator)) return undefined;
+  return { url: short, kind: 'site', initiator };
 }

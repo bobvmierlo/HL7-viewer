@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { classifyRequest, type SeenRequest } from '../network';
 
 /**
- * Counts network requests made after the app became ready, using the Resource Timing API, and
- * shows which they were. Gives users a visible, verifiable signal that pasting a message causes
- * no traffic, and an explanation when something else (an extension, say) loads a file.
+ * Counts requests that left the browser after the app became ready, using the Resource Timing API,
+ * and shows which they were. Gives users a visible, verifiable signal that pasting a message causes
+ * no traffic, and an explanation when something else (an extension or security software) sends one.
+ * Local loads (cache, service worker, extensions, the tool's own files) do not count; see network.ts.
  */
 export function NetworkIndicator({ ready }: { ready: boolean }) {
   const { t } = useTranslation();
@@ -16,13 +17,7 @@ export function NetworkIndicator({ ready }: { ready: boolean }) {
     const observer = new PerformanceObserver((list) => {
       const found = list
         .getEntries()
-        .map((e) =>
-          classifyRequest(
-            e.name,
-            (e as PerformanceResourceTiming).initiatorType,
-            window.location.origin,
-          ),
-        )
+        .map((e) => classifyRequest(e as PerformanceResourceTiming, window.location.origin))
         .filter((r): r is SeenRequest => r !== undefined);
       if (found.length) setSeen((s) => [...s, ...found]);
     });
@@ -62,7 +57,8 @@ export function NetworkIndicator({ ready }: { ready: boolean }) {
                 <li key={i} data-kind={r.kind}>
                   <span className="font-mono break-all">{r.url}</span>
                   <span className="block text-slate-600 dark:text-slate-400">
-                    {t(`privacy.kind.${r.kind}`)}
+                    {t(`privacy.kind.${r.kind}`)}{' '}
+                    {t('privacy.initiator', { initiator: r.initiator })}
                   </span>
                 </li>
               ))}

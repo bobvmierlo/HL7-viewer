@@ -5,18 +5,18 @@
   },
   "privacy": {
     "badge": "100% lokaal",
-    "requests_zero": "0 netwerkverzoeken sinds laden",
-    "requests_other": "{{count}} netwerkverzoeken sinds laden",
-    "requests_one": "1 netwerkverzoek sinds laden",
+    "requests_zero": "0 verzoeken naar buiten sinds laden",
+    "requests_other": "{{count}} verzoeken naar buiten sinds laden",
+    "requests_one": "1 verzoek naar buiten sinds laden",
     "explanation": "Je bericht verlaat je computer niet. Er is geen server die iets ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline.",
-    "none": "Sinds het laden heeft deze pagina niets meer opgehaald of verstuurd.",
-    "listTitle": "Opgehaald sinds het laden:",
+    "none": "Sinds het laden heeft deze pagina niets naar een server verstuurd.",
+    "listTitle": "Verzoeken die de browser verlieten sinds het laden:",
     "kind": {
-      "app": "Bestand van deze site zelf (programmacode, icoon of definities), opgehaald, niet verstuurd.",
-      "extension": "Geladen door een browserextensie, niet door deze tool.",
-      "other": "Een andere website. Deze tool doet dat nooit; waarschijnlijk een browserextensie."
+      "site": "Naar deze site, maar niet van deze tool: waarschijnlijk beveiligings- of VPN-software op je apparaat (zoals NordVPN Threat Protection) of een browserextensie.",
+      "other": "Een andere website. Deze tool doet dat nooit; waarschijnlijk een browserextensie of software op je apparaat."
     },
-    "noData": "Dit zijn ophaalverzoeken van bestanden. Deze tool verstuurt nooit berichtinhoud: er is geen code die gegevens uploadt, en de browser blokkeert elk verzoek naar andere websites. Wat een browserextensie doet, valt buiten de tool; gebruik bij patiëntgegevens bij voorkeur een profiel zonder extensies of de offline versie."
+    "noData": "Alleen verzoeken die echt de browser verlaten tellen mee. Niet meegeteld: bestanden uit de cache, de eigen programmacode van deze tool, downloads en wat binnen een browserextensie blijft. Deze tool verstuurt nooit berichtinhoud; wat software op je apparaat of een extensie doet, valt erbuiten. Gebruik bij patiëntgegevens bij voorkeur een profiel zonder extensies of de offline versie.",
+    "initiator": "(gestart als: {{initiator}})"
   },
   "input": {
     "label": "Bericht",
