@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v4) · Fase 0–4 en EDIFACT stap 1–3 en naslag gereed, release v0.5.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v4) · Fase 0–4 en EDIFACT stap 1–3 en naslag gereed, release v0.6.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
@@ -370,6 +370,10 @@ In afwijking van het eerste plan zijn de Z-segmenten uit de HL7 NL-gidsen (ZCO e
 - Tabblad **Naslag**: berichtstructuren, segmenten, datatypes en tabellen per HL7-versie, recursief
   open te klappen tot subsubvelden en tabelwaarden, met kruisverwijzingen en "gebruikt in"-lijsten.
 - Actieve profielen worden over de standaard gelegd (NL Z-segmenten en tabelwaarden, met label).
+
+### Vindbaarheid (v0.6.0)
+- Eigen adres per pagina (`/naslag/segment/PID`, Engels onder `/en/`), statische pagina's per adres
+  tijdens de build, sitemap, robots.txt, canonical, `hreflang`, Open Graph en JSON-LD.
 
 ### Bekende hiaten
 - Publicatie van de NL-tabel- en segmentdata wacht op bevestiging van HL7 Nederland
