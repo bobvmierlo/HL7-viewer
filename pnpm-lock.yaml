@@ -50,6 +50,9 @@ importers:
       '@hl7-viewer/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@hl7-viewer/edifact':
+        specifier: workspace:*
+        version: link:../../packages/edifact
       '@hl7-viewer/hl7v2-defs':
         specifier: workspace:*
         version: link:../../packages/hl7v2-defs
@@ -116,6 +119,15 @@ importers:
         version: 7.4.1
 
   packages/core: {}
+
+  packages/edifact:
+    dependencies:
+      '@hl7-viewer/core':
+        specifier: workspace:*
+        version: link:../core
+      '@hl7-viewer/hl7v2-tools':
+        specifier: workspace:*
+        version: link:../hl7v2-tools
 
   packages/hl7v2-defs: {}
 

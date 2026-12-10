@@ -11,9 +11,11 @@ interface Props {
   version: string | undefined;
   structure: string | undefined;
   onJump: (d: Diagnostic) => void;
+  /** Text when there are no findings (default: the HL7 version and structure). */
+  noneText?: string;
 }
 
-export function DiagnosticsPanel({ input, message, version, structure, onJump }: Props) {
+export function DiagnosticsPanel({ input, message, version, structure, onJump, noneText }: Props) {
   const { t } = useTranslation();
   const [shown, setShown] = useState<Record<Severity, boolean>>({
     error: true,
@@ -59,10 +61,11 @@ export function DiagnosticsPanel({ input, message, version, structure, onJump }:
           data-testid="diagnostics-ok"
         >
           ✓{' '}
-          {t('diagnostics.none', {
-            version: version ?? '',
-            structure: structure ? t('diagnostics.structureSuffix', { structure }) : '',
-          })}
+          {noneText ??
+            t('diagnostics.none', {
+              version: version ?? '',
+              structure: structure ? t('diagnostics.structureSuffix', { structure }) : '',
+            })}
         </p>
       ) : (
         <ul

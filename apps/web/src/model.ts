@@ -45,9 +45,27 @@ export interface TreeNode {
   /** Field/component present in the message but not in the definition. */
   undefinedInStandard?: boolean;
   segmentDesc?: string;
+  /** EDIFACT: definition details of the element or component. */
+  edi?: EdiNodeInfo;
+  /** EDIFACT: segment group the segment belongs to, e.g. `2.1 › 5.3` (group 5, 3rd time). */
+  group?: string;
   start: number;
   end: number;
   children: TreeNode[];
+}
+
+export interface EdiNodeInfo {
+  /** Data element number, e.g. `3035`. */
+  id?: string;
+  format?: string;
+  req?: 'M' | 'C';
+  usage?: string;
+  note?: string;
+  codes?: Record<string, string>;
+  openCodes?: boolean;
+  /** Segment level: repeat count allowed and status in the message structure. */
+  max?: number;
+  unexpected?: boolean;
 }
 
 export interface MessageView {

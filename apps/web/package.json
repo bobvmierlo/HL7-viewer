@@ -17,6 +17,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@hl7-viewer/core": "workspace:*",
+    "@hl7-viewer/edifact": "workspace:*",
     "@hl7-viewer/hl7v2-defs": "workspace:*",
     "@hl7-viewer/hl7v2-parser": "workspace:*",
     "@hl7-viewer/hl7v2-profiles": "workspace:*",

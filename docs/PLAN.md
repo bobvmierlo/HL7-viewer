@@ -279,7 +279,8 @@ In afwijking van het eerste plan zijn de Z-segmenten uit de HL7 NL-gidsen (ZCO e
       vergelijken (bericht voor bericht). Hoort bij fase 4.
 - [x] **Licht/donker thema met schakelaar**: nu volgt de site alleen de systeeminstelling; toevoegen:
       keuze licht / donker / systeem, lokaal onthouden (alleen de voorkeur, nooit berichtinhoud).
-- [ ] **EDIFACT-ondersteuning** voor Nederlandse zorgberichten, o.a. **MEDRAD** (radiologie),
+- [~] **EDIFACT-ondersteuning** (stap 1–3 gereed: viewer, 3i-berichten, MEDSPE/MEDMUT/MEDREC; nog
+      MEDRPT/MEDREQ, MEDVRY en MEDEUR) voor Nederlandse zorgberichten, o.a. **MEDRAD** (radiologie),
       **MEDLAB** (laboratorium) en andere ziekenhuisgerelateerde EDIFACT-berichten (te inventariseren).
       Zelfde privacy-principes (alles lokaal). Aanpak:
   - formaatdetectie in `packages/core` uitbreiden (`UNA`/`UNB`/`UNH`);
@@ -354,6 +355,16 @@ In afwijking van het eerste plan zijn de Z-segmenten uit de HL7 NL-gidsen (ZCO e
 - NL-basisprofiel en IHE PAM-profiel; import/export van eigen profielen (alleen `localStorage`).
 - NL-weergave in de samenvatting: naam (FN + XPN-11), BSN, adres (SAD).
 - Bronnen en licentievraag: `docs/NL-BRONNEN.md`.
+
+### EDIFACT (stap 1–3, nog niet uitgebracht)
+- Nieuw pakket **`edifact`**: parser met exacte posities (UNA, release-teken, niveau B, herhaling in
+  syntaxisversie 4), envelopcontroles, structuurmatching per bericht (gretig, onverwachte segmenten
+  worden gemeld en overgeslagen), controles op element- en componentniveau, PII-detectie en
+  anonimiseren.
+- Definities: 3i (alle berichten, versie 1), MEDSPE 3.1/3.3, MEDMUT 3.1, MEDREC 3.2H, uit de
+  Nictiz-specificaties (CC BY 4.0). Zie `docs/EDIFACT-BRONNEN.md`.
+- Web: eigen inspector (samenvatting uit UNB/UNH, boom met segmentgroepen, detailpaneel met codes en
+  toelichting), kleuring in de editor, voorbeelden MEDLAB/MEDRAD/MEDSPE.
 
 ### Bekende hiaten
 - Publicatie van de NL-tabel- en segmentdata wacht op bevestiging van HL7 Nederland

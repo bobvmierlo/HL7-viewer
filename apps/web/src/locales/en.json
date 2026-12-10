@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "HL7 Viewer",
-    "tagline": "Parse and validate HL7 v2 messages, entirely in your browser."
+    "tagline": "Parse and validate HL7 v2 and EDIFACT messages, entirely in your browser."
   },
   "privacy": {
     "badge": "100% local",
@@ -19,8 +19,8 @@
     "noData": "These are requests that fetch files. This tool never sends message content: there is no code that uploads data, and the browser blocks every request to other websites. What a browser extension does is outside the tool; for patient data, preferably use a browser profile without extensions or the offline version."
   },
   "input": {
-    "label": "HL7 message",
-    "placeholder": "Paste an HL7 v2 message here (starts with MSH|^~\\&|...)",
+    "label": "Message",
+    "placeholder": "Paste an HL7 v2 message here (starts with MSH|^~\\&|...) or an EDIFACT message (UNA, UNB or UNH)",
     "clear": "Clear",
     "example": "Load example",
     "examples": "More examples…",
@@ -32,7 +32,10 @@
       "siuS12": "SIU^S12 – new appointment",
       "adtA40": "ADT^A40 – merge patients",
       "batch": "Batch with two ACKs",
-      "errors": "Message with errors (validation)"
+      "errors": "Message with errors (validation)",
+      "medlab": "EDIFACT MEDLAB – lab report (3i)",
+      "medrad": "EDIFACT MEDRAD – radiology report (3i)",
+      "medspe": "EDIFACT MEDSPE 3.1 – specialist's letter"
     }
   },
   "status": {
@@ -44,13 +47,14 @@
       "hl7v2": "HL7 v2",
       "fhir-json": "FHIR (JSON) — support coming later",
       "fhir-xml": "FHIR (XML) — support coming later",
-      "unknown": "Unknown format"
+      "unknown": "Unknown format",
+      "edifact": "EDIFACT"
     }
   },
   "footer": {
     "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
     "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. Use does not constitute endorsement by HL7.",
-    "sources": "Definitions: hl7v2-dictionary (BSD-3-Clause), derived from the HL7 v2 schemas.",
+    "sources": "Definitions: hl7v2-dictionary (BSD-3-Clause), derived from the HL7 v2 schemas. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), summarised and shortened.",
     "language": "Language",
     "source": "Source code (open source)"
   },
@@ -176,7 +180,37 @@
     "invalidDate": "“{{value}}” is not a valid date (YYYYMMDD)",
     "invalidDateTime": "“{{value}}” is not a valid date/time (YYYYMMDDHHMMSS)",
     "invalidTime": "“{{value}}” is not a valid time (HHMMSS)",
-    "codeNotInTable": "Code “{{value}}” is not in HL7 table {{table}} ({{tableName}})"
+    "codeNotInTable": "Code “{{value}}” is not in HL7 table {{table}} ({{tableName}})",
+    "edi": {
+      "lineBreakTerminator": "Line break used as segment terminator instead of {{terminator}}",
+      "missingTerminator": "Last segment not terminated with {{terminator}}",
+      "badTag": "Invalid segment tag “{{tag}}”",
+      "missingUnt": "UNT missing: message not closed",
+      "missingUnz": "UNZ missing: interchange not closed",
+      "unexpectedEnvelope": "{{tag}} in an unexpected place",
+      "outsideMessage": "Segment {{tag}} is outside a message (UNH…UNT)",
+      "unzCount": "UNZ reports {{count}} messages, there are {{expected}}",
+      "unzReference": "UNZ reference {{reference}} differs from UNB ({{expected}})",
+      "noInterchange": "No UNB: message only, without an envelope",
+      "unknownMessage": "Message type {{type}} unknown: only syntax and envelope checked",
+      "untCount": "UNT reports {{count}} segments, there are {{expected}} (including UNH and UNT)",
+      "untReference": "UNT reference {{reference}} differs from UNH ({{expected}})",
+      "unexpectedSegment": "Segment {{tag}} is not expected here in the message structure (order or count)",
+      "unknownSegment": "Segment {{tag}} does not occur in this message type",
+      "missingSegment": "Mandatory segment {{tag}} is missing",
+      "missingGroup": "Mandatory segment group {{group}} (starting with {{tag}}) is missing",
+      "nesting": "{{tag}} has {{count}} nesting indices, expected {{expected}}",
+      "tooManyElements": "{{count}} data elements, the definition has {{max}}",
+      "missingElement": "Mandatory data element missing: {{name}}",
+      "missingComponent": "Mandatory component missing: {{name}}",
+      "requiredByGuide": "Required by the implementation guide: {{name}}",
+      "notUsed": "Filled, but not used according to the guide: {{name}}",
+      "tooManyComponents": "{{count}} components, the definition has {{max}}",
+      "notNumeric": "{{name}}: “{{value}}” is not a number",
+      "tooLong": "{{name}}: {{length}} characters, at most {{max}} ({{format}})",
+      "tooShort": "{{name}}: {{length}} characters, at least {{min}} ({{format}})",
+      "unknownCode": "{{name}}: code “{{value}}” not in the list ({{codes}})"
+    }
   },
   "grid": {
     "title": "Table",
@@ -294,5 +328,46 @@
     "import": "Import own profile (JSON)…",
     "importError": "This file is not a valid profile: {{reason}}",
     "storageNote": "Own profiles are kept only in this browser (local storage), never sent. Messages are never stored."
+  },
+  "edi": {
+    "kind": {
+      "segment": "Segment",
+      "field": "Data element",
+      "repetition": "Repetition",
+      "component": "Component"
+    },
+    "segmentUnknown": "This segment is not in the message definition.",
+    "undefined": "Not defined in the message definition.",
+    "elements": "Data elements",
+    "group": "Segment group",
+    "groupShort": "group {{group}}",
+    "status": "Status",
+    "req": {
+      "M": "Mandatory (M)",
+      "C": "Conditional (C)"
+    },
+    "usage": {
+      "R": "Required (R)",
+      "D": "Dependent (D)",
+      "A": "Advised (A)",
+      "O": "Optional (O)",
+      "N": "Not used (N)",
+      "X": "Never used (X)"
+    },
+    "format": "Format",
+    "codes": "Codes",
+    "codesOpen": "Codes (examples, list not exhaustive)",
+    "none": "No findings: the message conforms to {{message}}.",
+    "noneEnvelope": "No findings in the envelope (message type without a definition: contents not checked).",
+    "summary": {
+      "reference": "Message reference",
+      "sender": "Sender",
+      "recipient": "Recipient",
+      "prepared": "Prepared",
+      "interchange": "Interchange reference",
+      "syntax": "Syntax",
+      "source": "Definition: {{source}}",
+      "noDefinition": "No definition for this message type: only syntax and envelope are checked."
+    }
   }
 }

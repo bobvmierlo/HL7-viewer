@@ -1,4 +1,4 @@
-export type InputFormat = 'hl7v2' | 'fhir-json' | 'fhir-xml' | 'unknown';
+export type InputFormat = 'hl7v2' | 'edifact' | 'fhir-json' | 'fhir-xml' | 'unknown';
 
 const MLLP_START = '\u000b';
 
@@ -14,6 +14,9 @@ export function detectFormat(input: string): InputFormat {
   if (text.length === 0) return 'unknown';
 
   if (/^(MSH|FHS|BHS)(.)/.test(text)) return 'hl7v2';
+
+  // UN/EDIFACT: string advice, interchange header or a bare message header.
+  if (/^UNA.{6}/s.test(text) || /^UN[BH]\W/.test(text)) return 'edifact';
 
   if (text.startsWith('{')) {
     return /"resourceType"\s*:/.test(text.slice(0, 2000)) ? 'fhir-json' : 'unknown';

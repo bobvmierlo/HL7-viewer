@@ -58,3 +58,21 @@ see `docs/NL-BRONNEN.md`.
 
 The ZBE segment in `packages/hl7v2-profiles/src/ihe.ts` follows IHE IT Infrastructure Technical
 Framework, Volume 2 (transaction ITI-31).
+
+## Dutch EDIFACT care messages (Nictiz)
+
+The message definitions in `packages/edifact/src/defs/` (segment layouts, element numbers, formats,
+status and usage letters, code values) are derived from these Nictiz specifications, published under
+the Creative Commons Attribution 4.0 licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/):
+
+- Specificatie berichten 3i-project, versie 3.BSN (2014) — 3i messages MEDLAB, MEDRAD, MEDMUT,
+  MEDREC, MEDSPE, MEDOVZ, MEDVRI, MEDEHB, MEDSER;
+- Specialistenbrief-bericht 3.1 BSN (2010);
+- Huisartsenbrief en specialistenbrief bericht 3.3 BSN (2008);
+- Patiëntmutatie-bericht 3.1 BSN (2008);
+- Implementatiehandleiding Medisch Recept Afleverbericht 3.2H BSN (2013).
+
+Changes: only the elements the messages use; code meanings and notes are short Dutch summaries, not the
+text of the guides; a few evident misprints are corrected (noted in the source files). Nictiz does not
+endorse this tool. The UN/EDIFACT directories themselves are not included (see
+`docs/EDIFACT-BRONNEN.md`); service segment layouts (UNB, UNH, UNT, UNZ, UNG, UNE) follow ISO 9735.

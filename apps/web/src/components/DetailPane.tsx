@@ -46,7 +46,7 @@ function PathCopy({ path }: { path: string }) {
   );
 }
 
-function EditBox({ node, onEdit }: { node: TreeNode; onEdit: Props['onEdit'] }) {
+export function EditBox({ node, onEdit }: { node: TreeNode; onEdit: Props['onEdit'] }) {
   const { t } = useTranslation();
   const [value, setValue] = useState(node.value);
   return (
@@ -83,7 +83,7 @@ function EditBox({ node, onEdit }: { node: TreeNode; onEdit: Props['onEdit'] }) 
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
       <dt className="font-medium text-slate-600 dark:text-slate-400">{label}</dt>

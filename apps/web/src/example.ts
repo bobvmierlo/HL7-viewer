@@ -1,4 +1,5 @@
 /** Synthetic example messages. All data is fictitious (test BSNs in the 9999 range). */
+import { EXAMPLE_MEDLAB, EXAMPLE_MEDRAD, EXAMPLE_MEDSPE } from '@hl7-viewer/edifact';
 
 const lines = (...l: string[]) => l.join('\r');
 
@@ -98,4 +99,13 @@ export const EXAMPLES: Example[] = [
       'XYZ|1',
     ),
   },
+];
+
+/** EDIFACT examples (Dutch care messages), after real messages with fictitious data. */
+export const EDI_EXAMPLES: Example[] = [
+  // The original was shortened; the segment count is corrected here.
+  { id: 'medlab', text: EXAMPLE_MEDLAB.replace('UNT+31+', 'UNT+21+') },
+  // Sex and a two-digit birth date, as the 3i specification requires.
+  { id: 'medrad', text: EXAMPLE_MEDRAD.replace('PID+1990:1:1++', 'PID+1990:01:01+V+') },
+  { id: 'medspe', text: EXAMPLE_MEDSPE },
 ];

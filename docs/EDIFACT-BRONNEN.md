@@ -72,13 +72,29 @@ de elementopbouw dus uit de Nictiz-mapping plus echte voorbeeldberichten komen.
    (D.93A) en de CEN-segmenten. Controleren met echte (geanonimiseerde) voorbeeldberichten.
 5. Zelfde privacy-principes als HL7: alles lokaal, PII-banner en anonimiseren voor PNA/NAD/ADR.
 
+## 4a. Stand van de uitvoering (december 2026)
+
+- **Stap 1, generieke viewer**: gereed (`packages/edifact`: `parseEdifact`, `validateEdifact`,
+  `detectEdiPersonalData`, `anonymiseEdifact`). Zonder definitie worden alleen syntaxis en envelop
+  gecontroleerd en geeft de viewer een info-melding.
+- **Stap 2, 3i-berichten**: alle 3i-berichten van versie 1 (`defs/i3.ts`). Getoetst met praktijkberichten
+  MEDLAB en MEDRAD. De nestingsindexen volgen de regel *aantal groepen + 1 als het segment mag
+  herhalen*; dat klopt met de diagrammen en de voorbeelden.
+- **Stap 3, UN-berichten**: MEDSPE 3.1 en 3.3, MEDMUT 3.1 (`defs/itn911.ts`) en MEDREC 3.2H
+  (`defs/medrec32h.ts`). MEDSPE 3.1 getoetst met een praktijkbericht. Codelijsten die naar een externe
+  tabel verwijzen (G-standaard, NHG, ICPC, COSIM) zijn *open*: andere waarden geven geen melding.
+- Gecorrigeerde drukfouten in de handleidingen staan in de kop van de definitiebestanden.
+- Bekende afwijkingen in praktijkberichten die de validator terecht meldt: MEDRAD zonder geslacht
+  (`PID-2`), geboortedatum met één cijfer (`1990:1:1`), UNT-telling die niet klopt.
+
 ## 5. Open punten
 
 - ~~UN/EDIFACT-directories downloaden~~: 91.1, S.93A, D.93A, D.97B en D.24A zijn binnen; licentie gelezen.
 - Besluit over de UN-directory: importeren in de browser en/of toestemming vragen aan UNECE.
 - Bevestigen dat de Nictiz-voorwaarden (CC BY 4.0) ook voor de EDIFACT-specificaties gelden.
-- **Voorbeeldberichten**: de specificaties bevatten weinig volledige voorbeelden. Geanonimiseerde
-  praktijkberichten per type zijn nodig om de definities te toetsen.
+- **Voorbeeldberichten**: MEDLAB, MEDRAD en MEDSPE 3.1 zijn getoetst. Voor MEDSPE 3.3, MEDMUT 3.1 en
+  MEDREC 3.2H zijn nog geanonimiseerde praktijkberichten nodig.
+- MEDRPT/MEDREQ 3.2, MEDVRY en de MEDEUR-familie zijn nog niet gedefinieerd (de viewer toont ze wel).
 - Prioriteit: welke berichten komen in de praktijk het meest voor (MEDLAB, MEDRPT, MEDVRY,
   MEDSPE, MEDEUR-waarneembericht)?
 
