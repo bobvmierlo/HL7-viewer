@@ -4,7 +4,7 @@ HL7 v2-berichten ontleden en valideren, **volledig in de browser**. Er is geen s
 ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste
 bezoek werkt de tool offline. FHIR volgt later.
 
-> Status: v0.2.0: viewer, validatie en gereedschap (anonimiseren, vergelijken, ACK, export) gereed. Zie [CHANGELOG.md](CHANGELOG.md).
+> Status: v0.3.0: viewer, validatie, gereedschap (anonimiseren, vergelijken, ACK, export) en Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen) gereed. Bronnen: [docs/NL-BRONNEN.md](docs/NL-BRONNEN.md). Zie [CHANGELOG.md](CHANGELOG.md).
 
 ![Inspector](docs/inspector.png) Zie [docs/PLAN.md](docs/PLAN.md) voor het volledige plan en de roadmap.
 
@@ -38,6 +38,7 @@ pnpm defs   # schrijft packages/hl7v2-defs/data/*.json uit hl7v2-dictionary
 | `packages/hl7v2-parser`    | Tolerante HL7 v2-parser met exacte posities            |
 | `packages/hl7v2-validator` | Validatie: syntax, structuur, velden en datatypes      |
 | `packages/hl7v2-tools`     | Anonimiseren, ACK, JSON/XML-export, vergelijken, paden |
+| `packages/hl7v2-profiles`  | Profielen: NL-basisprofiel (BSN, ZCO, …), IHE PAM      |
 | `scripts/defs-gen`         | Generator (hl7apy + HL7 Terminology)                   |
 
 Deployen: zie [docs/DEPLOY.md](docs/DEPLOY.md). Bronnen en licenties: zie [THIRD_PARTY.md](THIRD_PARTY.md).

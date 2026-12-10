@@ -33,7 +33,12 @@ export function severityByPath(diagnostics: Diagnostic[]): Map<string, Severity>
   return map;
 }
 
+/** Text of a finding: a profile rule carries its own text per language, others a message key. */
 export function diagnosticText(t: TFunction, d: Diagnostic): string {
+  if (d.text) {
+    const lang = t('meta.language', { defaultValue: 'en' });
+    return d.text[lang] ?? d.text['en'] ?? Object.values(d.text)[0] ?? d.message;
+  }
   return t(`diagnostics.${d.message}`, { ...d.params, defaultValue: d.message });
 }
 

@@ -2,6 +2,40 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.3.0] - 2026-12-10
+
+Nederlandse afwijkingen en profielen (fase 3).
+
+### Toegevoegd
+
+- **Profielen**: een profiel legt afspraken over de HL7-standaard heen zonder die te wijzigen: extra
+  tabelwaarden, Z-segmenten en hun plaats in een berichtstructuur, aangepaste velddefinities en eigen
+  controles. Profielen zijn stapelbaar (standaard → NL → eigen) en te kiezen via de knop _Profielen_.
+- **NL-basisprofiel** (standaard aan), naar de HL7 NL-implementatiegidsen (zie `docs/NL-BRONNEN.md`):
+  - BSN in PID-3 (`NNNLD`) met 11-proef, toewijzende instantie `NLMINBIZA`, melding als een BSN
+    ontbreekt (info), PID-32 verplicht bij PID-31 = Y;
+  - AGB-code (8 cijfers) bij zorgverleners met Vektis, UZOVI (4 cijfers) in IN1-3, postcode in adressen
+    in Nederland, naamcode (XPN-7) L of S in de eerste naam;
+  - NL-tabelwaarden (o.a. 0203, 0363, 0444 NL0–NL4, 0445, 0496–0498);
+  - Z-segmenten **ZCO** (toestemmingen, in ADT_A01 en ADR_A19 na ROL op patiënt- en bezoekniveau, met
+    de conditionele velden ZCO-13 en ZCO-20), ZDB, ZDH, ZOP, ZFT, ZJP, ZJR, ZRO, en ZPI/ZPV voor
+    v2.1–2.3.1.
+- **IHE PAM-profiel** (optioneel): ZBE-segment voor bewegingen (v2.5+), ZBE-6 verplicht bij
+  UPDATE/CANCEL.
+- **Patiënt in de samenvatting** (met NL-profiel): naam volgens de FN-subcomponenten en naamvolgorde
+  ("Jeanet van Testpatiënt-van het Hek"), BSN met 11-proef en verificatiedatum, adres volgens SAD
+  ("Dorpsweg 16, 9737 AA Groningen").
+- **Eigen profielen** importeren (JSON) en exporteren; ze worden alleen in deze browser bewaard. Meldingen
+  uit een profiel tonen de bron (bv. `nl-base`).
+- Voorbeeldbericht **ADT^A04 met toestemmingen (ZCO)**.
+
+### Gewijzigd
+
+- Z-segmenten die in een (profiel)structuur staan, worden nu op hun plaats getoetst.
+- Gecodeerde waarden met een eigen codesysteem (bv. `^LOCAL`) worden niet meer tegen de HL7-tabel
+  getoetst.
+- De voorbeeldberichten hebben een BSN uit de testreeks; ORM^O01 is nu v2.4.
+
 ## [0.2.0] - 2026-12-10
 
 Validatie (fase 2) en gereedschap (fase 4).

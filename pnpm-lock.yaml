@@ -56,6 +56,9 @@ importers:
       '@hl7-viewer/hl7v2-parser':
         specifier: workspace:*
         version: link:../../packages/hl7v2-parser
+      '@hl7-viewer/hl7v2-profiles':
+        specifier: workspace:*
+        version: link:../../packages/hl7v2-profiles
       '@hl7-viewer/hl7v2-tools':
         specifier: workspace:*
         version: link:../../packages/hl7v2-tools

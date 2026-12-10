@@ -18,6 +18,7 @@
     "examples": "Meer voorbeelden…",
     "exampleNames": {
       "adtA04": "ADT^A04 – aanmelding polikliniek",
+      "adtA04Consent": "ADT^A04 – met toestemmingen (ZCO, NL)",
       "oruR01": "ORU^R01 – labuitslag",
       "ormO01": "ORM^O01 – radiologie-order (v2.3.1)",
       "siuS12": "SIU^S12 – nieuwe afspraak",
@@ -61,7 +62,13 @@
     "messages": "{{count}} berichten in invoer",
     "message": "Bericht {{n}}",
     "previous": "Vorig bericht",
-    "next": "Volgend bericht"
+    "next": "Volgend bericht",
+    "patient": "Patiënt",
+    "birthDate": "Geboortedatum",
+    "address": "Adres",
+    "bsnValid": "11-proef ✓",
+    "bsnInvalid": "ongeldig (11-proef)",
+    "bsnVerified": "geverifieerd {{date}}"
   },
   "tree": {
     "title": "Structuur",
@@ -265,5 +272,19 @@
     "empty": "Plak in beide vakken een HL7 v2-bericht om ze te vergelijken.",
     "message": "Bericht {{n}}",
     "messages": "{{a}} berichten in A, {{b}} in B; vergeleken op volgorde."
+  },
+  "meta": {
+    "language": "nl"
+  },
+  "profiles": {
+    "button": "Profielen ({{count}})",
+    "intro": "Een profiel legt landelijke of eigen afspraken over de HL7-standaard heen: extra tabelwaarden, Z-segmenten (zoals ZCO voor toestemmingen) en controles (zoals de BSN-11-proef).",
+    "own": "eigen",
+    "versions": "Voor versie {{versions}}",
+    "export": "Exporteren",
+    "remove": "Verwijderen",
+    "import": "Eigen profiel importeren (JSON)…",
+    "importError": "Dit bestand is geen geldig profiel: {{reason}}",
+    "storageNote": "Eigen profielen worden alleen in deze browser bewaard (lokale opslag), nooit verstuurd. Berichten worden nooit opgeslagen."
   }
 }

@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { detectFormat, type Diagnostic } from '@hl7-viewer/core';
 import { AVAILABLE_VERSIONS, preloadAll, type Reference } from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2, type Message } from '@hl7-viewer/hl7v2-parser';
-import { validateInput } from '@hl7-viewer/hl7v2-validator';
+import {
+  applyProfiles,
+  nlPatient,
+  parseProfile,
+  validateWithProfiles,
+} from '@hl7-viewer/hl7v2-profiles';
 import {
   anonymise,
   buildAck,
@@ -32,6 +37,8 @@ import {
 } from './model';
 import { EXAMPLE_MESSAGE, EXAMPLES } from './example';
 import { diagnosticText } from './diagnostics';
+import { ProfileMenu } from './components/ProfileMenu';
+import { allProfiles, loadActive, loadOwnProfiles, saveActive, saveOwnProfiles } from './profiles';
 
 // Views per message, built on demand (hover and cursor can point into any message).
 const viewCache = new WeakMap<Message, { reference: Reference; view: MessageView }>();
@@ -62,7 +69,19 @@ const ACK_CODES: AckCode[] = ['AA', 'AE', 'AR', 'CA', 'CE', 'CR'];
 export function App() {
   const { t, i18n } = useTranslation();
   const [input, setInput] = useState('');
-  const [reference, setReference] = useState<Reference | null>(null);
+  const [baseReference, setReference] = useState<Reference | null>(null);
+  const [ownProfiles, setOwnProfiles] = useState(loadOwnProfiles);
+  const [activeIds, setActiveIds] = useState(loadActive);
+  const profiles = useMemo(() => allProfiles(ownProfiles), [ownProfiles]);
+  const activeProfiles = useMemo(
+    () => profiles.filter((p) => activeIds.includes(p.id)),
+    [profiles, activeIds],
+  );
+  // The standard with the active profiles laid over it: every view uses this one.
+  const reference = useMemo(
+    () => (baseReference ? applyProfiles(baseReference, activeProfiles) : null),
+    [baseReference, activeProfiles],
+  );
   const [messageIndex, setMessageIndex] = useState(0);
   const [selection, setSelection] = useState<Selection | undefined>();
   const [expanded, setExpanded] = useState<Set<string> | null>(null);
@@ -92,8 +111,9 @@ export function App() {
   const format = useMemo(() => detectFormat(input), [input]);
   const result = useMemo(() => (format === 'hl7v2' ? parseHl7v2(input) : null), [format, input]);
   const validation = useMemo(
-    () => (result && reference ? validateInput(result, reference) : null),
-    [result, reference],
+    () =>
+      result && baseReference ? validateWithProfiles(result, baseReference, activeProfiles) : null,
+    [result, baseReference, activeProfiles],
   );
   const allDiagnostics = useMemo(
     () =>
@@ -115,6 +135,39 @@ export function App() {
   const message = result?.messages[index];
   const expandedSet = expanded ?? new Set(view?.segments.map((s) => s.path) ?? []);
   const selectedNode = view && selection ? findNode(view.segments, selection.path) : undefined;
+
+  const patient = useMemo(
+    () => (message && activeIds.includes('nl-base') ? nlPatient(message) : undefined),
+    [message, activeIds],
+  );
+
+  const toggleProfile = (id: string, on: boolean) => {
+    const next = on
+      ? [...activeIds.filter((x) => x !== id), id]
+      : activeIds.filter((x) => x !== id);
+    setActiveIds(next);
+    saveActive(next);
+  };
+
+  const importProfile = (text: string): string | undefined => {
+    try {
+      const profile = parseProfile(text);
+      const next = [...ownProfiles.filter((p) => p.id !== profile.id), profile];
+      setOwnProfiles(next);
+      saveOwnProfiles(next);
+      toggleProfile(profile.id, true);
+      return undefined;
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    }
+  };
+
+  const removeProfile = (id: string) => {
+    const next = ownProfiles.filter((p) => p.id !== id);
+    setOwnProfiles(next);
+    saveOwnProfiles(next);
+    toggleProfile(id, false);
+  };
 
   const messageAt = useCallback(
     (pos: number) => result?.messages.findIndex((m) => pos >= m.start && pos <= m.end) ?? -1,
@@ -240,6 +293,13 @@ export function App() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <NetworkIndicator ready={reference !== null} />
+            <ProfileMenu
+              profiles={profiles}
+              active={activeIds}
+              onToggle={toggleProfile}
+              onImport={importProfile}
+              onRemove={removeProfile}
+            />
             <label className="text-sm">
               <span className="sr-only">{t('theme.label')}</span>
               <select
@@ -525,6 +585,7 @@ export function App() {
                 onJump={onJump}
                 onEdit={onEdit}
                 view={view}
+                patient={patient}
                 tables={reference.tables}
                 messageIndex={index}
                 onMessageIndex={(i) => {

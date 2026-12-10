@@ -87,7 +87,17 @@ export function DiagnosticsPanel({ input, message, version, structure, onJump }:
                 <span className="w-32 shrink-0 font-mono text-xs">
                   {d.path ?? (d.messageIndex === undefined ? t('diagnostics.inputLevel') : '')}
                 </span>
-                <span className="min-w-0 flex-1">{diagnosticText(t, d)}</span>
+                <span className="min-w-0 flex-1">
+                  {diagnosticText(t, d)}
+                  {d.source && (
+                    <span
+                      className="ml-2 rounded bg-teal-50 px-1 font-mono text-[10px] text-teal-800 dark:bg-teal-950 dark:text-teal-300"
+                      data-testid="diagnostic-source"
+                    >
+                      {d.source}
+                    </span>
+                  )}
+                </span>
                 <span className="shrink-0 font-mono text-[10px] text-slate-400">{d.code}</span>
               </button>
             </li>

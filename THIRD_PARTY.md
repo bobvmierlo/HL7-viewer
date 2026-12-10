@@ -47,3 +47,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 HL7® and FHIR® are registered trademarks of Health Level Seven International. Their use does not
 constitute endorsement by HL7.
+
+## Dutch profile (HL7 Nederland)
+
+`packages/hl7v2-profiles/data/nl-tables.json` and the Z-segment definitions in
+`packages/hl7v2-profiles/src/nl.ts` hold factual structural data (codes, field names, datatypes) taken
+from the implementation guides of Stichting HL7 Nederland (HL7 v2.2, v2.3 and v2.4). No text of the
+guides is reproduced. Whether this data may be published is still to be confirmed with HL7 Nederland;
+see `docs/NL-BRONNEN.md`.
+
+The ZBE segment in `packages/hl7v2-profiles/src/ihe.ts` follows IHE IT Infrastructure Technical
+Framework, Volume 2 (transaction ITI-31).

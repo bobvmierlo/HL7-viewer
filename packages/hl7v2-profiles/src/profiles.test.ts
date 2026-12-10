@@ -4,6 +4,8 @@ import { validateInput } from '@hl7-viewer/hl7v2-validator';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   applyProfiles,
+  assembleSurname,
+  nlPatient,
   IHE_PAM,
   isValidBsn,
   isValidPostcode,
@@ -172,5 +174,26 @@ describe('parseProfile', () => {
         '{"id":"a","name":"b","rules":[{"id":"r","severity":"info","field":"PID-3","check":"pattern","pattern":"(","message":"m"}]}',
       ),
     ).toThrow(/pattern/);
+  });
+});
+
+describe('NL display', () => {
+  it('assembles name, BSN and address the Dutch way', () => {
+    const message = parseHl7v2(A04_ZCO).messages[0]!;
+    expect(nlPatient(message)).toEqual({
+      name: 'Jeanet van Testpatiënt-van het Hek',
+      bsn: { value: '123456782', valid: true, verified: '2008-09-17' },
+      birthDate: '1960-01-01',
+      address: 'Dorpsweg 16, 9737 AA Groningen',
+    });
+  });
+
+  it('follows the name assembly order', () => {
+    const fn = ['', 'van', 'Dijk', 'de', 'Boer'];
+    expect(assembleSurname(fn, 'NL1')).toBe('van Dijk');
+    expect(assembleSurname(fn, 'NL2')).toBe('de Boer');
+    expect(assembleSurname(fn, 'NL3')).toBe('de Boer-van Dijk');
+    expect(assembleSurname(fn, 'NL4')).toBe('van Dijk-de Boer');
+    expect(assembleSurname(['Jansen'], '')).toBe('Jansen');
   });
 });

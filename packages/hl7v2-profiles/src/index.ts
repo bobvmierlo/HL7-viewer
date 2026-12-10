@@ -13,3 +13,11 @@ import type { Profile } from './types.js';
 
 /** Profiles that come with the app, in stacking order. */
 export const BUILT_IN_PROFILES: readonly Profile[] = [NL_BASE, IHE_PAM];
+export {
+  assembleSurname,
+  formatNlAddress,
+  formatNlName,
+  formatPostcode,
+  nlPatient,
+  type NlPatient,
+} from './display.js';

@@ -65,8 +65,8 @@ export const NL_BASE: Profile = {
   id: 'nl-base',
   name: { nl: 'Nederland (HL7 NL v2.4-gids)', en: 'Netherlands (HL7 NL v2.4 guide)' },
   description: {
-    nl: 'BSN, AGB, UZI, UZOVI, postcode, naamvolgorde, NL-tabellen en de Z-segmenten ZCO (toestemmingen) en ZDB (DBC).',
-    en: 'BSN, AGB, UZI, UZOVI, postcode, name assembly order, Dutch tables and the Z-segments ZCO (consent) and ZDB (DBC).',
+    nl: 'BSN, AGB, UZOVI, postcode, naamvolgorde, NL-tabellen en de Z-segmenten ZCO (toestemmingen) en ZDB (DBC).',
+    en: 'BSN, AGB, UZOVI, postcode, name assembly order, Dutch tables and the Z-segments ZCO (consent) and ZDB (DBC).',
   },
   sources: [
     {
@@ -75,6 +75,7 @@ export const NL_BASE: Profile = {
       url: 'https://hl7.nl',
     },
     { title: 'Stichting HL7 Nederland, Het Burgerservicenummer in HL7 v2.4-berichten (2008)' },
+    { title: 'Stichting HL7 Nederland, Implementatiegids HL7 v2.2 (ZPI, ZPV)' },
   ],
   tables: nlTables,
   elements: {
