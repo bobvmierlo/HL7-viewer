@@ -2,6 +2,21 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [Unreleased]
+
+Vindbaarheid in zoekmachines.
+
+### Toegevoegd
+
+- **Eigen adres per pagina**: de naslag heeft per bericht, segment, datatype en tabel een vaste URL
+  (`/naslag/segment/PID`, `/en/reference/table/0001`); de adresbalk, terug/vooruit en links in een
+  nieuw tabblad werken. Een andere HL7-versie staat in het adres als `?v=2.4`.
+- **Engelse adressen** onder `/en/`; de taal volgt het adres en wisselen van taal houdt de pagina.
+- **Statische pagina's** voor zoekmachines en bezoekers zonder JavaScript, gemaakt tijdens de build:
+  home, naslagoverzicht en ± 1.270 definities per taal, met titel, beschrijving, canonical-link,
+  `hreflang`, Open Graph-afbeelding en JSON-LD; plus `sitemap.xml` en `robots.txt`.
+- **Over HL7 Viewer**: korte uitleg onder de viewer (functies, privacy, voor wie).
+
 ## [0.5.0] - 2026-12-10
 
 Naslag van de HL7 v2-standaard.

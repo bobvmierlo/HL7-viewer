@@ -1,5 +1,7 @@
 # HL7 Viewer
 
+**Online: <https://hl7-viewer.imagingexperts.nl>** · [HL7 v2-naslag](https://hl7-viewer.imagingexperts.nl/naslag) · [English](https://hl7-viewer.imagingexperts.nl/en/)
+
 HL7 v2- en EDIFACT-berichten (Nederlandse zorgberichten zoals MEDLAB, MEDRAD en MEDSPE) ontleden en
 valideren, **volledig in de browser**. Er is geen server die berichten
 ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { createServer, defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -58,6 +58,54 @@ function offlineHtml(): Plugin {
   };
 }
 
+/**
+ * Writes a static HTML page per URL (home, reference overview, every message, segment, datatype
+ * and table, in Dutch and English) plus sitemap.xml, from the built index.html. Search engines
+ * and visitors without JavaScript read those; the app bundle on each page then takes over.
+ * Runs in writeBundle, so before vite-plugin-pwa builds the service worker in closeBundle: only
+ * index.html is precached (globIgnores below), the other pages fall back to it offline.
+ */
+function prerender(): Plugin {
+  let root = '';
+  let outDir = '';
+  return {
+    name: 'hl7viewer-prerender',
+    apply: 'build',
+    configResolved(config) {
+      root = config.root;
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    writeBundle: {
+      sequential: true,
+      async handler() {
+        // src/prerender.ts imports the workspace packages as TypeScript: load it through Vite.
+        const server = await createServer({
+          root,
+          configFile: false,
+          logLevel: 'error',
+          appType: 'custom',
+          server: { middlewareMode: true, hmr: false, ws: false },
+        });
+        try {
+          const mod = (await server.ssrLoadModule('/src/prerender.ts')) as {
+            generate: (template: string, appVersion: string) => Promise<Map<string, string>>;
+          };
+          const template = readFileSync(join(outDir, 'index.html'), 'utf8');
+          const files = await mod.generate(template, pkg.version);
+          for (const [file, content] of files) {
+            const path = join(outDir, file);
+            mkdirSync(dirname(path), { recursive: true });
+            writeFileSync(path, content);
+          }
+          this.info(`prerendered ${files.size} files`);
+        } finally {
+          await server.close();
+        }
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
@@ -69,6 +117,7 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'offline'
       ? [viteSingleFile({ removeViteModuleLoader: true }), offlineHtml()]
       : []),
+    mode !== 'offline' && prerender(),
     mode !== 'offline' &&
       VitePWA({
         registerType: 'autoUpdate',
@@ -78,7 +127,8 @@ export default defineConfig(({ mode }) => ({
         manifest: {
           name: 'HL7 Viewer',
           short_name: 'HL7 Viewer',
-          description: 'HL7 v2 berichten ontleden en valideren, volledig in je browser.',
+          description:
+            'HL7 v2- en EDIFACT-berichten ontleden en valideren, volledig in je browser.',
           lang: 'nl',
           theme_color: '#0f766e',
           background_color: '#ffffff',
@@ -89,8 +139,12 @@ export default defineConfig(({ mode }) => ({
           // Precache everything, including all definition chunks: after the first visit the app
           // works offline and never needs the network.
           globPatterns: ['**/*.{js,css,html,svg,json,webmanifest}'],
+          // The prerendered pages are for search engines; offline, every page is index.html.
+          globIgnores: ['naslag.html', 'naslag/**', 'en/**', 'sitemap.xml'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: 'index.html',
+          // Files, not pages: never answer these with the app.
+          navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|og-image\.png)$/],
           // Bundle the Workbox runtime into sw.js: importScripts() would be blocked by the
           // Trusted Types policy (require-trusted-types-for 'script') that also applies to workers.
           inlineWorkboxRuntime: true,

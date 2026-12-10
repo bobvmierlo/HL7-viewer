@@ -64,7 +64,40 @@ De e2e-tests (`pnpm e2e`) draaien tegen een lokale server die hetzelfde `_header
 
 Het versienummer staat onderaan de site, zodat je kunt zien welke versie live staat.
 
-## Eigen domein (later)
+## Eigen domein
 
-Workers & Pages → project → **Settings** → **Domains & Routes** → **Add** → *Custom domain*. Het
-`workers.dev`-adres blijft daarnaast werken (uit te zetten onder dezelfde instelling).
+De site draait op **https://hl7-viewer.imagingexperts.nl** (Workers & Pages → project → **Settings** →
+**Domains & Routes** → *Custom domain*). Dat adres staat ook in `SITE_URL` in
+[`apps/web/src/routes.ts`](../apps/web/src/routes.ts) en in `apps/web/public/robots.txt`: canonical-links,
+`hreflang`, Open Graph en de sitemap gebruiken het. Verandert het domein, pas dan die twee plekken aan.
+
+Zet het `workers.dev`-adres uit (zelfde instelling), zodat zoekmachines de site maar op één adres
+vinden. De canonical-links wijzen weliswaar naar het eigen domein, maar één adres is duidelijker.
+
+## Vindbaarheid (SEO)
+
+`pnpm --filter @hl7-viewer/web build` schrijft naast de app een statische HTML-pagina per adres
+(`src/prerender.ts`, aangeroepen door de plugin `hl7viewer-prerender` in `vite.config.ts`):
+
+| Adres | Pagina |
+|---|---|
+| `/`, `/en/` | De viewer, met de tekst "Over HL7 Viewer" |
+| `/naslag`, `/en/reference` | Overzicht van de naslag |
+| `/naslag/segment`, `/en/reference/segment` (ook `bericht`/`message`, `datatype`, `tabel`/`table`) | Lijst per soort |
+| `/naslag/segment/PID`, `/en/reference/segment/PID`, … | Eén definitie (± 1.270 per taal), incl. de NL-Z-segmenten |
+
+Elke pagina heeft een eigen titel, beschrijving, canonical-link, `hreflang`-alternatieven (nl, en,
+x-default = nl), Open Graph-tags (`og-image.png`) en JSON-LD (`WebApplication` op de home,
+`BreadcrumbList` op de naslag). Daarnaast komen `sitemap.xml` en `robots.txt` in `dist/`.
+
+Elke pagina laadt ook de app: die neemt de pagina over en toont dezelfde definitie interactief. De app
+houdt de adresbalk bij (`history.pushState`), zodat elke plek in de naslag een eigen, deelbaar adres
+heeft; een andere HL7-versie dan de getoonde komt erbij als `?v=2.4`. Links in de naslag zijn echte
+`<a href>`-links. De taal volgt het adres: `/en/…` is Engels, de rest Nederlands; alleen `/` schakelt
+naar `/en/` als de bezoeker eerder Engels koos.
+
+De service worker precachet alleen `index.html`; offline krijgt elk adres de app, die het adres zelf
+leest. Het offline HTML-bestand heeft geen adressen en geen SEO-pagina's.
+
+Cloudflare levert `naslag/segment/PID.html` uit op `/naslag/segment/PID` (standaard
+`html_handling: auto-trailing-slash`); `scripts/serve.mjs` doet hetzelfde voor de e2e-tests.

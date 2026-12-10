@@ -1,7 +1,8 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AVAILABLE_VERSIONS,
+  DEFAULT_VERSION,
   type ElementDef,
   type Reference,
   type StructureNode,
@@ -15,6 +16,7 @@ import {
   filterEntries,
   messagesWithSegment,
   profileOrigins,
+  refRouteOf,
   repeats,
   structureKeys,
   usages,
@@ -24,6 +26,7 @@ import {
 } from '../referenceModel';
 import { applyProfiles, type Profile } from '@hl7-viewer/hl7v2-profiles';
 import { localized } from '../profiles';
+import { refPath, type Lang } from '../routes';
 
 export interface RefNav {
   version: string;
@@ -57,6 +60,8 @@ interface Ctx {
   expanded: Set<string>;
   toggle: (key: string) => void;
   go: (target: RefTarget) => void;
+  /** Address of a target, so links open in a new tab and search engines can follow them. */
+  href: (target: RefTarget) => string | undefined;
   /** Where profile definitions come from; null when profiles are off. */
   origins: Origins | null;
 }
@@ -95,16 +100,55 @@ function Spacer() {
   return <span className="inline-block w-4 shrink-0" />;
 }
 
+/**
+ * A link to a place in the reference: a real link where the site has addresses (new tab, search
+ * engines), a button in the offline file. A plain click navigates inside the app.
+ */
+function NavLink({
+  href,
+  onGo,
+  className,
+  testId,
+  current,
+  children,
+}: {
+  href: string | undefined;
+  onGo: () => void;
+  className: string;
+  testId: string;
+  current?: boolean;
+  children: ReactNode;
+}) {
+  const aria = current ? { 'aria-current': 'page' as const } : {};
+  if (!href) {
+    return (
+      <button type="button" className={className} onClick={onGo} data-testid={testId} {...aria}>
+        {children}
+      </button>
+    );
+  }
+  const onClick = (e: MouseEvent) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onGo();
+  };
+  return (
+    <a href={href} className={className} onClick={onClick} data-testid={testId} {...aria}>
+      {children}
+    </a>
+  );
+}
+
 function Link({ target, ctx, children }: { target: RefTarget; ctx: Ctx; children: ReactNode }) {
   return (
-    <button
-      type="button"
+    <NavLink
+      href={ctx.href(target)}
+      onGo={() => ctx.go(target)}
       className={linkClass}
-      onClick={() => ctx.go(target)}
-      data-testid={`ref-link-${target.kind}-${target.id}`}
+      testId={`ref-link-${target.kind}-${target.id}`}
     >
       {children}
-    </button>
+    </NavLink>
   );
 }
 
@@ -599,6 +643,11 @@ export function ReferenceBrowser({ reference: base, profiles, nav, onNav }: Prop
   );
   if (!defs) return null;
 
+  const hrefFor = (target: RefNav) =>
+    __OFFLINE__
+      ? undefined
+      : refPath(i18n.language as Lang, refRouteOf(target, base, DEFAULT_VERSION));
+
   const navigate = (next: RefNav, remember = true) => {
     if (remember && nav.id) setHistory([...history.slice(-49), nav]);
     setExpanded(new Set());
@@ -620,6 +669,8 @@ export function ReferenceBrowser({ reference: base, profiles, nav, onNav }: Prop
       if (target.kind !== nav.kind) setQuery('');
       navigate({ version: target.version ?? nav.version, kind: target.kind, id: target.id });
     },
+    href: (target) =>
+      hrefFor({ version: target.version ?? nav.version, kind: target.kind, id: target.id }),
   };
 
   const message =
@@ -699,11 +750,11 @@ export function ReferenceBrowser({ reference: base, profiles, nav, onNav }: Prop
           >
             {list.map((e) => (
               <li key={e.id}>
-                <button
-                  type="button"
-                  onClick={() => navigate({ version: nav.version, kind: nav.kind, id: e.id })}
-                  aria-current={nav.id === e.id}
-                  data-testid={`ref-item-${e.id}`}
+                <NavLink
+                  href={hrefFor({ version: nav.version, kind: nav.kind, id: e.id })}
+                  onGo={() => navigate({ version: nav.version, kind: nav.kind, id: e.id })}
+                  current={nav.id === e.id}
+                  testId={`ref-item-${e.id}`}
                   className={`flex w-full gap-2 px-2 py-1 text-left ${
                     nav.id === e.id
                       ? 'bg-sky-100 dark:bg-sky-900/40'
@@ -726,7 +777,7 @@ export function ReferenceBrowser({ reference: base, profiles, nav, onNav }: Prop
                   <span className="truncate text-slate-600 dark:text-slate-400" title={e.desc}>
                     {e.alias ? `→ ${e.alias}` : e.desc}
                   </span>
-                </button>
+                </NavLink>
               </li>
             ))}
           </ul>

@@ -4,15 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0f766e" />
+    <!-- The block between the seo markers and the content of #root are written per page at build
+         time (src/prerender.ts); this is what the dev server and the offline file show. -->
+    <!-- seo:head -->
+    <title>HL7 Viewer</title>
     <meta
       name="description"
-      content="HL7 v2 berichten ontleden en valideren. Alles gebeurt in je browser: er wordt niets verstuurd."
+      content="HL7 v2- en EDIFACT-berichten ontleden en valideren. Alles gebeurt in je browser: er wordt niets verstuurd."
     />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <title>HL7 Viewer</title>
+    <!-- /seo:head -->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!-- seo:body --></div>
     <noscript>Deze tool heeft JavaScript nodig. / This tool requires JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
