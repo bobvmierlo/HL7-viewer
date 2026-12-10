@@ -53,8 +53,8 @@
   },
   "footer": {
     "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
-    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. Use does not constitute endorsement by HL7.",
-    "sources": "Definitions: hl7v2-dictionary (BSD-3-Clause), derived from the HL7 v2 schemas. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), summarised and shortened.",
+    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. HL7 Viewer is not affiliated with or endorsed by HL7 International.",
+    "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted.",
     "language": "Language",
     "source": "Source code (open source)"
   },
@@ -482,5 +482,31 @@
     "audience": "For integration specialists, application managers, developers and testers in healthcare who work with interfaces between EHR/HIS, RIS, PACS, LIS and other systems, through engines such as Cloverleaf, Mirth/NextGen Connect or Rhapsody.",
     "referenceLink": "Go to the HL7 v2 reference",
     "source": "Open source (Apache 2.0)"
+  },
+  "credits": {
+    "link": "Sources and licences",
+    "title": "Sources and licences",
+    "close": "Close",
+    "full": "Full licence texts",
+    "hl7": {
+      "title": "HL7 v2 definitions",
+      "text": "Segments, fields, datatypes, message structures and tables of HL7 v2.1 to v2.9, derived from the HL7 Version 2 standard (© Health Level Seven International) via hl7v2-dictionary by Panates (BSD-3-Clause)."
+    },
+    "nl": {
+      "title": "Dutch profile",
+      "text": "BSN, AGB, UZI, UZOVI, name order, Dutch table values and Z-segments such as ZCO and ZDB, based on the HL7 v2 implementation guides of Stichting HL7 Nederland and ‘Het Burgerservicenummer in HL7 v2.4-berichten’. The UZOVI notation follows the ZorgDomein interface specifications."
+    },
+    "ihe": {
+      "title": "IHE PAM",
+      "text": "The ZBE segment follows the IHE IT Infrastructure Technical Framework, Volume 2 (transaction ITI-31)."
+    },
+    "nictiz": {
+      "title": "Dutch EDIFACT care messages",
+      "text": "Message definitions adapted from specifications by Nictiz (3i messages, specialist letter, GP letter, patient mutation and medical prescription), under Creative Commons Attribution 4.0 (CC BY 4.0). Changes: only the elements used, code meanings and notes summarised, a few misprints corrected. The service segments follow ISO 9735."
+    },
+    "software": {
+      "title": "Software",
+      "text": "HL7 Viewer is open source under the Apache License 2.0 and built with open-source packages such as React, CodeMirror and i18next. The full list with licence texts is below."
+    }
   }
 }

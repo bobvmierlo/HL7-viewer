@@ -126,10 +126,21 @@ describe('prerender', () => {
     }
   });
 
-  it('lists every page with its alternates in the sitemap', () => {
+  it('lists every indexable page with its alternates in the sitemap', () => {
     const xml = sitemap(pages);
-    expect(xml.match(/<url>/g)).toHaveLength(pages.length);
+    expect(xml.match(/<url>/g)).toHaveLength(pages.filter((p) => p.index).length);
     expect(xml).toContain('<loc>https://hl7-viewer.imagingexperts.nl/naslag/tabel/0203</loc>');
+  });
+
+  it('keeps definitions of the Dutch profile out of search engines', () => {
+    const zco = pages.find((p) => p.file === 'naslag/segment/ZCO.html')!;
+    expect(zco.index).toBe(false);
+    expect(zco.html).toContain('<meta name="robots" content="noindex" />');
+    expect(zco.html).toContain('ZCO');
+    expect(byPath('naslag/segment/PID.html')).not.toContain('noindex');
+    expect(sitemap(pages)).not.toContain('/segment/ZCO');
+    expect(byPath('naslag/segment.html')).not.toContain('/naslag/segment/ZCO');
+    expect(byPath('naslag/segment.html')).toContain('/naslag/segment/PID');
   });
 
   it('refuses a template without markers', () => {

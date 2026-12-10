@@ -53,8 +53,8 @@
   },
   "footer": {
     "disclaimer": "Ontwikkelaarstool, geen medisch hulpmiddel. Aan de validatie kunnen geen rechten worden ontleend.",
-    "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. Gebruik betekent geen goedkeuring door HL7.",
-    "sources": "Definities: hl7v2-dictionary (BSD-3-Clause), afgeleid van de HL7 v2-schema’s. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), samengevat en verkort.",
+    "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. HL7 Viewer is niet verbonden aan of goedgekeurd door HL7 International.",
+    "sources": "Definities: HL7 v2-standaard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Nederlands profiel: implementatiegidsen van Stichting HL7 Nederland. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), aangepast.",
     "language": "Taal",
     "source": "Broncode (open source)"
   },
@@ -482,5 +482,31 @@
     "audience": "Voor integratiespecialisten, applicatiebeheerders, ontwikkelaars en testers in de zorg die met koppelingen werken: tussen ZIS/EPD, RIS, PACS, LIS en andere systemen, via interfaces als Cloverleaf, Mirth/NextGen Connect of Rhapsody.",
     "referenceLink": "Naar de HL7 v2-naslag",
     "source": "Open source (Apache 2.0)"
+  },
+  "credits": {
+    "link": "Bronnen en licenties",
+    "title": "Bronnen en licenties",
+    "close": "Sluiten",
+    "full": "Volledige licentieteksten",
+    "hl7": {
+      "title": "HL7 v2-definities",
+      "text": "Segmenten, velden, datatypes, berichtstructuren en tabellen van HL7 v2.1 tot en met v2.9, afgeleid van de HL7 Version 2-standaard (© Health Level Seven International) via hl7v2-dictionary van Panates (BSD-3-Clause)."
+    },
+    "nl": {
+      "title": "Nederlands profiel",
+      "text": "BSN, AGB, UZI, UZOVI, naamvolgorde, Nederlandse tabelwaarden en de Z-segmenten zoals ZCO en ZDB, gebaseerd op de HL7 v2-implementatiegidsen van Stichting HL7 Nederland en ‘Het Burgerservicenummer in HL7 v2.4-berichten’. De UZOVI-notatie volgt de koppelspecificaties van ZorgDomein."
+    },
+    "ihe": {
+      "title": "IHE PAM",
+      "text": "Het ZBE-segment volgt het IHE IT Infrastructure Technical Framework, deel 2 (transactie ITI-31)."
+    },
+    "nictiz": {
+      "title": "EDIFACT-zorgberichten",
+      "text": "Berichtdefinities aangepast uit specificaties van Nictiz (3i-berichten, specialistenbrief, huisartsenbrief, patiëntmutatie en medisch recept), onder Creative Commons Naamsvermelding 4.0 (CC BY 4.0). Aanpassingen: alleen de gebruikte elementen, codebetekenissen en toelichtingen samengevat, enkele drukfouten verbeterd. De servicesegmenten volgen ISO 9735."
+    },
+    "software": {
+      "title": "Software",
+      "text": "HL7 Viewer is open source onder de Apache License 2.0 en gebouwd met open-sourcepakketten zoals React, CodeMirror en i18next. De volledige lijst met licentieteksten staat hieronder."
+    }
   }
 }
