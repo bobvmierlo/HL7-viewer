@@ -129,7 +129,8 @@
       "S": "S"
     },
     "undefined": "Deze positie is niet gedefinieerd in de standaard voor deze versie.",
-    "segmentUnknown": "Dit segment is niet gedefinieerd in HL7 v{{version}}."
+    "segmentUnknown": "Dit segment is niet gedefinieerd in HL7 v{{version}}.",
+    "definition": "Definitie"
   },
   "diagnostics": {
     "title": "Meldingen",
@@ -227,7 +228,8 @@
   "mode": {
     "label": "Weergave",
     "inspect": "Inspecteren",
-    "compare": "Vergelijken"
+    "compare": "Vergelijken",
+    "reference": "Naslag"
   },
   "theme": {
     "label": "Thema",
@@ -369,5 +371,48 @@
       "source": "Definitie: {{source}}",
       "noDefinition": "Geen definitie voor dit berichttype: alleen syntaxis en envelop gecontroleerd."
     }
+  },
+  "ref": {
+    "version": "Versie",
+    "kinds": "Soort definitie",
+    "kind": {
+      "message": "Berichten",
+      "segment": "Segmenten",
+      "datatype": "Datatypes",
+      "table": "Tabellen"
+    },
+    "search": "Zoeken op code of omschrijving",
+    "count_one": "{{count}} resultaat",
+    "count_other": "{{count}} resultaten",
+    "hint": "Kies links een bericht, segment, datatype of tabel. Klap segmenten open naar velden, subvelden, subsubvelden en tabelwaarden.",
+    "unknown": "{{id}} is niet gedefinieerd in HL7 v{{version}}.",
+    "withdrawn": "vervallen of niet gebruikt in deze versie",
+    "expand": "{{path}} uitklappen",
+    "collapse": "{{path}} inklappen",
+    "group": "groep",
+    "choice": "keuze (één van)",
+    "usesStructure": "Trigger-event met de berichtstructuur",
+    "events": "Trigger-events met deze structuur",
+    "usedInMessages": "Komt voor in berichten",
+    "usedIn": "Gebruikt in",
+    "primitive": "Primitief datatype: geen subvelden.",
+    "noValues": "Tabel {{table}} heeft geen vaste waarden in de standaard (door gebruiker te definiëren).",
+    "moreValues": "… nog {{count}} waarden, open de tabel",
+    "back": "Terug",
+    "open": "Open in naslag",
+    "col": {
+      "element": "Element",
+      "name": "Naam",
+      "datatype": "DT",
+      "opt": "Opt",
+      "repeat": "Herh.",
+      "length": "Len",
+      "table": "Tabel",
+      "code": "Code",
+      "desc": "Omschrijving"
+    },
+    "withProfiles": "Profielen toepassen ({{profiles}})",
+    "addedBy": "Toegevoegd door profiel {{profile}}",
+    "changedBy": "Aangepast door profiel {{profile}}"
   }
 }

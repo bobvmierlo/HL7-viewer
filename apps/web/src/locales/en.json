@@ -129,7 +129,8 @@
       "S": "S"
     },
     "undefined": "This position is not defined in the standard for this version.",
-    "segmentUnknown": "This segment is not defined in HL7 v{{version}}."
+    "segmentUnknown": "This segment is not defined in HL7 v{{version}}.",
+    "definition": "Definition"
   },
   "diagnostics": {
     "title": "Findings",
@@ -227,7 +228,8 @@
   "mode": {
     "label": "View",
     "inspect": "Inspect",
-    "compare": "Compare"
+    "compare": "Compare",
+    "reference": "Reference"
   },
   "theme": {
     "label": "Theme",
@@ -369,5 +371,48 @@
       "source": "Definition: {{source}}",
       "noDefinition": "No definition for this message type: only syntax and envelope are checked."
     }
+  },
+  "ref": {
+    "version": "Version",
+    "kinds": "Kind of definition",
+    "kind": {
+      "message": "Messages",
+      "segment": "Segments",
+      "datatype": "Datatypes",
+      "table": "Tables"
+    },
+    "search": "Search by code or description",
+    "count_one": "{{count}} result",
+    "count_other": "{{count}} results",
+    "hint": "Pick a message, segment, datatype or table on the left. Expand segments into fields, components, subcomponents and table values.",
+    "unknown": "{{id}} is not defined in HL7 v{{version}}.",
+    "withdrawn": "withdrawn or not used in this version",
+    "expand": "Expand {{path}}",
+    "collapse": "Collapse {{path}}",
+    "group": "group",
+    "choice": "choice (one of)",
+    "usesStructure": "Trigger event using message structure",
+    "events": "Trigger events using this structure",
+    "usedInMessages": "Occurs in messages",
+    "usedIn": "Used in",
+    "primitive": "Primitive datatype: no components.",
+    "noValues": "Table {{table}} has no fixed values in the standard (user-defined).",
+    "moreValues": "… {{count}} more values, open the table",
+    "back": "Back",
+    "open": "Open in reference",
+    "col": {
+      "element": "Element",
+      "name": "Name",
+      "datatype": "DT",
+      "opt": "Opt",
+      "repeat": "Rpt",
+      "length": "Len",
+      "table": "Table",
+      "code": "Code",
+      "desc": "Description"
+    },
+    "withProfiles": "Apply profiles ({{profiles}})",
+    "addedBy": "Added by profile {{profile}}",
+    "changedBy": "Changed by profile {{profile}}"
   }
 }
