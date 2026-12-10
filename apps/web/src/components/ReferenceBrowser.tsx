@@ -14,12 +14,16 @@ import {
   eventsUsing,
   filterEntries,
   messagesWithSegment,
+  profileOrigins,
   repeats,
   structureKeys,
   usages,
+  type Origins,
   type RefKind,
   type RefTarget,
 } from '../referenceModel';
+import { applyProfiles, type Profile } from '@hl7-viewer/hl7v2-profiles';
+import { localized } from '../profiles';
 
 export interface RefNav {
   version: string;
@@ -28,7 +32,10 @@ export interface RefNav {
 }
 
 interface Props {
+  /** The base standard, without profiles. */
   reference: Reference;
+  /** Active profiles, laid over the standard unless the user turns them off here. */
+  profiles: readonly Profile[];
   nav: RefNav;
   onNav: (nav: RefNav) => void;
 }
@@ -50,6 +57,24 @@ interface Ctx {
   expanded: Set<string>;
   toggle: (key: string) => void;
   go: (target: RefTarget) => void;
+  /** Where profile definitions come from; null when profiles are off. */
+  origins: Origins | null;
+}
+
+/** Marks a definition that a profile added or changed. */
+function ProfileBadge({ profile, changed }: { profile: Profile | undefined; changed?: boolean }) {
+  const { t, i18n } = useTranslation();
+  if (!profile) return null;
+  const name = localized(profile.name, i18n.language);
+  return (
+    <span
+      className="ml-1.5 inline-block rounded bg-violet-100 px-1 font-sans text-[0.7rem] font-medium text-violet-800 dark:bg-violet-900/50 dark:text-violet-200"
+      title={t(changed ? 'ref.changedBy' : 'ref.addedBy', { profile: name })}
+      data-testid="ref-profile-badge"
+    >
+      {name}
+    </span>
+  );
 }
 
 function Toggle({ open, onClick, label }: { open: boolean; onClick: () => void; label: string }) {
@@ -102,6 +127,7 @@ function TableValueRows({ table, depth, ctx }: { table: string; depth: number; c
           <td className={`${cell} font-mono`} style={indent(depth)}>
             <span className="mr-1 text-slate-400">≡</span>
             {code}
+            <ProfileBadge profile={ctx.origins?.values.get(`${table}|${code}`)} />
           </td>
           <td className={cell} colSpan={6}>
             {desc}
@@ -131,6 +157,7 @@ function indent(depth: number) {
  */
 function ElementRows({
   elements,
+  owner,
   prefix,
   sep,
   keyPrefix,
@@ -139,6 +166,8 @@ function ElementRows({
   ctx,
 }: {
   elements: Array<ElementDef | null>;
+  /** Segment (fields) or datatype (components) the elements belong to. */
+  owner: string;
   prefix: string;
   sep: string;
   keyPrefix: string;
@@ -171,6 +200,11 @@ function ElementRows({
         const hasTable = !!e.table;
         const open = ctx.expanded.has(key);
         const tableDesc = e.table ? ctx.tables[e.table]?.desc : undefined;
+        const changedBy = ctx.origins?.elements.get(
+          /^[A-Z][A-Z0-9]{2}$/.test(owner) && sep === '-'
+            ? `${owner}-${i + 1}`
+            : `${owner}.${i + 1}`,
+        );
         return (
           <Fragment key={key}>
             <tr
@@ -189,7 +223,10 @@ function ElementRows({
                 )}
                 {path}
               </td>
-              <td className={cell}>{e.name}</td>
+              <td className={cell}>
+                {e.name}
+                <ProfileBadge profile={changedBy} changed />
+              </td>
               <td className={cell}>
                 {ctx.defs.datatypes[e.dt] ? (
                   <Link target={{ kind: 'datatype', id: e.dt }} ctx={ctx}>
@@ -217,6 +254,7 @@ function ElementRows({
             {open && composite && (
               <ElementRows
                 elements={components}
+                owner={e.dt}
                 prefix={path}
                 sep="."
                 keyPrefix={keyPrefix}
@@ -301,6 +339,7 @@ function StructureRows({
                 ) : (
                   <span className="font-mono">{seg}</span>
                 )}
+                <ProfileBadge profile={ctx.origins?.segments.get(seg)} />
               </td>
               <td className={cell}>{def?.desc ?? ''}</td>
               <td className={cell} />
@@ -311,6 +350,7 @@ function StructureRows({
             {open && def && (
               <ElementRows
                 elements={def.fields}
+                owner={seg}
                 prefix={seg}
                 sep="-"
                 keyPrefix={`${key}:`}
@@ -417,6 +457,7 @@ function Detail({ nav, ctx }: { nav: RefNav & { id: string }; ctx: Ctx }) {
         <ElementTable>
           <ElementRows
             elements={seg.fields}
+            owner={nav.id}
             prefix={nav.id}
             sep="-"
             keyPrefix=""
@@ -449,6 +490,7 @@ function Detail({ nav, ctx }: { nav: RefNav & { id: string }; ctx: Ctx }) {
           <ElementTable>
             <ElementRows
               elements={dt.components}
+              owner={nav.id}
               prefix={nav.id}
               sep="."
               keyPrefix=""
@@ -505,7 +547,10 @@ function Detail({ nav, ctx }: { nav: RefNav & { id: string }; ctx: Ctx }) {
           <tbody>
             {values.map(([code, desc]) => (
               <tr key={code} className="odd:bg-slate-50 dark:odd:bg-slate-900">
-                <td className={`${cell} font-mono`}>{code}</td>
+                <td className={`${cell} font-mono`}>
+                  {code}
+                  <ProfileBadge profile={ctx.origins?.values.get(`${nav.id}|${code}`)} />
+                </td>
                 <td className={cell}>{desc}</td>
               </tr>
             ))}
@@ -535,9 +580,16 @@ function titleOf(defs: VersionDefinitions, tables: Tables, nav: RefNav & { id: s
  * Browse the HL7 v2 standard per version: message structures, segments, datatypes and tables,
  * each opening recursively down to subcomponents and table values.
  */
-export function ReferenceBrowser({ reference, nav, onNav }: Props) {
-  const { t } = useTranslation();
+export function ReferenceBrowser({ reference: base, profiles, nav, onNav }: Props) {
+  const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
+  const [withProfiles, setWithProfiles] = useState(true);
+  const active = useMemo(() => (withProfiles ? [...profiles] : []), [withProfiles, profiles]);
+  const reference = useMemo(() => applyProfiles(base, active), [base, active]);
+  const origins = useMemo(
+    () => (active.length ? profileOrigins(active, nav.version) : null),
+    [active, nav.version],
+  );
   const [history, setHistory] = useState<RefNav[]>([]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const defs = reference.versions.get(nav.version);
@@ -557,6 +609,7 @@ export function ReferenceBrowser({ reference, nav, onNav }: Props) {
     defs,
     tables: reference.tables,
     expanded,
+    origins,
     toggle: (key) => {
       const next = new Set(expanded);
       if (next.has(key)) next.delete(key);
@@ -614,6 +667,18 @@ export function ReferenceBrowser({ reference, nav, onNav }: Props) {
             </button>
           ))}
         </div>
+        {profiles.length > 0 && (
+          <label className="ml-auto flex items-center gap-1" data-testid="ref-profiles">
+            <input
+              type="checkbox"
+              checked={withProfiles}
+              onChange={(e) => setWithProfiles(e.target.checked)}
+            />
+            {t('ref.withProfiles', {
+              profiles: profiles.map((p) => localized(p.name, i18n.language)).join(', '),
+            })}
+          </label>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
@@ -645,7 +710,19 @@ export function ReferenceBrowser({ reference, nav, onNav }: Props) {
                       : 'hover:bg-slate-50 dark:hover:bg-slate-900'
                   }`}
                 >
-                  <span className="shrink-0 font-mono font-semibold">{e.id}</span>
+                  <span className="shrink-0 font-mono font-semibold">
+                    {e.id}
+                    <ProfileBadge
+                      profile={
+                        nav.kind === 'segment'
+                          ? origins?.segments.get(e.id)
+                          : nav.kind === 'table'
+                            ? origins?.tables.get(e.id)
+                            : undefined
+                      }
+                      changed={nav.kind === 'table' && !!base.tables[e.id]}
+                    />
+                  </span>
                   <span className="truncate text-slate-600 dark:text-slate-400" title={e.desc}>
                     {e.alias ? `→ ${e.alias}` : e.desc}
                   </span>

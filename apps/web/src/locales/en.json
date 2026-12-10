@@ -410,6 +410,9 @@
       "table": "Table",
       "code": "Code",
       "desc": "Description"
-    }
+    },
+    "withProfiles": "Apply profiles ({{profiles}})",
+    "addedBy": "Added by profile {{profile}}",
+    "changedBy": "Changed by profile {{profile}}"
   }
 }

@@ -35,3 +35,22 @@ test('reference starts at the structure of the loaded message', async ({ page })
   await page.getByTestId('mode-reference').click();
   await expect(page.getByTestId('ref-title')).toHaveText('ORU_R01');
 });
+
+test('reference shows the Dutch Z-segments from the active NL profile', async ({ page }) => {
+  await page.getByTestId('mode-reference').click();
+  await page.getByTestId('ref-version').selectOption('2.5.1');
+  await page.getByTestId('ref-item-ADT_A01').click();
+  const zco = page.getByTestId('ref-seg-ZCO').first();
+  await expect(zco).toBeVisible();
+  await expect(zco.getByTestId('ref-profile-badge')).toBeVisible();
+
+  await page.getByTestId('ref-kind-segment').click();
+  await page.getByTestId('ref-search').fill('ZCO');
+  await page.getByTestId('ref-item-ZCO').click();
+  await expect(page.getByTestId('ref-row-ZCO-1')).toBeVisible();
+
+  // Without profiles, only the standard remains.
+  await page.getByTestId('ref-profiles').getByRole('checkbox').uncheck();
+  await expect(page.getByTestId('ref-unknown')).toBeVisible();
+  await expect(page.getByTestId('ref-item-ZCO')).toHaveCount(0);
+});

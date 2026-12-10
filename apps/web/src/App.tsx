@@ -443,7 +443,12 @@ export function App() {
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-6">
         {appMode === 'reference' && baseReference && refNav ? (
-          <ReferenceBrowser reference={baseReference} nav={refNav} onNav={setRefNav} />
+          <ReferenceBrowser
+            reference={baseReference}
+            profiles={activeProfiles}
+            nav={refNav}
+            onNav={setRefNav}
+          />
         ) : appMode === 'compare' && reference ? (
           <CompareView
             a={input}

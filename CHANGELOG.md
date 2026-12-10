@@ -12,6 +12,9 @@ Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://s
   subsubvelden en de waarden van de bijbehorende tabel. Kruisverwijzingen (datatype, tabel, segment),
   "gebruikt in"-lijsten, trigger-events per structuur en een terugknop. Het detailpaneel van de
   inspector linkt naar de naslag; de naslag opent bij de structuur van het geladen bericht.
+  Actieve profielen worden over de standaard gelegd: de Nederlandse Z-segmenten (ZCO, ZDB, ZPI, …) staan
+  in de berichtstructuren en de segmentenlijst, NL-tabelwaarden in de tabellen. Wat een profiel toevoegt
+  of aanpast krijgt een label met de naam van het profiel; met één vinkje zie je alleen de standaard.
 
 ## [0.4.0] - 2026-12-10
 

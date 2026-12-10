@@ -410,6 +410,9 @@
       "table": "Tabel",
       "code": "Code",
       "desc": "Omschrijving"
-    }
+    },
+    "withProfiles": "Profielen toepassen ({{profiles}})",
+    "addedBy": "Toegevoegd door profiel {{profile}}",
+    "changedBy": "Aangepast door profiel {{profile}}"
   }
 }

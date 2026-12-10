@@ -1,4 +1,5 @@
 import type { ElementDef, StructureNode, Tables, VersionDefinitions } from '@hl7-viewer/hl7v2-defs';
+import type { Profile } from '@hl7-viewer/hl7v2-profiles';
 
 /** What the reference browser can show. */
 export type RefKind = 'message' | 'segment' | 'datatype' | 'table';
@@ -113,4 +114,36 @@ export function structureKeys(nodes: StructureNode[], prefix = ''): string[] {
     const key = `${prefix}/${i}`;
     return [key, ...(n.children ? structureKeys(n.children, key) : [])];
   });
+}
+
+/** Which profile added or changed a definition, per HL7 version. */
+export interface Origins {
+  /** Segment id → profile that defines it (Z-segments). */
+  segments: Map<string, Profile>;
+  /** `PID-31` or `XPN.11` → profile that changed it. */
+  elements: Map<string, Profile>;
+  /** Table id → profile that added or replaced values. */
+  tables: Map<string, Profile>;
+  /** `0001|X` → profile that added this value. */
+  values: Map<string, Profile>;
+}
+
+/** Origins for `version`; later profiles win, as in `applyProfiles`. */
+export function profileOrigins(profiles: readonly Profile[], version: string): Origins {
+  const o: Origins = {
+    segments: new Map(),
+    elements: new Map(),
+    tables: new Map(),
+    values: new Map(),
+  };
+  for (const p of profiles) {
+    if (p.versions && !p.versions.includes(version)) continue;
+    for (const id of Object.keys(p.segments ?? {})) o.segments.set(id, p);
+    for (const key of Object.keys(p.elements ?? {})) o.elements.set(key, p);
+    for (const [id, tb] of Object.entries(p.tables ?? {})) {
+      o.tables.set(id, p);
+      for (const code of Object.keys(tb.values)) o.values.set(`${id}|${code}`, p);
+    }
+  }
+  return o;
 }

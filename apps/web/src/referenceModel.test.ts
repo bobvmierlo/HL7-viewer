@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { loadDefinitions, loadTables } from '@hl7-viewer/hl7v2-defs';
+import { NL_BASE } from '@hl7-viewer/hl7v2-profiles';
 import {
   cardinality,
   entries,
   eventsUsing,
   filterEntries,
   messagesWithSegment,
+  profileOrigins,
   structureKeys,
   usages,
 } from './referenceModel';
@@ -44,5 +46,11 @@ describe('reference model', () => {
     const keys = structureKeys(defs.messages.ORU_R01!.children);
     expect(keys[0]).toBe('/0');
     expect(keys.some((k) => k.split('/').length > 3)).toBe(true);
+  });
+
+  it('knows which profile added a Z-segment', () => {
+    const o = profileOrigins([NL_BASE], '2.5.1');
+    expect(o.segments.get('ZCO')?.id).toBe('nl-base');
+    expect(o.segments.has('PID')).toBe(false);
   });
 });
