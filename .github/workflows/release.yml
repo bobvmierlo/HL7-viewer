@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag like v0.1.0 (after merging to main) to create a GitHub Release.
-# The live site itself is deployed by Cloudflare Pages from the main branch.
+# The live site itself is deployed by Cloudflare Workers from the main branch.
 on:
   push:
     tags: ['v*']
@@ -35,6 +35,10 @@ jobs:
         run: |
           cd apps/web/dist
           zip -r "../../../hl7-viewer-${GITHUB_REF_NAME}.zip" . -x '*.map'
+      - name: Offline single-file build (one HTML file, opens from disk)
+        run: |
+          pnpm --filter @hl7-viewer/web build:offline
+          cp apps/web/dist-offline/hl7-viewer-offline.html "hl7-viewer-offline-${GITHUB_REF_NAME}.html"
       - name: Release notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -49,4 +53,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" "hl7-viewer-${GITHUB_REF_NAME}.zip" \
+            "hl7-viewer-offline-${GITHUB_REF_NAME}.html" \
             --title "HL7 Viewer $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

@@ -14,7 +14,17 @@
     "label": "HL7-bericht",
     "placeholder": "Plak hier een HL7 v2-bericht (begint met MSH|^~\\&|...)",
     "clear": "Wissen",
-    "example": "Voorbeeld laden"
+    "example": "Voorbeeld laden",
+    "examples": "Meer voorbeelden…",
+    "exampleNames": {
+      "adtA04": "ADT^A04 – aanmelding polikliniek",
+      "oruR01": "ORU^R01 – labuitslag",
+      "ormO01": "ORM^O01 – radiologie-order (v2.3.1)",
+      "siuS12": "SIU^S12 – nieuwe afspraak",
+      "adtA40": "ADT^A40 – patiënten samenvoegen",
+      "batch": "Batch met twee ACK's",
+      "errors": "Bericht met fouten (validatie)"
+    }
   },
   "status": {
     "loading": "Definities laden…",
@@ -104,11 +114,54 @@
   },
   "diagnostics": {
     "title": "Meldingen",
+    "severity": {
+      "error": "Fout",
+      "warning": "Waarschuwing",
+      "info": "Info"
+    },
+    "severityPlural": {
+      "error": "Fouten",
+      "warning": "Waarschuwingen",
+      "info": "Info"
+    },
+    "none": "Geen meldingen: het bericht voldoet aan HL7 v{{version}}{{structure}}.",
+    "structureSuffix": " (structuur {{structure}})",
+    "inputLevel": "Invoer",
+    "hiddenBySeverity": "{{count}} meldingen verborgen door het filter.",
+    "jump": "Ga naar {{path}}",
+    "summary": "Validatie: {{errors}} fouten, {{warnings}} waarschuwingen, {{infos}} info",
     "invalidHeader": "Ongeldige header: scheidingstekens ontbreken",
     "textBeforeHeader": "Tekst vóór de eerste MSH wordt genegeerd",
     "invalidSegmentId": "Ongeldige segmentnaam",
     "segmentOutsideMessage": "Segment buiten een bericht",
-    "noMsh": "Geen MSH-segment gevonden"
+    "noMsh": "Geen MSH-segment gevonden",
+    "unknownEscape": "Onbekende escape-reeks {{sequence}}",
+    "unterminatedEscape": "Escape-reeks zonder afsluitend escape-teken: {{sequence}}",
+    "versionMissing": "Versie (MSH-12) ontbreekt; gecontroleerd tegen HL7 v{{used}}",
+    "versionFallback": "Versie {{requested}} is onbekend; gecontroleerd tegen HL7 v{{used}}",
+    "structureUnknown": "Berichttype {{messageType}} is onbekend in HL7 v{{version}}; de structuur is niet gecontroleerd",
+    "duplicateControlId": "Control-ID {{id}} komt ook voor in bericht {{first}}",
+    "batchCount": "{{segment}}-1 meldt {{expected}}, maar er zijn er {{actual}}",
+    "missingSegment": "Verplicht segment {{segment}} ontbreekt na dit segment (structuur {{structure}})",
+    "missingGroup": "Verplichte groep {{group}} (begint met {{segment}}) ontbreekt na dit segment (structuur {{structure}})",
+    "unexpectedSegment": "Segment {{segment}} staat hier niet op de juiste plek of komt te vaak voor (structuur {{structure}})",
+    "segmentNotInStructure": "Segment {{segment}} hoort niet in structuur {{structure}}",
+    "unknownSegment": "Segment {{segment}} bestaat niet in HL7 v{{version}}",
+    "requiredMissing": "Verplicht veld ontbreekt: {{name}}",
+    "tooManyRepetitions": "{{count}} herhalingen, maximaal {{max}} toegestaan",
+    "tooLong": "Waarde is {{length}} tekens lang, maximaal {{max}}",
+    "fieldNotDefined": "Dit veld bestaat niet in {{segment}} (HL7 v{{version}})",
+    "withdrawnField": "Veld {{name}} is vervallen of niet ondersteund ({{opt}}) maar heeft een waarde",
+    "extraComponent": "Meer subvelden dan datatype {{datatype}} heeft ({{max}})",
+    "extraSubcomponent": "Meer subsubvelden dan datatype {{datatype}} heeft ({{max}})",
+    "requiredComponentMissing": "Verplicht subveld {{component}} ({{name}}) ontbreekt",
+    "componentsInPrimitive": "Datatype {{datatype}} heeft geen subvelden; scheidingsteken niet ge-escaped?",
+    "invalidNumber": "“{{value}}” is geen geldig getal (NM)",
+    "invalidSequence": "“{{value}}” is geen geldig volgnummer (SI)",
+    "invalidDate": "“{{value}}” is geen geldige datum (JJJJMMDD)",
+    "invalidDateTime": "“{{value}}” is geen geldige datum/tijd (JJJJMMDDUUMMSS)",
+    "invalidTime": "“{{value}}” is geen geldige tijd (UUMMSS)",
+    "codeNotInTable": "Code “{{value}}” staat niet in HL7-tabel {{table}} ({{tableName}})"
   },
   "grid": {
     "title": "Tabel",
@@ -121,5 +174,96 @@
   "search": {
     "placeholder": "Zoek op pad (PID-5.1) of waarde",
     "none": "Geen resultaten."
+  },
+  "mode": {
+    "label": "Weergave",
+    "inspect": "Inspecteren",
+    "compare": "Vergelijken"
+  },
+  "theme": {
+    "label": "Thema",
+    "system": "Systeem",
+    "light": "Licht",
+    "dark": "Donker"
+  },
+  "tools": {
+    "title": "Gereedschap",
+    "anonymise": "Anonimiseren",
+    "ack": "ACK genereren",
+    "exportJson": "JSON",
+    "exportXml": "XML (v2.xml)",
+    "exportLabel": "Exporteren:",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "download": "Downloaden",
+    "openInEditor": "In editor openen",
+    "close": "Sluiten",
+    "ackTitle": "Antwoord (ACK) op bericht {{n}}",
+    "ackCode": "Antwoordcode",
+    "ackCodes": {
+      "AA": "AA – geaccepteerd",
+      "AE": "AE – fout",
+      "AR": "AR – geweigerd",
+      "CA": "CA – commit geaccepteerd",
+      "CE": "CE – commit fout",
+      "CR": "CR – commit geweigerd"
+    },
+    "ackWarnings": "Ook waarschuwingen als ERR opnemen",
+    "exportTitle": "Export van bericht {{n}} ({{format}})",
+    "exportNote": "Waarden zijn gedecodeerd; elementnamen volgen de HL7 v2 XML-codering.",
+    "anonymised": "{{count}} waarden vervangen door fictieve gegevens (consistent binnen deze invoer). Ongedaan maken: Ctrl+Z in de editor.",
+    "nothingReplaced": "Geen persoonsgegevens gevonden in de bekende velden.",
+    "freeText": "Vrije tekst is niet aangepast en kan nog persoonsgegevens bevatten: {{paths}}. Controleer dit zelf.",
+    "anonymiseHelp": "Vervangt namen, BSN, ID's, geboortedatum, adres, telefoon en e-mail in PID, NK1, GT1, IN1, MRG en PV1."
+  },
+  "pii": {
+    "title": "Dit lijkt op echte persoonsgegevens",
+    "text": "Gevonden: {{kinds}}. Alles blijft lokaal in je browser. Wil je het bericht delen of als testdata gebruiken, anonimiseer het dan eerst.",
+    "kinds": {
+      "name": "naam",
+      "birthdate": "geboortedatum",
+      "bsn": "BSN",
+      "address": "adres",
+      "phone": "telefoonnummer"
+    },
+    "anonymise": "Nu anonimiseren",
+    "dismiss": "Verbergen"
+  },
+  "edit": {
+    "title": "Waarde bewerken",
+    "apply": "Toepassen",
+    "hint": "Scheidingstekens worden automatisch ge-escaped."
+  },
+  "paths": {
+    "title": "Pad",
+    "hl7": "HL7",
+    "terser": "HAPI Terser",
+    "cloverleaf": "Cloverleaf",
+    "cloverleafNote": "zonder groepen",
+    "copy": "Kopieer {{kind}}-pad"
+  },
+  "compare": {
+    "a": "Bericht A",
+    "b": "Bericht B",
+    "placeholderB": "Plak hier het bericht om mee te vergelijken",
+    "ignoreMsh": "MSH-7 (tijdstip) en MSH-10 (control-ID) negeren",
+    "ignoreDates": "Alle datum/tijd-velden negeren",
+    "swap": "A ⇄ B wisselen",
+    "summary": "{{count}} verschillen in {{compared}} vergeleken waarden",
+    "identical": "Geen verschillen ({{compared}} waarden vergeleken).",
+    "onlyIn": "Bericht {{n}} staat alleen in {{side}}.",
+    "kinds": {
+      "changed": "gewijzigd",
+      "added": "alleen in B",
+      "removed": "alleen in A"
+    },
+    "kind": "Verschil",
+    "path": "Positie",
+    "name": "Naam",
+    "valueA": "A",
+    "valueB": "B",
+    "empty": "Plak in beide vakken een HL7 v2-bericht om ze te vergelijken.",
+    "message": "Bericht {{n}}",
+    "messages": "{{a}} berichten in A, {{b}} in B; vergeleken op volgorde."
   }
 }

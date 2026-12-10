@@ -14,7 +14,17 @@
     "label": "HL7 message",
     "placeholder": "Paste an HL7 v2 message here (starts with MSH|^~\\&|...)",
     "clear": "Clear",
-    "example": "Load example"
+    "example": "Load example",
+    "examples": "More examples…",
+    "exampleNames": {
+      "adtA04": "ADT^A04 – outpatient registration",
+      "oruR01": "ORU^R01 – lab result",
+      "ormO01": "ORM^O01 – radiology order (v2.3.1)",
+      "siuS12": "SIU^S12 – new appointment",
+      "adtA40": "ADT^A40 – merge patients",
+      "batch": "Batch with two ACKs",
+      "errors": "Message with errors (validation)"
+    }
   },
   "status": {
     "loading": "Loading definitions…",
@@ -103,12 +113,55 @@
     "segmentUnknown": "This segment is not defined in HL7 v{{version}}."
   },
   "diagnostics": {
-    "title": "Messages",
+    "title": "Findings",
+    "severity": {
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Info"
+    },
+    "severityPlural": {
+      "error": "Errors",
+      "warning": "Warnings",
+      "info": "Info"
+    },
+    "none": "No findings: the message conforms to HL7 v{{version}}{{structure}}.",
+    "structureSuffix": " (structure {{structure}})",
+    "inputLevel": "Input",
+    "hiddenBySeverity": "{{count}} findings hidden by the filter.",
+    "jump": "Go to {{path}}",
+    "summary": "Validation: {{errors}} errors, {{warnings}} warnings, {{infos}} info",
     "invalidHeader": "Invalid header: delimiters missing",
     "textBeforeHeader": "Text before the first MSH is ignored",
     "invalidSegmentId": "Invalid segment name",
     "segmentOutsideMessage": "Segment outside a message",
-    "noMsh": "No MSH segment found"
+    "noMsh": "No MSH segment found",
+    "unknownEscape": "Unknown escape sequence {{sequence}}",
+    "unterminatedEscape": "Escape sequence without closing escape character: {{sequence}}",
+    "versionMissing": "Version (MSH-12) missing; checked against HL7 v{{used}}",
+    "versionFallback": "Version {{requested}} is unknown; checked against HL7 v{{used}}",
+    "structureUnknown": "Message type {{messageType}} is unknown in HL7 v{{version}}; structure not checked",
+    "duplicateControlId": "Control ID {{id}} also occurs in message {{first}}",
+    "batchCount": "{{segment}}-1 says {{expected}}, but there are {{actual}}",
+    "missingSegment": "Required segment {{segment}} is missing after this segment (structure {{structure}})",
+    "missingGroup": "Required group {{group}} (starting with {{segment}}) is missing after this segment (structure {{structure}})",
+    "unexpectedSegment": "Segment {{segment}} is out of order or repeats too often (structure {{structure}})",
+    "segmentNotInStructure": "Segment {{segment}} is not part of structure {{structure}}",
+    "unknownSegment": "Segment {{segment}} does not exist in HL7 v{{version}}",
+    "requiredMissing": "Required field missing: {{name}}",
+    "tooManyRepetitions": "{{count}} repetitions, at most {{max}} allowed",
+    "tooLong": "Value is {{length}} characters long, at most {{max}}",
+    "fieldNotDefined": "This field does not exist in {{segment}} (HL7 v{{version}})",
+    "withdrawnField": "Field {{name}} is withdrawn or not supported ({{opt}}) but has a value",
+    "extraComponent": "More components than datatype {{datatype}} has ({{max}})",
+    "extraSubcomponent": "More subcomponents than datatype {{datatype}} has ({{max}})",
+    "requiredComponentMissing": "Required component {{component}} ({{name}}) is missing",
+    "componentsInPrimitive": "Datatype {{datatype}} has no components; unescaped delimiter?",
+    "invalidNumber": "“{{value}}” is not a valid number (NM)",
+    "invalidSequence": "“{{value}}” is not a valid sequence ID (SI)",
+    "invalidDate": "“{{value}}” is not a valid date (YYYYMMDD)",
+    "invalidDateTime": "“{{value}}” is not a valid date/time (YYYYMMDDHHMMSS)",
+    "invalidTime": "“{{value}}” is not a valid time (HHMMSS)",
+    "codeNotInTable": "Code “{{value}}” is not in HL7 table {{table}} ({{tableName}})"
   },
   "grid": {
     "title": "Table",
@@ -121,5 +174,96 @@
   "search": {
     "placeholder": "Search by path (PID-5.1) or value",
     "none": "No results."
+  },
+  "mode": {
+    "label": "View",
+    "inspect": "Inspect",
+    "compare": "Compare"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "tools": {
+    "title": "Tools",
+    "anonymise": "Anonymise",
+    "ack": "Generate ACK",
+    "exportJson": "JSON",
+    "exportXml": "XML (v2.xml)",
+    "exportLabel": "Export:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "openInEditor": "Open in editor",
+    "close": "Close",
+    "ackTitle": "Acknowledgement (ACK) for message {{n}}",
+    "ackCode": "Acknowledgement code",
+    "ackCodes": {
+      "AA": "AA – accepted",
+      "AE": "AE – error",
+      "AR": "AR – rejected",
+      "CA": "CA – commit accept",
+      "CE": "CE – commit error",
+      "CR": "CR – commit reject"
+    },
+    "ackWarnings": "Also include warnings as ERR",
+    "exportTitle": "Export of message {{n}} ({{format}})",
+    "exportNote": "Values are decoded; element names follow the HL7 v2 XML encoding.",
+    "anonymised": "{{count}} values replaced with fictitious data (consistent within this input). Undo: Ctrl+Z in the editor.",
+    "nothingReplaced": "No personal data found in the known fields.",
+    "freeText": "Free text was not changed and may still contain personal data: {{paths}}. Please check it yourself.",
+    "anonymiseHelp": "Replaces names, BSN, IDs, birth date, address, phone and e-mail in PID, NK1, GT1, IN1, MRG and PV1."
+  },
+  "pii": {
+    "title": "This looks like real personal data",
+    "text": "Found: {{kinds}}. Everything stays local in your browser. To share the message or use it as test data, anonymise it first.",
+    "kinds": {
+      "name": "name",
+      "birthdate": "birth date",
+      "bsn": "BSN",
+      "address": "address",
+      "phone": "phone number"
+    },
+    "anonymise": "Anonymise now",
+    "dismiss": "Hide"
+  },
+  "edit": {
+    "title": "Edit value",
+    "apply": "Apply",
+    "hint": "Delimiters are escaped automatically."
+  },
+  "paths": {
+    "title": "Path",
+    "hl7": "HL7",
+    "terser": "HAPI Terser",
+    "cloverleaf": "Cloverleaf",
+    "cloverleafNote": "without groups",
+    "copy": "Copy {{kind}} path"
+  },
+  "compare": {
+    "a": "Message A",
+    "b": "Message B",
+    "placeholderB": "Paste the message to compare with here",
+    "ignoreMsh": "Ignore MSH-7 (timestamp) and MSH-10 (control ID)",
+    "ignoreDates": "Ignore all date/time fields",
+    "swap": "Swap A ⇄ B",
+    "summary": "{{count}} differences in {{compared}} compared values",
+    "identical": "No differences ({{compared}} values compared).",
+    "onlyIn": "Message {{n}} only exists in {{side}}.",
+    "kinds": {
+      "changed": "changed",
+      "added": "only in B",
+      "removed": "only in A"
+    },
+    "kind": "Difference",
+    "path": "Position",
+    "name": "Name",
+    "valueA": "A",
+    "valueB": "B",
+    "empty": "Paste an HL7 v2 message in both boxes to compare them.",
+    "message": "Message {{n}}",
+    "messages": "{{a}} messages in A, {{b}} in B; compared in order."
   }
 }

@@ -1,15 +1,18 @@
 import { useTranslation } from 'react-i18next';
+import type { Severity } from '@hl7-viewer/core';
 import type { TreeNode } from '../model';
+import { SeverityDot } from './SeverityDot';
 
 interface Props {
   segments: TreeNode[];
+  severities: Map<string, Severity>;
   selected: string | undefined;
   showEmpty: boolean;
   onSelect: (node: TreeNode) => void;
 }
 
 /** One row per field, grouped by segment: a compact overview like a spreadsheet. */
-export function GridView({ segments, selected, showEmpty, onSelect }: Props) {
+export function GridView({ segments, severities, selected, showEmpty, onSelect }: Props) {
   const { t } = useTranslation();
   return (
     <table className="w-full border-collapse text-left text-sm" data-testid="grid">
@@ -29,13 +32,18 @@ export function GridView({ segments, selected, showEmpty, onSelect }: Props) {
             onClick={() => onSelect(seg)}
             data-path={seg.path}
           >
-            <td className="px-2 py-1 font-mono text-teal-800 dark:text-teal-300">{seg.path}</td>
+            <td className="px-2 py-1 font-mono text-teal-800 dark:text-teal-300">
+              <span className="flex items-center gap-1.5">
+                <SeverityDot severity={severities.get(seg.path)} />
+                {seg.path}
+              </span>
+            </td>
             <td className="px-2 py-1" colSpan={4}>
               {seg.name || (seg.label.startsWith('Z') ? t('tree.zSegment') : t('tree.unknown'))}
             </td>
           </tr>
           {seg.children
-            .filter((f) => showEmpty || f.raw !== '')
+            .filter((f) => showEmpty || f.raw !== '' || severities.has(f.path))
             .map((f) => (
               <tr
                 key={f.path}
@@ -47,7 +55,12 @@ export function GridView({ segments, selected, showEmpty, onSelect }: Props) {
                     : 'hover:bg-slate-50 dark:hover:bg-slate-900'
                 }`}
               >
-                <td className="px-2 py-1 font-mono whitespace-nowrap text-slate-500">{f.path}</td>
+                <td className="px-2 py-1 font-mono whitespace-nowrap text-slate-500">
+                  <span className="flex items-center gap-1.5">
+                    <SeverityDot severity={severities.get(f.path)} />
+                    {f.path}
+                  </span>
+                </td>
                 <td className="px-2 py-1">
                   {f.name}
                   {f.undefinedInStandard && (

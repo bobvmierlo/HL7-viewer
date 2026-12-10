@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import type { Tables } from '@hl7-viewer/hl7v2-defs';
 import type { ParseResult } from '@hl7-viewer/hl7v2-parser';
+import type { Diagnostic } from '@hl7-viewer/core';
+import type { InputValidation } from '@hl7-viewer/hl7v2-validator';
+import { severityByPath } from '../diagnostics';
+import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { findNode, searchNodes, type MessageView, type TreeNode } from '../model';
 import { Summary } from './Summary';
 import { Tree } from './Tree';
@@ -15,6 +19,9 @@ const MAX_TABS = 20;
 
 interface Props {
   result: ParseResult;
+  validation: InputValidation | null;
+  onJump: (d: Diagnostic) => void;
+  onEdit: (node: TreeNode, value: string) => void;
   view: MessageView | undefined;
   tables: Tables;
   messageIndex: number;
@@ -43,6 +50,14 @@ export function Inspector(p: Props) {
   const { result, view } = p;
   const selectedNode = view && p.selected ? findNode(view.segments, p.selected) : undefined;
   const results = view && p.query.trim() ? searchNodes(view.segments, p.query) : null;
+  const current = p.validation?.messages[p.messageIndex];
+  const messageDiagnostics = current?.diagnostics ?? [];
+  const severities = severityByPath(messageDiagnostics);
+  const nodeDiagnostics = selectedNode
+    ? messageDiagnostics.filter((d) => d.path === selectedNode.path)
+    : [];
+  const errorCount = (i: number) =>
+    p.validation?.messages[i]?.diagnostics.filter((d) => d.severity === 'error').length ?? 0;
 
   return (
     <div className="space-y-4">
@@ -64,6 +79,14 @@ export function Inspector(p: Props) {
                 }`}
               >
                 {t('summary.message', { n: i + 1 })}
+                {errorCount(i) > 0 && (
+                  <span
+                    className="ml-1.5 rounded-full bg-red-600 px-1.5 text-xs text-white"
+                    title={t('diagnostics.severityPlural.error')}
+                  >
+                    {errorCount(i)}
+                  </span>
+                )}
               </button>
             ))
           ) : (
@@ -86,6 +109,9 @@ export function Inspector(p: Props) {
                 {result.messages.map((_, i) => (
                   <option key={i} value={i}>
                     {t('summary.message', { n: i + 1 })} / {result.messages.length}
+                    {errorCount(i) > 0
+                      ? ` (${errorCount(i)} ${t('diagnostics.severityPlural.error').toLowerCase()})`
+                      : ''}
                   </option>
                 ))}
               </select>
@@ -103,23 +129,26 @@ export function Inspector(p: Props) {
         </div>
       )}
 
-      {result.diagnostics.length > 0 && (
-        <section className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950">
-          <h2 className="font-semibold">{t('diagnostics.title')}</h2>
-          <ul className="list-disc pl-5" data-testid="diagnostics">
-            {result.diagnostics.map((d, i) => (
-              <li key={i}>
-                {t(`diagnostics.${d.message}`, { defaultValue: d.message })}
-                {d.path && <span className="ml-1 font-mono">({d.path})</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
+      {!view && (p.validation?.input.length ?? 0) > 0 && (
+        <DiagnosticsPanel
+          input={p.validation!.input}
+          message={[]}
+          version={undefined}
+          structure={undefined}
+          onJump={p.onJump}
+        />
       )}
 
       {view && (
         <>
           <Summary view={view} />
+          <DiagnosticsPanel
+            input={p.validation?.input ?? []}
+            message={messageDiagnostics}
+            version={current?.version}
+            structure={current?.structure}
+            onJump={p.onJump}
+          />
           <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <section className="min-w-0 rounded-md border border-slate-200 dark:border-slate-700">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
@@ -179,13 +208,19 @@ export function Inspector(p: Props) {
               </div>
               <div className="max-h-[70vh] overflow-auto p-2">
                 {results ? (
-                  <SearchResults results={results} selected={p.selected} onSelect={p.onSelect} />
+                  <SearchResults
+                    results={results}
+                    severities={severities}
+                    selected={p.selected}
+                    onSelect={p.onSelect}
+                  />
                 ) : p.mode === 'tree' ? (
                   <Tree
                     nodes={view.segments}
                     expanded={p.expanded}
                     selected={p.selected}
                     revealSelected={p.revealSelected}
+                    severities={severities}
                     showEmpty={p.showEmpty}
                     onToggle={p.onToggle}
                     onSelect={p.onSelect}
@@ -193,6 +228,7 @@ export function Inspector(p: Props) {
                 ) : (
                   <GridView
                     segments={view.segments}
+                    severities={severities}
                     selected={p.selected}
                     showEmpty={p.showEmpty}
                     onSelect={p.onSelect}
@@ -202,7 +238,13 @@ export function Inspector(p: Props) {
             </section>
             <aside className="min-w-0 rounded-md border border-slate-200 p-3 lg:sticky lg:top-4 lg:max-h-[80vh] lg:self-start lg:overflow-auto dark:border-slate-700">
               <h2 className="mb-2 font-semibold">{t('detail.title')}</h2>
-              <DetailPane node={selectedNode} defs={view.defs} tables={p.tables} />
+              <DetailPane
+                node={selectedNode}
+                defs={view.defs}
+                tables={p.tables}
+                diagnostics={nodeDiagnostics}
+                onEdit={p.onEdit}
+              />
             </aside>
           </div>
         </>

@@ -13,6 +13,7 @@ import {
 } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
+import type { Diagnostic, Severity } from '@hl7-viewer/core';
 import type { ParseResult } from '@hl7-viewer/hl7v2-parser';
 
 export interface HoverInfo {
@@ -20,18 +21,24 @@ export interface HoverInfo {
   name: string;
   value?: string;
   meaning?: string;
+  /** Translated findings at this position. */
+  problems?: Array<{ severity: Severity; text: string }>;
 }
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
   result: ParseResult | null;
+  /** Findings to underline; only those with a range are shown. */
+  diagnostics: Diagnostic[];
   /** Range of the node selected in the tree/grid/search, highlighted and scrolled into view. */
   highlight: { start: number; end: number; scroll: boolean } | undefined;
   onCursor: (pos: number) => void;
   hoverAt: (pos: number) => HoverInfo | undefined;
   placeholder: string;
   label: string;
+  /** data-testid of the editable content (default `hl7-input`). */
+  testId?: string;
 }
 
 const MAX_DECORATED = 2_000_000; // characters; beyond this only the first part is coloured
@@ -44,6 +51,32 @@ const CS = mark('cm-hl7-cs');
 const SS = mark('cm-hl7-ss');
 const ESC = mark('cm-hl7-esc');
 const SELECTED = mark('cm-hl7-selected');
+const DIAG: Record<Severity, Decoration> = {
+  error: mark('cm-hl7-diag-error'),
+  warning: mark('cm-hl7-diag-warning'),
+  info: mark('cm-hl7-diag-info'),
+};
+const MAX_DIAGNOSTIC_MARKS = 5000;
+
+function buildDiagnosticMarks(diagnostics: Diagnostic[], length: number): DecorationSet {
+  const ranges = diagnostics
+    .filter(
+      (d) => d.start !== undefined && d.end !== undefined && d.end > d.start && d.end <= length,
+    )
+    .slice(0, MAX_DIAGNOSTIC_MARKS)
+    .map((d) => DIAG[d.severity].range(d.start!, d.end!));
+  return Decoration.set(ranges, true);
+}
+
+const setDiagnostics = StateEffect.define<DecorationSet>();
+const diagnosticsField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update: (deco, tr) => {
+    for (const e of tr.effects) if (e.is(setDiagnostics)) return e.value;
+    return deco.map(tr.changes);
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
 
 /** Syntax colouring from the parse result: exact positions, whatever the delimiters are. */
 function buildDecorations(result: ParseResult | null, doc: string): DecorationSet {
@@ -151,6 +184,12 @@ const hl7Theme = EditorView.theme({
   '.cm-hl7-ss': { color: 'var(--hl7-ss)', fontWeight: '700' },
   '.cm-hl7-esc': { color: 'var(--hl7-esc)', fontStyle: 'italic' },
   '.cm-hl7-selected': { background: 'var(--hl7-selected)', borderRadius: '2px' },
+  '.cm-hl7-diag-error': { textDecoration: 'underline wavy var(--hl7-diag-error)' },
+  '.cm-hl7-diag-warning': { textDecoration: 'underline wavy var(--hl7-diag-warning)' },
+  '.cm-hl7-diag-info': { textDecoration: 'underline dotted var(--hl7-diag-info)' },
+  '.cm-hl7-tooltip-error': { color: 'var(--hl7-diag-error)' },
+  '.cm-hl7-tooltip-warning': { color: 'var(--hl7-diag-warning)' },
+  '.cm-hl7-tooltip-info': { color: 'var(--hl7-diag-info)' },
   '.cm-tooltip': {
     background: 'var(--hl7-tooltip-bg)',
     color: 'var(--hl7-editor-text)',
@@ -182,6 +221,12 @@ function tooltipDom(info: HoverInfo): HTMLElement {
     m.textContent = `${info.value ?? ''} = ${info.meaning}`;
     root.append(m);
   }
+  for (const p of info.problems ?? []) {
+    const el = document.createElement('div');
+    el.className = `cm-hl7-tooltip-${p.severity}`;
+    el.textContent = p.text;
+    root.append(el);
+  }
   return root;
 }
 
@@ -212,6 +257,7 @@ export function Hl7Editor(props: Props) {
           keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
           placeholderExt(latest.current.placeholder),
           syntaxField,
+          diagnosticsField,
           selectedField,
           // Browser "enhanced spellcheck" and grammar extensions send text to the cloud.
           EditorView.contentAttributes.of({
@@ -221,7 +267,7 @@ export function Hl7Editor(props: Props) {
             autocomplete: 'off',
             'data-gramm': 'false',
             'data-enable-grammarly': 'false',
-            'data-testid': 'hl7-input',
+            'data-testid': latest.current.testId ?? 'hl7-input',
             'aria-label': latest.current.label,
           }),
           hoverTooltip((_view, pos): Tooltip | null => {
@@ -244,8 +290,20 @@ export function Hl7Editor(props: Props) {
   // External value changes (example, clear).
   useEffect(() => {
     const view = viewRef.current;
-    if (view && view.state.doc.toString() !== props.value) {
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: props.value } });
+    const current = view?.state.doc.toString();
+    if (view && current !== undefined && current !== props.value) {
+      // Replace only the part that changed (an edit or anonymisation), so undo and the
+      // cursor position keep working.
+      const next = props.value;
+      let from = 0;
+      while (from < current.length && from < next.length && current[from] === next[from]) from++;
+      let endA = current.length;
+      let endB = next.length;
+      while (endA > from && endB > from && current[endA - 1] === next[endB - 1]) {
+        endA--;
+        endB--;
+      }
+      view.dispatch({ changes: { from, to: endA, insert: next.slice(from, endB) } });
     }
   }, [props.value]);
 
@@ -256,6 +314,14 @@ export function Hl7Editor(props: Props) {
       effects: setSyntax.of(buildDecorations(props.result, view.state.doc.toString())),
     });
   }, [props.result]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: setDiagnostics.of(buildDiagnosticMarks(props.diagnostics, view.state.doc.length)),
+    });
+  }, [props.diagnostics]);
 
   useEffect(() => {
     const view = viewRef.current;

@@ -5,7 +5,13 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/dev-dist/**', '**/node_modules/**', 'scripts/defs-gen/.venv/**'],
+    ignores: [
+      '**/dist/**',
+      '**/dev-dist/**',
+      '**/dist-offline/**',
+      '**/node_modules/**',
+      'scripts/defs-gen/.venv/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

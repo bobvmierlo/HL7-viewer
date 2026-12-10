@@ -1,12 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { detectFormat } from '@hl7-viewer/core';
+import { detectFormat, type Diagnostic } from '@hl7-viewer/core';
 import { AVAILABLE_VERSIONS, preloadAll, type Reference } from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2, type Message } from '@hl7-viewer/hl7v2-parser';
+import { validateInput } from '@hl7-viewer/hl7v2-validator';
+import {
+  anonymise,
+  buildAck,
+  detectPersonalData,
+  escapeValue,
+  toJson,
+  toXml,
+  type AckCode,
+} from '@hl7-viewer/hl7v2-tools';
 import { LANGUAGES, setLanguage, type Language } from './i18n';
+import { getTheme, setTheme, THEMES, type Theme } from './theme';
 import { NetworkIndicator } from './components/NetworkIndicator';
 import { Inspector, type ViewMode } from './components/Inspector';
 import { Hl7Editor, type HoverInfo } from './components/Hl7Editor';
+import { CompareView } from './components/CompareView';
+import { OutputPanel, smallButton } from './components/OutputPanel';
+import { PiiBanner } from './components/PiiBanner';
 import {
   ancestorsOf,
   buildMessageView,
@@ -16,7 +30,8 @@ import {
   type MessageView,
   type TreeNode,
 } from './model';
-import { EXAMPLE_MESSAGE } from './example';
+import { EXAMPLE_MESSAGE, EXAMPLES } from './example';
+import { diagnosticText } from './diagnostics';
 
 // Views per message, built on demand (hover and cursor can point into any message).
 const viewCache = new WeakMap<Message, { reference: Reference; view: MessageView }>();
@@ -30,12 +45,19 @@ function cachedView(message: Message, reference: Reference): MessageView {
 
 const buttonClass =
   'rounded border border-slate-300 px-2 py-1 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800';
+const selectClass =
+  'rounded border border-slate-300 bg-transparent px-2 py-1 dark:border-slate-700 dark:bg-slate-950';
 
 interface Selection {
   path: string;
-  /** Where the selection was made; decides which side scrolls to it. */
-  source: 'editor' | 'inspector';
+  /** Where the selection was made; decides which side scrolls to it (a finding: both). */
+  source: 'editor' | 'inspector' | 'finding';
 }
+
+type Output = { kind: 'ack' } | { kind: 'json' } | { kind: 'xml' };
+type AppMode = 'inspect' | 'compare';
+
+const ACK_CODES: AckCode[] = ['AA', 'AE', 'AR', 'CA', 'CE', 'CR'];
 
 export function App() {
   const { t, i18n } = useTranslation();
@@ -47,6 +69,14 @@ export function App() {
   const [showEmpty, setShowEmpty] = useState(false);
   const [mode, setMode] = useState<ViewMode>('tree');
   const [query, setQuery] = useState('');
+  const [appMode, setAppMode] = useState<AppMode>('inspect');
+  const [compareInput, setCompareInput] = useState('');
+  const [theme, setThemeState] = useState<Theme>(getTheme);
+  const [output, setOutput] = useState<Output | null>(null);
+  const [ackCode, setAckCode] = useState<AckCode | null>(null);
+  const [ackWarnings, setAckWarnings] = useState(false);
+  const [piiDismissed, setPiiDismissed] = useState(false);
+  const [notice, setNotice] = useState<{ replaced: number; freeText: string[] } | null>(null);
 
   // All definitions are loaded up front, so that working with a message never needs the network.
   useEffect(() => {
@@ -61,6 +91,16 @@ export function App() {
 
   const format = useMemo(() => detectFormat(input), [input]);
   const result = useMemo(() => (format === 'hl7v2' ? parseHl7v2(input) : null), [format, input]);
+  const validation = useMemo(
+    () => (result && reference ? validateInput(result, reference) : null),
+    [result, reference],
+  );
+  const allDiagnostics = useMemo(
+    () =>
+      validation ? [...validation.input, ...validation.messages.flatMap((m) => m.diagnostics)] : [],
+    [validation],
+  );
+  const personalData = useMemo(() => (result ? detectPersonalData(result.messages) : []), [result]);
 
   const viewOf = useCallback(
     (i: number): MessageView | undefined => {
@@ -72,6 +112,7 @@ export function App() {
 
   const index = result ? Math.min(messageIndex, Math.max(0, result.messages.length - 1)) : 0;
   const view = viewOf(index);
+  const message = result?.messages[index];
   const expandedSet = expanded ?? new Set(view?.segments.map((s) => s.path) ?? []);
   const selectedNode = view && selection ? findNode(view.segments, selection.path) : undefined;
 
@@ -80,11 +121,24 @@ export function App() {
     [result],
   );
 
+  /** New input (paste, typing, example): start afresh. */
   const changeInput = (value: string) => {
     setInput(value);
     setSelection(undefined);
     setExpanded(null);
     setMessageIndex(0);
+    if (value.trim() === '') {
+      setPiiDismissed(false);
+      setNotice(null);
+      setOutput(null);
+    }
+  };
+
+  const loadExample = (text: string) => {
+    changeInput(text);
+    // Examples are fictitious: no need to warn about personal data.
+    setPiiDismissed(true);
+    setNotice(null);
   };
 
   const onCursor = (pos: number) => {
@@ -103,15 +157,78 @@ export function App() {
     const v = i >= 0 ? viewOf(i) : undefined;
     const node = v ? nodeAt(v.segments, pos) : undefined;
     if (!node) return undefined;
+    const problems = (validation?.messages[i]?.diagnostics ?? [])
+      .filter((d) => d.start !== undefined && d.end !== undefined && pos >= d.start && pos <= d.end)
+      .map((d) => ({ severity: d.severity, text: diagnosticText(t, d) }));
     return {
       path: node.path,
       name: node.name,
       value: node.value,
       ...(node.meaning ? { meaning: node.meaning } : {}),
+      ...(problems.length ? { problems } : {}),
     };
   };
 
+  /** Show a finding: select its node (or the segment it points at) and scroll the editor to it. */
+  const onJump = (d: Diagnostic) => {
+    const i = d.messageIndex ?? (d.start !== undefined ? messageAt(d.start) : -1);
+    const v = i >= 0 ? viewOf(i) : undefined;
+    if (!v) return;
+    const node =
+      (d.path ? findNode(v.segments, d.path) : undefined) ??
+      (d.start !== undefined ? nodeAt(v.segments, d.start) : undefined);
+    if (!node) return;
+    if (i !== index) setMessageIndex(i);
+    const base = i !== index ? new Set(v.segments.map((s) => s.path)) : expandedSet;
+    setExpanded(new Set([...base, ...ancestorsOf(v.segments, node.path)]));
+    setSelection({ path: node.path, source: 'finding' });
+  };
+
   const onSelect = (node: TreeNode) => setSelection({ path: node.path, source: 'inspector' });
+
+  /** Replace a leaf value; selection and expanded nodes stay, so the result is visible. */
+  const onEdit = (node: TreeNode, value: string) => {
+    if (!message) return;
+    const text = escapeValue(value, message.encoding);
+    setInput(input.slice(0, node.start) + text + input.slice(node.end));
+    setSelection({ path: node.path, source: 'inspector' });
+  };
+
+  const runAnonymise = () => {
+    if (!result) return;
+    const r = anonymise(input, result);
+    setInput(r.output);
+    setSelection(undefined);
+    setPiiDismissed(true);
+    setNotice({ replaced: r.replaced, freeText: r.freeText });
+  };
+
+  // Generated output follows the current message and input.
+  const current = validation?.messages[index];
+  const defaultAckCode: AckCode = current?.diagnostics.some((d) => d.severity === 'error')
+    ? 'AE'
+    : 'AA';
+  const effectiveAckCode = ackCode ?? defaultAckCode;
+  const outputText = useMemo(() => {
+    if (!output || !message || !reference || !current) return '';
+    const defs = reference.versions.get(current.version)!;
+    const ctx = {
+      defs,
+      groups: current.groups,
+      ...(current.structure ? { structure: current.structure } : {}),
+    };
+    if (output.kind === 'json') return JSON.stringify(toJson(message, ctx), null, 2);
+    if (output.kind === 'xml') return toXml(message, ctx);
+    return buildAck(message, {
+      code: effectiveAckCode,
+      diagnostics: current.diagnostics.filter(
+        (d) => d.severity === 'error' || (ackWarnings && d.severity === 'warning'),
+      ),
+      describe: (d) => diagnosticText(t, d),
+    }).replaceAll('\r', '\n');
+  }, [output, message, reference, current, effectiveAckCode, ackWarnings, t]);
+
+  const hasMessages = (result?.messages.length ?? 0) > 0;
 
   return (
     <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -121,14 +238,35 @@ export function App() {
             <h1 className="text-xl font-bold">{t('app.title')}</h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">{t('app.tagline')}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <NetworkIndicator ready={reference !== null} />
+            <label className="text-sm">
+              <span className="sr-only">{t('theme.label')}</span>
+              <select
+                value={theme}
+                onChange={(e) => {
+                  const next = e.target.value as Theme;
+                  setTheme(next);
+                  setThemeState(next);
+                }}
+                className={selectClass}
+                data-testid="theme"
+                aria-label={t('theme.label')}
+              >
+                {THEMES.map((th) => (
+                  <option key={th} value={th}>
+                    {t(`theme.${th}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="text-sm">
               <span className="sr-only">{t('footer.language')}</span>
               <select
                 value={i18n.language}
+                data-testid="language"
                 onChange={(e) => setLanguage(e.target.value as Language)}
-                className="rounded border border-slate-300 bg-transparent px-2 py-1 dark:border-slate-700"
+                className={selectClass}
               >
                 {LANGUAGES.map((l) => (
                   <option key={l} value={l}>
@@ -139,100 +277,290 @@ export function App() {
             </label>
           </div>
         </div>
+        <nav className="mx-auto flex max-w-7xl gap-1 px-4 text-sm" aria-label={t('mode.label')}>
+          {(['inspect', 'compare'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={appMode === m}
+              data-testid={`mode-${m}`}
+              onClick={() => setAppMode(m)}
+              className={`-mb-px border-b-2 px-3 py-2 ${
+                appMode === m
+                  ? 'border-teal-700 font-semibold text-teal-800 dark:border-teal-400 dark:text-teal-300'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`}
+            >
+              {t(`mode.${m}`)}
+            </button>
+          ))}
+        </nav>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-6">
-        <section className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">{t('input.label')}</h2>
-            <div className="flex gap-2 text-sm">
-              <button
-                type="button"
-                onClick={() => changeInput(EXAMPLE_MESSAGE)}
-                className={buttonClass}
-              >
-                {t('input.example')}
-              </button>
-              <button type="button" onClick={() => changeInput('')} className={buttonClass}>
-                {t('input.clear')}
-              </button>
-            </div>
-          </div>
-          <Hl7Editor
-            value={input}
-            onChange={changeInput}
-            result={result}
-            highlight={
-              selectedNode
-                ? {
-                    start: selectedNode.start,
-                    end: selectedNode.end,
-                    scroll: selection?.source === 'inspector',
-                  }
-                : undefined
-            }
-            onCursor={onCursor}
-            hoverAt={hoverAt}
-            placeholder={t('input.placeholder')}
-            label={t('input.label')}
+        {appMode === 'compare' && reference ? (
+          <CompareView
+            a={input}
+            b={compareInput}
+            onA={changeInput}
+            onB={setCompareInput}
+            reference={reference}
           />
-          <div className="flex flex-wrap justify-between gap-2 text-sm text-slate-600 dark:text-slate-400">
-            <p data-testid="status">
-              {reference
-                ? t('status.ready', {
-                    first: AVAILABLE_VERSIONS[0],
-                    last: AVAILABLE_VERSIONS[AVAILABLE_VERSIONS.length - 1],
-                  })
-                : t('status.loading')}
-            </p>
-            <p>
-              <span className="font-medium">{t('status.format')}: </span>
-              <span data-testid="format">
-                {input.trim() ? t(`status.formats.${format}`) : t('status.empty')}
-              </span>
-            </p>
-          </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400">{t('privacy.explanation')}</p>
-        </section>
+        ) : (
+          <>
+            <section className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">{t('input.label')}</h2>
+                <div className="flex flex-wrap gap-2 text-sm">
+                  <button
+                    type="button"
+                    onClick={() => loadExample(EXAMPLE_MESSAGE)}
+                    className={buttonClass}
+                  >
+                    {t('input.example')}
+                  </button>
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const ex = EXAMPLES.find((x) => x.id === e.target.value);
+                      if (ex) loadExample(ex.text);
+                    }}
+                    className={selectClass}
+                    data-testid="examples"
+                    aria-label={t('input.examples')}
+                  >
+                    <option value="">{t('input.examples')}</option>
+                    {EXAMPLES.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        {t(`input.exampleNames.${ex.id}`)}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" onClick={() => changeInput('')} className={buttonClass}>
+                    {t('input.clear')}
+                  </button>
+                </div>
+              </div>
+              {personalData.length > 0 && !piiDismissed && (
+                <PiiBanner
+                  kinds={personalData}
+                  onAnonymise={runAnonymise}
+                  onDismiss={() => setPiiDismissed(true)}
+                />
+              )}
+              <Hl7Editor
+                value={input}
+                onChange={changeInput}
+                result={result}
+                diagnostics={allDiagnostics}
+                highlight={
+                  selectedNode
+                    ? {
+                        start: selectedNode.start,
+                        end: selectedNode.end,
+                        scroll: selection?.source !== 'editor',
+                      }
+                    : undefined
+                }
+                onCursor={onCursor}
+                hoverAt={hoverAt}
+                placeholder={t('input.placeholder')}
+                label={t('input.label')}
+              />
+              <div className="flex flex-wrap justify-between gap-2 text-sm text-slate-600 dark:text-slate-400">
+                <p data-testid="status">
+                  {reference
+                    ? t('status.ready', {
+                        first: AVAILABLE_VERSIONS[0],
+                        last: AVAILABLE_VERSIONS[AVAILABLE_VERSIONS.length - 1],
+                      })
+                    : t('status.loading')}
+                </p>
+                <p>
+                  <span className="font-medium">{t('status.format')}: </span>
+                  <span data-testid="format">
+                    {input.trim() ? t(`status.formats.${format}`) : t('status.empty')}
+                  </span>
+                </p>
+              </div>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {t('privacy.explanation')}
+              </p>
+            </section>
 
-        {result && reference && (
-          <Inspector
-            result={result}
-            view={view}
-            tables={reference.tables}
-            messageIndex={index}
-            onMessageIndex={(i) => {
-              setMessageIndex(i);
-              setSelection(undefined);
-              setExpanded(null);
-            }}
-            selected={selection?.path}
-            revealSelected={selection?.source === 'editor'}
-            onSelect={onSelect}
-            expanded={expandedSet}
-            onToggle={(path) => {
-              const next = new Set(expandedSet);
-              if (next.has(path)) next.delete(path);
-              else next.add(path);
-              setExpanded(next);
-            }}
-            onExpandAll={() =>
-              setExpanded(
-                new Set(
-                  flatten(view?.segments ?? [])
-                    .filter((n) => n.children.length)
-                    .map((n) => n.path),
-                ),
-              )
-            }
-            onCollapseAll={() => setExpanded(new Set())}
-            showEmpty={showEmpty}
-            onShowEmpty={setShowEmpty}
-            mode={mode}
-            onMode={setMode}
-            query={query}
-            onQuery={setQuery}
-          />
+            {hasMessages && reference && (
+              <section
+                className="flex flex-wrap items-center gap-2 text-sm"
+                aria-label={t('tools.title')}
+                data-testid="tools"
+              >
+                <span className="font-semibold">{t('tools.title')}:</span>
+                <button
+                  type="button"
+                  className={smallButton}
+                  onClick={runAnonymise}
+                  title={t('tools.anonymiseHelp')}
+                  data-testid="tool-anonymise"
+                >
+                  {t('tools.anonymise')}
+                </button>
+                <button
+                  type="button"
+                  className={smallButton}
+                  onClick={() => {
+                    setAckCode(null);
+                    setOutput({ kind: 'ack' });
+                  }}
+                  data-testid="tool-ack"
+                >
+                  {t('tools.ack')}
+                </button>
+                <span className="ml-2 text-slate-600 dark:text-slate-400">
+                  {t('tools.exportLabel')}
+                </span>
+                <button
+                  type="button"
+                  className={smallButton}
+                  onClick={() => setOutput({ kind: 'json' })}
+                  data-testid="tool-json"
+                >
+                  {t('tools.exportJson')}
+                </button>
+                <button
+                  type="button"
+                  className={smallButton}
+                  onClick={() => setOutput({ kind: 'xml' })}
+                  data-testid="tool-xml"
+                >
+                  {t('tools.exportXml')}
+                </button>
+              </section>
+            )}
+
+            {notice && (
+              <div
+                role="status"
+                className="space-y-1 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm dark:border-emerald-800 dark:bg-emerald-950"
+                data-testid="anonymise-notice"
+              >
+                <p>
+                  {notice.replaced > 0
+                    ? t('tools.anonymised', { count: notice.replaced })
+                    : t('tools.nothingReplaced')}
+                </p>
+                {notice.freeText.length > 0 && (
+                  <p className="text-amber-800 dark:text-amber-300">
+                    {t('tools.freeText', { paths: notice.freeText.join(', ') })}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {output && outputText && (
+              <OutputPanel
+                title={
+                  output.kind === 'ack'
+                    ? t('tools.ackTitle', { n: index + 1 })
+                    : t('tools.exportTitle', {
+                        n: index + 1,
+                        format: output.kind.toUpperCase(),
+                      })
+                }
+                text={outputText}
+                filename={
+                  output.kind === 'ack'
+                    ? `ack-${index + 1}.hl7`
+                    : `message-${index + 1}.${output.kind}`
+                }
+                mime={
+                  output.kind === 'json'
+                    ? 'application/json'
+                    : output.kind === 'xml'
+                      ? 'application/xml'
+                      : 'text/plain'
+                }
+                {...(output.kind === 'ack'
+                  ? {
+                      onOpenInEditor: () => {
+                        loadExample(outputText.replaceAll('\n', '\r'));
+                        setOutput(null);
+                      },
+                      controls: (
+                        <div className="flex flex-wrap items-center gap-4">
+                          <label className="flex items-center gap-2">
+                            {t('tools.ackCode')}
+                            <select
+                              value={effectiveAckCode}
+                              onChange={(e) => setAckCode(e.target.value as AckCode)}
+                              className={selectClass}
+                              data-testid="ack-code"
+                            >
+                              {ACK_CODES.map((c) => (
+                                <option key={c} value={c}>
+                                  {t(`tools.ackCodes.${c}`)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="flex items-center gap-1">
+                            <input
+                              type="checkbox"
+                              checked={ackWarnings}
+                              onChange={(e) => setAckWarnings(e.target.checked)}
+                            />
+                            {t('tools.ackWarnings')}
+                          </label>
+                        </div>
+                      ),
+                    }
+                  : { note: t('tools.exportNote') })}
+                onClose={() => setOutput(null)}
+              />
+            )}
+
+            {result && reference && (
+              <Inspector
+                result={result}
+                validation={validation}
+                onJump={onJump}
+                onEdit={onEdit}
+                view={view}
+                tables={reference.tables}
+                messageIndex={index}
+                onMessageIndex={(i) => {
+                  setMessageIndex(i);
+                  setSelection(undefined);
+                  setExpanded(null);
+                }}
+                selected={selection?.path}
+                revealSelected={selection?.source !== 'inspector'}
+                onSelect={onSelect}
+                expanded={expandedSet}
+                onToggle={(path) => {
+                  const next = new Set(expandedSet);
+                  if (next.has(path)) next.delete(path);
+                  else next.add(path);
+                  setExpanded(next);
+                }}
+                onExpandAll={() =>
+                  setExpanded(
+                    new Set(
+                      flatten(view?.segments ?? [])
+                        .filter((n) => n.children.length)
+                        .map((n) => n.path),
+                    ),
+                  )
+                }
+                onCollapseAll={() => setExpanded(new Set())}
+                showEmpty={showEmpty}
+                onShowEmpty={setShowEmpty}
+                mode={mode}
+                onMode={setMode}
+                query={query}
+                onQuery={setQuery}
+              />
+            )}
+          </>
         )}
       </main>
 

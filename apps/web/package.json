@@ -1,6 +1,6 @@
 {
   "name": "@hl7-viewer/web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "node scripts/serve.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:offline": "tsc -p tsconfig.json && vite build --mode offline"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -18,6 +19,8 @@
     "@hl7-viewer/core": "workspace:*",
     "@hl7-viewer/hl7v2-defs": "workspace:*",
     "@hl7-viewer/hl7v2-parser": "workspace:*",
+    "@hl7-viewer/hl7v2-tools": "workspace:*",
+    "@hl7-viewer/hl7v2-validator": "workspace:*",
     "i18next": "^27.2.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -33,6 +36,7 @@
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2",
     "vite-plugin-pwa": "^2.0.0",
+    "vite-plugin-singlefile": "^2.3.4",
     "workbox-build": "^7.4.1",
     "workbox-window": "^7.4.1"
   }

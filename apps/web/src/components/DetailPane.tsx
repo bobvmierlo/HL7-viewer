@@ -1,11 +1,86 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cloverleafPath, parsePath, terserPath } from '@hl7-viewer/hl7v2-tools';
 import type { Tables, VersionDefinitions } from '@hl7-viewer/hl7v2-defs';
+import type { Diagnostic } from '@hl7-viewer/core';
 import type { TreeNode } from '../model';
+import { diagnosticText, SEVERITY_TEXT } from '../diagnostics';
+import { CopyButton } from './CopyButton';
+import { smallButton } from './OutputPanel';
 
 interface Props {
   node: TreeNode | undefined;
   defs: VersionDefinitions;
   tables: Tables;
+  /** Findings for exactly this node. */
+  diagnostics: Diagnostic[];
+  /** Replace the value of a leaf node (the text is escaped by the caller). */
+  onEdit: (node: TreeNode, value: string) => void;
+}
+
+function PathCopy({ path }: { path: string }) {
+  const { t } = useTranslation();
+  const parts = parsePath(path);
+  if (!parts) return null;
+  const kinds: Array<[string, string, string?]> = [
+    [t('paths.hl7'), path],
+    [t('paths.terser'), terserPath(parts)],
+    [t('paths.cloverleaf'), cloverleafPath(parts), t('paths.cloverleafNote')],
+  ];
+  return (
+    <div className="space-y-1" data-testid="path-copy">
+      {kinds.map(([label, value, note]) => (
+        <div key={label} className="flex items-center gap-2 text-xs">
+          <span className="w-24 shrink-0 text-slate-500">{label}</span>
+          <code className="min-w-0 flex-1 truncate font-mono" title={note}>
+            {value}
+          </code>
+          <CopyButton
+            text={value}
+            className="shrink-0 rounded px-1.5 text-teal-700 hover:bg-slate-100 dark:text-teal-400 dark:hover:bg-slate-800"
+            label={t('tools.copy')}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EditBox({ node, onEdit }: { node: TreeNode; onEdit: Props['onEdit'] }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(node.value);
+  return (
+    <form
+      className="space-y-1"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onEdit(node, value);
+      }}
+    >
+      <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+        {t('edit.title')}
+        <div className="mt-1 flex gap-2">
+          <input
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            spellCheck={false}
+            autoComplete="off"
+            data-testid="edit-value"
+            className="min-w-0 flex-1 rounded border border-slate-300 bg-transparent px-2 py-0.5 font-mono text-sm dark:border-slate-700"
+          />
+          <button
+            type="submit"
+            className={smallButton}
+            disabled={value === node.value}
+            data-testid="edit-apply"
+          >
+            {t('edit.apply')}
+          </button>
+        </div>
+      </label>
+      <p className="text-xs text-slate-500">{t('edit.hint')}</p>
+    </form>
+  );
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -17,7 +92,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export function DetailPane({ node, defs, tables }: Props) {
+export function DetailPane({ node, defs, tables, diagnostics, onEdit }: Props) {
   const { t } = useTranslation();
   if (!node) return <p className="text-sm text-slate-500">{t('detail.hint')}</p>;
 
@@ -25,6 +100,8 @@ export function DetailPane({ node, defs, tables }: Props) {
   const dtDef = node.dt ? defs.datatypes[node.dt] : undefined;
   const table = def?.table ? tables[def.table] : undefined;
   const isLeaf = node.children.length === 0;
+  const literal = /^MSH-[12]$/.test(node.path);
+  const editable = node.kind !== 'segment' && isLeaf && !literal;
   const repeat =
     def && node.kind === 'field'
       ? def.max === -1
@@ -47,6 +124,17 @@ export function DetailPane({ node, defs, tables }: Props) {
           {node.name || '—'}
         </p>
       </div>
+
+      {diagnostics.length > 0 && (
+        <ul className="space-y-1" data-testid="detail-diagnostics">
+          {diagnostics.map((d, i) => (
+            <li key={i} className={SEVERITY_TEXT[d.severity]}>
+              <span className="font-medium">{t(`diagnostics.severity.${d.severity}`)}:</span>{' '}
+              {diagnosticText(t, d)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {node.kind === 'segment' && !node.segmentDesc && !node.label.startsWith('Z') && (
         <p className="text-amber-700">{t('detail.segmentUnknown', { version: defs.version })}</p>
@@ -101,6 +189,10 @@ export function DetailPane({ node, defs, tables }: Props) {
           </Row>
         )}
       </dl>
+
+      <PathCopy path={node.path} />
+
+      {editable && <EditBox key={`${node.path}:${node.raw}`} node={node} onEdit={onEdit} />}
 
       {isLeaf && table && node.raw !== '' && !node.meaning && (
         <p className="text-amber-700">{t('detail.unknownCode', { table: def?.table })}</p>

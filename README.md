@@ -4,7 +4,7 @@ HL7 v2-berichten ontleden en valideren, **volledig in de browser**. Er is geen s
 ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste
 bezoek werkt de tool offline. FHIR volgt later.
 
-> Status: v0.1.0, fase 1 (viewer) gereed. Zie [CHANGELOG.md](CHANGELOG.md).
+> Status: v0.2.0: viewer, validatie en gereedschap (anonimiseren, vergelijken, ACK, export) gereed. Zie [CHANGELOG.md](CHANGELOG.md).
 
 ![Inspector](docs/inspector.png) Zie [docs/PLAN.md](docs/PLAN.md) voor het volledige plan en de roadmap.
 
@@ -19,6 +19,7 @@ pnpm test         # unit tests (Vitest)
 pnpm lint && pnpm typecheck
 pnpm build        # productiebuild in apps/web/dist
 pnpm e2e          # Playwright-tests tegen de build, met de echte beveiligingsheaders
+pnpm --filter @hl7-viewer/web build:offline   # één HTML-bestand in apps/web/dist-offline
 ```
 
 ### Definities opnieuw genereren
@@ -29,12 +30,15 @@ pnpm defs   # schrijft packages/hl7v2-defs/data/*.json uit hl7v2-dictionary
 
 ## Structuur
 
-| Pad                   | Inhoud                                         |
-| --------------------- | ---------------------------------------------- |
-| `apps/web`            | React + Vite webapp, PWA, `_headers` (CSP)     |
-| `packages/core`       | Formaatdetectie, gedeelde typen                |
-| `packages/hl7v2-defs` | Gegenereerde HL7 v2-definities (JSON) + loader |
-| `scripts/defs-gen`    | Generator (hl7apy + HL7 Terminology)           |
+| Pad                        | Inhoud                                                 |
+| -------------------------- | ------------------------------------------------------ |
+| `apps/web`                 | React + Vite webapp, PWA, `_headers` (CSP)             |
+| `packages/core`            | Formaatdetectie, gedeelde typen                        |
+| `packages/hl7v2-defs`      | Gegenereerde HL7 v2-definities (JSON) + loader         |
+| `packages/hl7v2-parser`    | Tolerante HL7 v2-parser met exacte posities            |
+| `packages/hl7v2-validator` | Validatie: syntax, structuur, velden en datatypes      |
+| `packages/hl7v2-tools`     | Anonimiseren, ACK, JSON/XML-export, vergelijken, paden |
+| `scripts/defs-gen`         | Generator (hl7apy + HL7 Terminology)                   |
 
 Deployen: zie [docs/DEPLOY.md](docs/DEPLOY.md). Bronnen en licenties: zie [THIRD_PARTY.md](THIRD_PARTY.md).
 
