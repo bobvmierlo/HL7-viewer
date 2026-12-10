@@ -230,6 +230,36 @@ function tooltipDom(info: HoverInfo): HTMLElement {
   return root;
 }
 
+/**
+ * Scroll the editor's own scroller so `pos` is visible. CodeMirror's scrollIntoView also scrolls
+ * the page, which made a click low in the tree or table jump back up to the editor.
+ */
+function revealInEditor(view: EditorView, pos: number) {
+  const scroller = view.scrollDOM;
+  const block = view.lineBlockAt(pos);
+  view.requestMeasure({
+    read: () => {
+      const box = scroller.getBoundingClientRect();
+      const gutter =
+        (view.dom.querySelector('.cm-gutters') as HTMLElement | null)?.offsetWidth ?? 0;
+      // Line position within the scroller's content.
+      const top = block.top + view.documentTop - box.top + scroller.scrollTop;
+      const coords = view.coordsAtPos(pos);
+      return { box, gutter, top, coords };
+    },
+    write: ({ box, gutter, top, coords }) => {
+      const visibleTop = scroller.scrollTop;
+      const visibleBottom = visibleTop + scroller.clientHeight;
+      if (top < visibleTop || top + block.height > visibleBottom) {
+        scroller.scrollTop = Math.max(0, top - scroller.clientHeight / 3);
+      }
+      if (coords && (coords.left < box.left + gutter || coords.left > box.right - 16)) {
+        scroller.scrollLeft += coords.left - box.left - gutter - 32;
+      }
+    },
+  });
+}
+
 export function Hl7Editor(props: Props) {
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -327,11 +357,8 @@ export function Hl7Editor(props: Props) {
     const view = viewRef.current;
     if (!view) return;
     const h = props.highlight;
-    const effects: StateEffect<unknown>[] = [setSelected.of(h ?? null)];
-    if (h?.scroll && h.start <= view.state.doc.length) {
-      effects.push(EditorView.scrollIntoView(h.start, { y: 'nearest' }));
-    }
-    view.dispatch({ effects });
+    view.dispatch({ effects: setSelected.of(h ?? null) });
+    if (h?.scroll && h.start <= view.state.doc.length) revealInEditor(view, h.start);
   }, [props.highlight]);
 
   return <div ref={host} className="block resize-y" data-testid="hl7-editor" />;

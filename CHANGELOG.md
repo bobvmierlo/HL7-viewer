@@ -2,6 +2,13 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [Unreleased]
+
+### Gewijzigd
+
+- Klikken in de boom, tabel of meldingen laat de pagina staan: alleen het tekstveld scrolt naar de
+  selectie (ook horizontaal in lange regels), en omgekeerd scrolt alleen de boom zelf.
+
 ## [0.3.0] - 2026-12-10
 
 Nederlandse afwijkingen en profielen (fase 3).

@@ -1,3 +1,4 @@
+import { revealInContainer } from '../scroll';
 import { useTranslation } from 'react-i18next';
 import type { Severity } from '@hl7-viewer/core';
 import type { TreeNode } from '../model';
@@ -61,7 +62,9 @@ function TreeItem({
         data-path={node.path}
         ref={
           isSelected && revealSelected
-            ? (el) => el?.scrollIntoView({ block: 'nearest' })
+            ? (el) => {
+                if (el) revealInContainer(el);
+              }
             : undefined
         }
         onClick={() => {

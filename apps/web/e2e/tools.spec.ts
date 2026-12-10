@@ -89,3 +89,32 @@ test('theme switch toggles dark mode', async ({ page }) => {
   await page.getByTestId('theme').selectOption('light');
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 });
+
+test('selecting low in the tree keeps the page where it is', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  // A long message, so the editor scrolls internally and the tree is far below it.
+  const obx = Array.from(
+    { length: 40 },
+    (_, i) => `OBX|${i + 1}|ST|T${i + 1}^Test ${i + 1}||waarde ${i + 1}`,
+  );
+  await page
+    .getByTestId('hl7-input')
+    .fill(
+      [
+        'MSH|^~\\&|LAB|ZH|HIS|ZH|20261209||ORU^R01^ORU_R01|1|P|2.5.1',
+        'PID|1||1^^^ZH^PI~999999990^^^NLMINBIZA^NNNLD||Jansen',
+        'OBR|1',
+        ...obx,
+      ].join('\r'),
+    );
+  const node = page.locator('[data-path="OBX[38]"]');
+  await node.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(200);
+  await node.click();
+  await expect(page.locator('.cm-hl7-selected')).toHaveCount(1);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  // The editor itself did scroll to the selected segment.
+  expect(await page.locator('.cm-scroller').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});
