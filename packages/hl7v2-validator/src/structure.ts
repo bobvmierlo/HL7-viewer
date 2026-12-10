@@ -168,7 +168,10 @@ export function matchStructure(
   def.children.forEach(collect);
 
   const ctx: Ctx = {
-    segs: segments.map((seg, index) => ({ seg, index })).filter(({ seg }) => !isZ(seg.id)),
+    // Z-segments are skipped unless a profile placed them in the structure.
+    segs: segments
+      .map((seg, index) => ({ seg, index }))
+      .filter(({ seg }) => !isZ(seg.id) || inStructure.has(seg.id)),
     i: 0,
     diagnostics: [],
     groups: segments.map(() => []),

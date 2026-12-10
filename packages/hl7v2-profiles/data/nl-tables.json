@@ -1,0 +1,463 @@
+{
+  "0003": {
+    "desc": "Event type",
+    "values": {
+      "ZD1": "ZDM - Vastlegging van nieuw zorgtraject",
+      "ZD2": "ZDM - Wijziging van lopend zorgtraject (of bijbehorende gegevens)",
+      "ZD3": "ZDM - Afsluiting van lopend zorgtraject",
+      "ZD4": "ZDM - Heropening van afgesloten zorgtraject",
+      "ZD5": "ZDM - Annulering van lopend zorgtraject (correctie foutieve invoer)",
+      "ZD6": "QRY - Opvragen van de zorgtrajecten van een patiënt",
+      "ZD7": "QRY - Opvragen van de gegevens van een zorgtraject",
+      "ZD8": "ZDM - Declaratie van een DBC-traject inclusief zorgprofiel"
+    }
+  },
+  "0004": {
+    "desc": "Patient class",
+    "values": {
+      "D": "Dagbehandeling"
+    }
+  },
+  "0017": {
+    "desc": "Transaction type",
+    "values": {
+      "C": "Charge",
+      "V": "Voorschot"
+    }
+  },
+  "0024": {
+    "desc": "Fee Schedule",
+    "values": {
+      "NA": "Nachttoeslag",
+      "NW": "Nacht-/weekendtoeslag",
+      "WE": "Weekendtoeslag"
+    }
+  },
+  "0063": {
+    "desc": "Relationship",
+    "values": {
+      "R": "Reguliere betalende instantie",
+      "A": "Afwijkende betaler voor dit onderzoek/verrichting"
+    }
+  },
+  "0066": {
+    "desc": "Employment status",
+    "values": {
+      "S": "Zelfstandige"
+    }
+  },
+  "0068": {
+    "desc": "Guarantor type",
+    "values": {
+      "B": "Betalende instantie/Verzekeringsinstelling",
+      "I": "Incidentele betaler"
+    }
+  },
+  "0086": {
+    "desc": "Plan type",
+    "values": {
+      "Z": "Ziekenfonds (tot 1-1-2006)",
+      "P": "Particulier (tot 1-1-2006)",
+      "N": "Natura (vanaf 1-1-2006)",
+      "R": "Restitutie (vanaf 1-1-2006)"
+    }
+  },
+  "0145": {
+    "desc": "Room type",
+    "values": {
+      "1": "Klasse 1",
+      "2a": "Klasse 2a",
+      "2b": "Klasse 2b",
+      "3": "Klasse 3"
+    }
+  },
+  "0182": {
+    "desc": "Staff type",
+    "values": {
+      "E": "Werknemer",
+      "P": "Zorgverlener"
+    }
+  },
+  "0186": {
+    "desc": "Practitioner category",
+    "values": {
+      "01": "Huisartsen",
+      "02": "Apothekers",
+      "03": "Medisch specialisten",
+      "04": "Fysiotherapeuten",
+      "05": "Logopedisten",
+      "06": "Ziekenhuizen (indien gebruikt als 'aanvrager/uitvoerder')",
+      "07": "Oefentherapeuten",
+      "08": "Verloskundigen",
+      "11": "Tandarts specialisten mondziekten en kaakchirurgie (<>medisch specialist)",
+      "12": "Tandartsen, algemeen practicus",
+      "13": "Tandartsspecialisten dentomaxillaire orthopaedie",
+      "18": "Dialysecentra",
+      "19": "Audiologische centra",
+      "20": "Radiotherapeutische centra",
+      "23": "Inrichtingen voor revalidatiedagbehandeling",
+      "25": "Inrichtingen voor psychiatrische deeltijdbehandeling",
+      "30": "Zwakzinnigeninrichtingen",
+      "31": "Bloedbanken",
+      "33": "Kraamcentra",
+      "34": "Trombosediensten",
+      "35": "Instellingen voor visueel gehandicapten",
+      "36": "Ambulancevervoerders",
+      "37": "Gezondheidscentra",
+      "38": "Tandheelkundige centra",
+      "39": "Regionale instellingen voor jeugdtandzorg",
+      "40": "Instellingen voor auditief gehandicapten",
+      "45": "Verpleeginrichtingen somatisch zieken",
+      "46": "Verpleeginrichtingen psycho‑geriatrische patienten",
+      "47": "Gecombineerde verpleeginrichtingen",
+      "48": "Overige instellingen, waaronder 'het dorp'",
+      "49": "Abortusklinieken",
+      "50": "Laboratoria",
+      "51": "Klinisch‑gentisch centra",
+      "52": "Eurotransplant",
+      "53": "Diverse samenwerkingsverbanden",
+      "56": "Consultatiebureaus voor alcohol en drugs",
+      "58": "Centrale posten ambulancediensten",
+      "60": "Instellingen voor dagverpleging voor ouderen",
+      "65": "Gezinsvervangende tehuizen",
+      "70": "Kinderdagverblijven",
+      "72": "Regionale instellingen beschermd wonen",
+      "75": "Kruisorganisaties",
+      "76": "Leveranciers hulpmiddelen",
+      "79": "Riagg's",
+      "80": "Niet erkende verpleeginrichtingen",
+      "81": "Niet erkende zwakzinnigeninrichtingen",
+      "82": "Bejaardencentra",
+      "83": "Overige niet erkende instellingen",
+      "84": "Alternatieve artsen",
+      "85": "Taxivervoerders",
+      "86": "Instellingen voor maatschappelijke dienstverlening",
+      "89": "Schoonheidsspecialisten",
+      "90": "Alternatieve genezers",
+      "91": "Verpleegkundigen en kraamverzorgers a (een aparte categorie!)",
+      "92": "Thuiszorg",
+      "93": "Tandtechnici en tandheelkundige laboratoria",
+      "94": "Psychologen",
+      "95": "Orthopedagogen",
+      "96": "Pedicuren",
+      "98": "Declaranten",
+      "99": "Niet gedefinieerd, eigen gebruik"
+    }
+  },
+  "0203": {
+    "desc": "Identifier type",
+    "values": {
+      "IBAN": "International Bank Account Number",
+      "NNNLD": "National Person Identifier in Nederland (Burger Service Nummer)",
+      "UZOVI": "Unieke Zorgaanbiederidentificatie",
+      "DTI": "Afdeling ID",
+      "SPI": "Specialistische maatschap, Specialisme ID"
+    }
+  },
+  "0265": {
+    "desc": "Specialty type",
+    "values": {
+      "02": "Inwendige geneeskunde",
+      "03": "Cardiologie",
+      "04": "Longziekte",
+      "05": "Reumatologie",
+      "06": "Allergologie",
+      "07": "Gastro-enterologie",
+      "08": "Anesthesiologie",
+      "09": "Heelkunde",
+      "10": "Urologie",
+      "11": "Orthopedie",
+      "12": "Neurochirurgie",
+      "13": "Plastische chirurgie",
+      "15": "Verloskunde en gynaecologie",
+      "18": "Kindergeneeskunde",
+      "19": "Zenuw-en zielsziekten",
+      "20": "Psychiatrie",
+      "21": "Neurologie",
+      "22": "Dermatologie",
+      "23": "Keel-,neus-,oorheelkunde",
+      "24": "Oogheelkunde",
+      "25": "Revalidatie",
+      "26": "Radiologie",
+      "27": "Radiodiagnostiek",
+      "28": "Radiotherapie",
+      "29": "Cardio-pulmonale chirurgie",
+      "30": "Klinische chemie",
+      "31": "Medische microbiologie",
+      "32": "Pathologische anatomie",
+      "33": "Klinische geriatrie",
+      "34": "Klinische genetica",
+      "35": "Nucleaire geneeskunde",
+      "36": "Mondziekten en kaakchirurgie",
+      "37": "Dento-maxillaire orthopedie (orthodontie)",
+      "38": "Neonatologie",
+      "39": "Vaatchirurgie",
+      "40": "Endocrinologie",
+      "41": "Hematologie",
+      "42": "Hepatologie",
+      "43": "Immunologie",
+      "44": "Kinderchirurgie",
+      "45": "Klinische cytologie",
+      "46": "Klinische fysica",
+      "47": "Nefrologie",
+      "48": "Oncologie",
+      "49": "Parasitologie",
+      "50": "Thorax chirurgie",
+      "51": "Flebologie",
+      "98": "Overige specialisme",
+      "99": "Onbekende specialismen"
+    }
+  },
+  "0277": {
+    "desc": "Appointment type codes",
+    "values": {
+      "N": "Normale afspraak, van te voren ingepland. (default)",
+      "O": "Ongepland bezoek",
+      "S": "Spoedafspraak"
+    }
+  },
+  "0278": {
+    "desc": "Filler status codes",
+    "values": {
+      "Arrived": "De patiënt is gearriveerd"
+    }
+  },
+  "0338": {
+    "desc": "Practitioner ID number type",
+    "values": {
+      "AGB": "AGB code van de instantie Vektis (voorheen LISZ-code)",
+      "LMR": "Landelijke medische registratie code (Prismant)"
+    }
+  },
+  "0363": {
+    "desc": "Assigning authority",
+    "values": {
+      "NLMINBIZA": "NL - Ministerie van Binnenlandse Zaken",
+      "NLMINJUS": "NL - Ministerie van Justitie",
+      "NLVWS": "NL - Ministerie van Volksgezondheid, Welzijn en Sport",
+      "NLIND": "NL - Immigratie en Naturalisatie Dienst",
+      "NLRDW": "NL - Rijksdienst Wegvervoer",
+      "CIBG": "NL - Centraal Informatiepunt Beroepen Gezondheidszorg",
+      "Prismant": "Onder andere LMR Landelijke Medisch Registratie",
+      "LOCAL": "Lokaal gedefinieerd",
+      "VEKTIS": "Vektis (AGB-codes, UZOVI)"
+    }
+  },
+  "0396": {
+    "desc": "Coding System",
+    "values": {
+      "KNMP-GHC": "Generieke naamcode. Bron: Z-Index, G standaard, bestand 720",
+      "KNMP-GPC": "Generieke productcode. Bron: Z-Index, G-standaard, bestand 720",
+      "KNMP-HPC": "Handelsproductcode. Bron: Z-Index, G-standaard, bestand 720",
+      "KNMP-ART": "Artikelnummer. Bron: Z-Index, G-standaard, bestand 720",
+      "KNMP-ATC": "ATC-code. Bron: Z-Index, G-standaard, bestand 720",
+      "KNMP-EWS": "Eenheid werkzame stof. Bron: Z-Index, bestand 900, thesaurus 1.",
+      "KNMP-BEV": "Basiseenheid verpakking. Bron: Z-Index, bestand 900, thesaurus 2.",
+      "KNMP-DV": "Deelverpakking. Bron: Z-Index, bestand 900, thesaurus 4.",
+      "KNMP-FV": "Farmaceutische vorm. Bron: Z-Index, bestand 900, thesaurus 6.",
+      "KNMP-TW": "Toedieningswijze. Bron: Z-Index, bestand 900, thesaurus 7.",
+      "COD392-VEK-005": "VNZ-verwijsdiagnosecodelijst paramedicus (cod185-ZN)",
+      "COD392-VEK-013": "Verwijsdiagnosecodelijst ergotherapie (cod546-Vekt)",
+      "COD392-VEK-015": "Verwijsdiagnosecodelijst logopedie",
+      "COD646-CIBG": "Indicatie duur geneesmiddel",
+      "ICD10": "ICD-10",
+      "DBC": "Diagnose Behandel Combinatie",
+      "GGZACT": "GGZ-activiteitcodes",
+      "GGZDBC": "GGZ DBC-declaratiecodes",
+      "VEKTIS": "Vektis CTG-verrichting codes",
+      "LOC": "Interne verrichting codes",
+      "LOCAL": "Lokaal gedefinieerd",
+      "DBC-MODULE": "Modulecode binnen Medisch Specialistische Revalidatie"
+    }
+  },
+  "0444": {
+    "desc": "Name assembly order",
+    "values": {
+      "NL0": "Onbekend",
+      "NL1": "Eigennaam",
+      "NL2": "Naam partner",
+      "NL3": "Naam partner gevolgd door eigennaam",
+      "NL4": "Eigennaam gevolgd door naam partner"
+    }
+  },
+  "0445": {
+    "desc": "Identity Reliability Code",
+    "values": {
+      "NNNLD": "Burger Service Nummer niet geverifieerd",
+      "NNWID": "Wettelijk Identificatie Document niet geverifieerd"
+    }
+  },
+  "0452": {
+    "desc": "Health care provider type code",
+    "values": {
+      "01": "Huisartsen",
+      "02": "Apothekers",
+      "03": "Medisch specialisten",
+      "04": "Fysiotherapeuten",
+      "05": "Logopedisten",
+      "06": "Ziekenhuizen (indien gebruikt als 'aanvrager/uitvoerder')",
+      "07": "Oefentherapeuten",
+      "08": "Verloskundigen",
+      "11": "Tandarts specialisten mondziekten en kaakchirurgie (<>medisch specialist)",
+      "12": "Tandartsen, algemeen practicus",
+      "13": "Tandartsspecialisten dentomaxillaire orthopaedie",
+      "18": "Dialysecentra",
+      "19": "Audiologische centra",
+      "20": "Radiotherapeutische centra",
+      "23": "Inrichtingen voor revalidatiedagbehandeling",
+      "25": "Inrichtingen voor psychiatrische deeltijdbehandeling",
+      "30": "Zwakzinnigeninrichtingen",
+      "31": "Bloedbanken",
+      "33": "Kraamcentra",
+      "34": "Trombosediensten",
+      "35": "Instellingen voor visueel gehandicapten",
+      "36": "Ambulancevervoerders",
+      "37": "Gezondheidscentra",
+      "38": "Tandheelkundige centra",
+      "39": "Regionale instellingen voor jeugdtandzorg",
+      "40": "Instellingen voor auditief gehandicapten",
+      "45": "Verpleeginrichtingen somatisch zieken",
+      "46": "Verpleeginrichtingen psycho‑geriatrische patienten",
+      "47": "Gecombineerde verpleeginrichtingen",
+      "48": "Overige instellingen, waaronder 'het dorp'",
+      "49": "Abortusklinieken",
+      "50": "Laboratoria",
+      "51": "Klinisch‑gentisch centra",
+      "52": "Eurotransplant",
+      "53": "Diverse samenwerkingsverbanden",
+      "56": "Consultatiebureaus voor alcohol en drugs",
+      "58": "Centrale posten ambulancediensten",
+      "60": "Instellingen voor dagverpleging voor ouderen",
+      "65": "Gezinsvervangende tehuizen",
+      "70": "Kinderdagverblijven",
+      "72": "Regionale instellingen beschermd wonen",
+      "75": "Kruisorganisaties",
+      "76": "Leveranciers hulpmiddelen",
+      "79": "Riagg's",
+      "80": "Niet erkende verpleeginrichtingen",
+      "81": "Niet erkende zwakzinnigeninrichtingen",
+      "82": "Bejaardencentra",
+      "83": "Overige niet erkende instellingen",
+      "84": "Alternatieve artsen",
+      "85": "Taxivervoerders",
+      "86": "Instellingen voor maatschappelijke dienstverlening",
+      "89": "Schoonheidsspecialisten",
+      "90": "Alternatieve genezers",
+      "91": "Verpleegkundigen en kraamverzorgers a (een aparte categorie!)",
+      "92": "Thuiszorg",
+      "93": "Tandtechnici en tandheelkundige laboratoria",
+      "94": "Psychologen",
+      "95": "Orthopedagogen",
+      "96": "Pedicuren"
+    }
+  },
+  "0496": {
+    "desc": "Consent type",
+    "values": {
+      "NL001": "Beschikbaar stellen medicatiegegevens",
+      "NL002": "Beschikbaar stellen diagnostische resultaten [beeld, audio, verslag, meting]",
+      "NL003": "Beschikbaar stellen medische gegevens t.b.v. landelijke darmkankerscreening"
+    }
+  },
+  "0497": {
+    "desc": "Consent mode",
+    "values": {
+      "E": "Elektronisch (portaal, kiosk, zuil)"
+    }
+  },
+  "0498": {
+    "desc": "Consent status",
+    "values": {
+      "U": "Unknown/undecided - gevraagd, nog geen besluit"
+    }
+  },
+  "9015": {
+    "desc": "Credit/Debet",
+    "values": {
+      "C": "Credit",
+      "D": "Debet"
+    }
+  },
+  "9020": {
+    "desc": "Soort BTW",
+    "values": {
+      "V": "Te vorderen BTW",
+      "A": "Aft e dragen BTW"
+    }
+  },
+  "9031": {
+    "desc": "Institution type",
+    "values": {
+      "IN": "Insurance",
+      "HC": "Healthcare (zorginstelling)",
+      "PH": "Pharmacy (apotheek) (om een apotheek aan een patiënt te kunnen koppelen, meestal geen ingang op persoon)",
+      "OT": "Other",
+      "ME": "Medical Examination applicant"
+    }
+  },
+  "9041": {
+    "desc": "DBC Zorgcodetype",
+    "values": {
+      "11": "Reguliere nieuwe zorgvraag",
+      "12": "Eenmalig acuut consult",
+      "13": "Intercollegiaal consult",
+      "14": "Second opinion",
+      "15": "Zorg op basis van tertiaire verwijzing",
+      "21": "Langdurig periodiek controle",
+      "22": "Voortgezette behandeling",
+      "23": "Uitloop",
+      "24": "Incidentele controle",
+      "25": "Recidief / exacerbatie",
+      "26": "Medebehandeling bij opname door ander specialisme",
+      "98": "Conversie initieel",
+      "99": "Conversie vervolg"
+    }
+  },
+  "9045": {
+    "desc": "DBC Afsluitreden",
+    "values": {
+      "1": "Patiënt uitbehandeld",
+      "2": "Zorgvraag blijkt chronisch",
+      "3": "Jaarsluiting (chronisch) DBC traject",
+      "4": "Doorverwezen naar ander specialisme of instelling (en DBC traject gesloten)",
+      "5": "Terugverwezen naar huisarts",
+      "6": "Patiënt overleden",
+      "7": "Anders"
+    }
+  },
+  "9053": {
+    "desc": "DBC Kleurcode",
+    "values": {
+      "A": "Machtiging aangevraagd",
+      "G": "Groen = Verzekerde zorg",
+      "O": "Onbekend",
+      "R": "Rood = Onverzekerde zorg"
+    }
+  },
+  "9054": {
+    "desc": "DBC Status",
+    "values": {
+      "F": "Gefactureerd",
+      "A": "Geautoriseerd",
+      "V": "Gevalideerd",
+      "TA": "Te autoriseren",
+      "O": "Openstaand",
+      "G": "Gesloten",
+      "OVP": "OvpFacturabel",
+      "TVR": "TeVerrekenen",
+      "TCR": "TeCrediteren",
+      "X": "Verwijderd",
+      "GEF": "GeEffectueerd",
+      "ND": "NietDeclarabel",
+      "P": "Geparkeerd",
+      "TP": "TeParkeren",
+      "VTG": "VrijTeGeven"
+    }
+  },
+  "9055": {
+    "desc": "DBC Grouper werkomgeving",
+    "values": {
+      "T": "Testomgeving DBC-O (alleen in gebruik door DBC Onderhoud zelf)"
+    }
+  }
+}

@@ -10,6 +10,10 @@ export interface Diagnostic {
   message: string;
   /** Values for the placeholders in the translated message. */
   params?: Record<string, string | number>;
+  /** Text per language (`nl`, `en`), for findings from a profile rule rather than a message key. */
+  text?: Record<string, string>;
+  /** Where the finding comes from when it is not the base standard, e.g. profile `nl-base`. */
+  source?: string;
   /** Index of the message in the input the finding belongs to; absent for input-level findings. */
   messageIndex?: number;
   /** Path in the message, e.g. `PID-3[2].1`. */

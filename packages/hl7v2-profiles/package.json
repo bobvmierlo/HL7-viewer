@@ -1,0 +1,18 @@
+{
+  "name": "@hl7-viewer/hl7v2-profiles",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hl7-viewer/core": "workspace:*",
+    "@hl7-viewer/hl7v2-defs": "workspace:*",
+    "@hl7-viewer/hl7v2-parser": "workspace:*",
+    "@hl7-viewer/hl7v2-validator": "workspace:*"
+  }
+}
