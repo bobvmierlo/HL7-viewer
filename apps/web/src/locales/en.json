@@ -8,7 +8,15 @@
     "requests_zero": "0 network requests since load",
     "requests_other": "{{count}} network requests since load",
     "requests_one": "1 network request since load",
-    "explanation": "Your message never leaves your computer. There is no server that receives anything, and the browser technically blocks every request to other websites. After the first visit this tool also works offline."
+    "explanation": "Your message never leaves your computer. There is no server that receives anything, and the browser technically blocks every request to other websites. After the first visit this tool also works offline.",
+    "none": "Since loading, this page has fetched or sent nothing.",
+    "listTitle": "Fetched since loading:",
+    "kind": {
+      "app": "A file of this site itself (program code, icon or definitions), fetched, not sent.",
+      "extension": "Loaded by a browser extension, not by this tool.",
+      "other": "Another website. This tool never does that; most likely a browser extension."
+    },
+    "noData": "These are requests that fetch files. This tool never sends message content: there is no code that uploads data, and the browser blocks every request to other websites. What a browser extension does is outside the tool; for patient data, preferably use a browser profile without extensions or the offline version."
   },
   "input": {
     "label": "HL7 message",

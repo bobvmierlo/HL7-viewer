@@ -8,7 +8,15 @@
     "requests_zero": "0 netwerkverzoeken sinds laden",
     "requests_other": "{{count}} netwerkverzoeken sinds laden",
     "requests_one": "1 netwerkverzoek sinds laden",
-    "explanation": "Je bericht verlaat je computer niet. Er is geen server die iets ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline."
+    "explanation": "Je bericht verlaat je computer niet. Er is geen server die iets ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline.",
+    "none": "Sinds het laden heeft deze pagina niets meer opgehaald of verstuurd.",
+    "listTitle": "Opgehaald sinds het laden:",
+    "kind": {
+      "app": "Bestand van deze site zelf (programmacode, icoon of definities), opgehaald, niet verstuurd.",
+      "extension": "Geladen door een browserextensie, niet door deze tool.",
+      "other": "Een andere website. Deze tool doet dat nooit; waarschijnlijk een browserextensie."
+    },
+    "noData": "Dit zijn ophaalverzoeken van bestanden. Deze tool verstuurt nooit berichtinhoud: er is geen code die gegevens uploadt, en de browser blokkeert elk verzoek naar andere websites. Wat een browserextensie doet, valt buiten de tool; gebruik bij patiëntgegevens bij voorkeur een profiel zonder extensies of de offline versie."
   },
   "input": {
     "label": "HL7-bericht",
