@@ -1,0 +1,144 @@
+# Architectuur
+
+HL7 Viewer ontleedt en valideert HL7 v2- en EDIFACT-zorgberichten volledig in de browser. Dit document
+beschrijft de opbouw en de keuzes daarachter.
+
+## Uitgangspunten
+
+1. **Berichtdata verlaat de browser nooit.** Er is geen backend, geen analytics en geen foutrapportage.
+   Dit is technisch afgedwongen (zie [Privacy en beveiliging](#privacy-en-beveiliging)), niet alleen
+   beloofd.
+2. **Tolerant inlezen, streng rapporteren.** De parser faalt nooit; problemen zijn meldingen met een
+   ernst (fout, waarschuwing, info), geen blokkades.
+3. **Alle varianten.** HL7 v2.1 t/m v2.9, batches, Z-segmenten, eigen scheidingstekens, MLLP-framing,
+   gemengde regeleinden.
+4. **Profielen als laag over de standaard**, zodat Nederlandse afspraken en eigen sitespecificaties de
+   kern niet raken.
+5. **Pakketten zonder UI-afhankelijkheden**, zodat ze ook buiten de webapp bruikbaar zijn.
+
+## Opbouw
+
+pnpm-monorepo, TypeScript strict.
+
+```
+apps/web/                  React-webapp (Vite), PWA, statische pagina's, offline build
+packages/
+  core/                    formaatdetectie (HL7 v2, EDIFACT), gedeeld meldingenmodel
+  hl7v2-parser/            tolerante parser met exacte posities, escapes, paden
+  hl7v2-defs/              gegenereerde definities per versie (JSON) + loader en opzoekfuncties
+  hl7v2-validator/         validatie: syntax, berichtstructuur, velden en datatypes
+  hl7v2-profiles/          profielengine, NL-basisprofiel, IHE PAM, import/export
+  hl7v2-tools/             anonimiseren, PII-detectie, ACK, JSON/XML-export, vergelijken, bewerken
+  edifact/                 EDIFACT-parser, validatie, anonimiseren, Nederlandse berichtdefinities
+scripts/defs-gen/          generator van de HL7 v2-definities
+```
+
+Afhankelijkheden lopen één kant op: `core` ← `hl7v2-parser` ← `hl7v2-defs`/`hl7v2-validator` ←
+`hl7v2-tools`/`hl7v2-profiles`; `edifact` staat los (gebruikt alleen `core` en de anonimiseerhulp uit
+`hl7v2-tools`).
+
+### Parser
+
+- Houdt per element de bronoffsets bij (start/eind): klikken in de boom selecteert de tekst in de editor
+  en andersom, en terugschrijven na bewerken is verliesvrij.
+- Herkent scheidingstekens uit MSH, MLLP-framing, meerdere berichten in één invoer, batches
+  (`FHS/BHS/BTS/FTS`) en gemengde regeleinden.
+- Paden overal in dezelfde notatie: `SEG[segRep]-veld[rep].comp.sub`, bv. `OBX[3]-5[1].2`. Daarnaast
+  HAPI Terser- en Cloverleaf-paden in `hl7v2-tools`.
+
+### Definities
+
+- `scripts/defs-gen` zet [hl7v2-dictionary](https://github.com/panates/node-hl7v2) om naar compacte JSON
+  per versie: segmenten, velden, datatypes (met componenten), berichtstructuren met groepen,
+  trigger-event → structuur. Tabellen zijn in alle versies gelijk en staan in één gedeeld bestand.
+- De JSON is gecommit en deterministisch; CI controleert dat hij overeenkomt met de generator
+  (`pnpm defs`).
+- Elke versie is een aparte chunk. De app laadt bij het opstarten alle definities, zodat werken met een
+  bericht nooit meer netwerk nodig heeft.
+- Onbekende versies vallen terug op de dichtstbijzijnde bekende versie, met een melding.
+
+### Validatie
+
+In lagen, elk met eigen meldingscodes (`HL7-STRUCT-001` e.d.), pad en positie:
+
+1. **Syntax**: MSH, scheidingstekens, escapes, versie, dubbele control-ID's, batchtellingen.
+2. **Structuur**: segmentvolgorde, groepen, verplicht/optioneel en herhaling t.o.v. de berichtstructuur
+   (gretige matcher; keuzes in de definities tellen als optioneel).
+3. **Velden**: verplicht, herhaling, lengte, vervallen velden, componenten, datatypes (NM, SI, DT, TM,
+   DTM) en tabelwaarden (ID, IS, CE, CWE).
+4. **Profielregels**: zie hieronder.
+
+### Profielen
+
+Een profiel is een overlay die een nieuwe `Reference` oplevert; viewer en validator werken ongewijzigd op
+het resultaat.
+
+- Tabellen samenvoegen of vervangen, Z-segmenten definiëren en plaatsen (na een ankersegment, ook binnen
+  een groep en per versie), element-overrides (`SEG-n`, `DT.n`).
+- Regels: `bsn` (11-proef), `agb`, `uzovi`, `postcode`, `pattern`, `oneOf`, `present`, met
+  `when`/`if`-condities.
+- Profielen stapelen: standaard → NL-basis → eigen profiel. Eigen profielen worden geïmporteerd als JSON
+  en alleen in `localStorage` bewaard.
+- Meegeleverd: NL-basisprofiel (HL7 NL-gidsen) en IHE PAM (ZBE). Bronnen: [NL-BRONNEN.md](NL-BRONNEN.md).
+
+### EDIFACT
+
+- Parser met exacte posities: UNA, release-teken, herhaling (syntaxisversie 4), envelopcontroles.
+- Structuurmatching per bericht en controles op element- en componentniveau, op basis van eigen
+  definities per berichttype (`packages/edifact/src/defs`, een kleine DSL).
+- Alleen Nederlandse zorgberichten; de UN/EDIFACT-directories zelf zitten er niet in. Bronnen:
+  [EDIFACT-BRONNEN.md](EDIFACT-BRONNEN.md).
+
+### Webapp
+
+- React 19, Vite, Tailwind CSS, i18next (Nederlands en Engels), CodeMirror 6 als editor (in een shadow
+  root, zodat de CSP geen inline styles hoeft toe te staan).
+- Weergaven: samenvatting, boom tot op subsubveld, tabel per veld, detailpaneel, meldingenpaneel,
+  zoeken op pad of waarde, vergelijken, uitvoer (ACK, JSON, XML), naslag van de standaard.
+- Alleen voorkeuren (taal, thema, actieve en eigen profielen) staan in `localStorage`; berichtinhoud
+  wordt nooit opgeslagen.
+
+### Adressen en statische pagina's
+
+- De naslag heeft per definitie een eigen adres: `/naslag/{bericht|segment|datatype|tabel}/ID`, Engels
+  onder `/en/reference/{message|segment|datatype|table}/ID`; een andere versie dan de standaard als
+  `?v=2.4`. De app houdt de adresbalk bij met `history.pushState`.
+- Tijdens de build schrijft `src/prerender.ts` een statische HTML-pagina per adres (titel,
+  beschrijving, canonical, `hreflang`, JSON-LD) plus `sitemap.xml`, voor zoekmachines en bezoekers
+  zonder JavaScript. Daarna neemt de app het over. Definities die alleen het Nederlandse profiel
+  toevoegt, krijgen wel een pagina maar `noindex` en staan niet in de sitemap.
+- Cloudflare serveert `naslag/segment/PID.html` op `/naslag/segment/PID` (`auto-trailing-slash`);
+  onbekende adressen vallen terug op de app.
+
+### Builds
+
+- **Web** (`pnpm build`): app, statische pagina's, sitemap, service worker (Workbox, precachet alle
+  assets en definities; daarna werkt de app offline) en `licenses.txt`.
+- **Offline** (`build:offline`): één HTML-bestand met alles inline en de CSP in een meta-tag (hashes
+  van script en stylesheet, `connect-src 'none'`), voor gebruik zonder internet of op een intranet.
+- Beide bevatten de bronvermeldingen en de licentieteksten van alle meegebundelde pakketten
+  (`scripts/notices.ts`, getoond via *Bronnen en licenties* in de footer).
+
+## Privacy en beveiliging
+
+| Maatregel                                                                                                                         | Waarom                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Volledig statische site, geen server-side code                                                                                    | Er is niets dat berichten kan ontvangen                        |
+| CSP (`apps/web/public/_headers`): `default-src 'self'`, `connect-src 'self'`, `script-src 'self'`, `frame-ancestors 'none'`, enz. | Ook een bug of gecompromitteerde dependency kan niets versturen |
+| Trusted Types met één beleid dat alleen `/sw.js` toestaat                                                                         | DOM-XSS onmogelijk maken                                       |
+| Geen externe CDN's, fonts, analytics of tellers                                                                                   | Nul verzoeken naar derden                                      |
+| ESLint verbiedt `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` en `sendBeacon` in app-code                                 | Netwerkcode valt op in review                                  |
+| `spellcheck`/`autocomplete`/`autocorrect` uit op invoervelden                                                                     | Uitgebreide spellingcontrole stuurt tekst naar de browsermaker |
+| PII-banner bij persoonsgegevens (naam, geboortedatum, adres, telefoon, geldig BSN), met knop *Anonimiseren*                                                                    | Bewustwording bij per ongeluk plakken                          |
+| Netwerkindicator: telt verzoeken die de browser verlaten na het laden                                                             | Voor gebruikers zichtbaar en controleerbaar                    |
+| `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP/CORP, HSTS, `nosniff`                                                  | Standaard hardening                                            |
+
+## Kwaliteit
+
+- **Vitest**: unit tests per pakket, uitsluitend met synthetische berichten.
+- **Playwright** (tegen de productiebuild, met de echte headers via `scripts/serve.mjs`): kernflows,
+  geen enkel verzoek na laden en plakken, geen CSP-overtredingen, offline werking, adressen en
+  statische pagina's.
+- **CI** (GitHub Actions): format, lint, typecheck, unit tests, beide builds, e2e, en controle dat de
+  definitie-JSON reproduceerbaar is. Dependabot voor npm en Actions.
+- Deployen en releases: [DEPLOY.md](DEPLOY.md).

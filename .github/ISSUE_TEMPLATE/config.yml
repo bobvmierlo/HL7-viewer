@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Beveiligingsprobleem / Security issue
+    url: https://github.com/bobvmierlo/HL7-viewer/security/advisories/new
+    about: Meld het vertrouwelijk, niet in een openbaar issue. / Report it privately, not in a public issue.

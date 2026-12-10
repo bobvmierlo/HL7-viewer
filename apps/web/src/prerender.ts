@@ -84,6 +84,12 @@ export interface Page {
   /** File in dist/, e.g. `naslag/segment/PID.html`. */
   file: string;
   html: string;
+  /**
+   * False for definitions that only the Dutch profile adds (Z-segments, Dutch tables): those pages
+   * exist (deep links keep working) but carry `noindex` and are left out of the sitemap and the
+   * static lists.
+   */
+  index: boolean;
 }
 
 /** Where a page lives in dist/, matching Cloudflare's `auto-trailing-slash` HTML handling. */
@@ -106,6 +112,8 @@ interface Site {
   nlOnly: Set<string>;
   /** Every id that gets a page, per kind, sorted, with the newest description. */
   lists: Record<RefKind, RefEntry[]>;
+  /** The ids in the static lists and the sitemap: `lists` without the profile-only definitions. */
+  listed: Record<RefKind, RefEntry[]>;
   appVersion: string;
 }
 
@@ -146,7 +154,10 @@ function siteFor(reference: Reference, appVersion: string): Site {
     datatype: unionEntries(reference, 'datatype', []),
     table: unionEntries(reference, 'table', nlTables),
   };
-  return { reference, withNl, nlOnly, lists, appVersion };
+  const listed = Object.fromEntries(
+    REF_KINDS.map((kind) => [kind, lists[kind].filter((e) => !nlOnly.has(`${kind}:${e.id}`))]),
+  ) as Record<RefKind, RefEntry[]>;
+  return { reference, withNl, nlOnly, lists, listed, appVersion };
 }
 
 /** Header, content and footer of a static page. */
@@ -170,7 +181,7 @@ function layout(site: Site, route: Route, main: string, crumbs: Array<[string, s
 <main class="mx-auto max-w-7xl space-y-4 px-4 py-6">${nav}${main}</main>
 <footer class="border-t border-slate-200 dark:border-slate-800"><div class="mx-auto max-w-7xl space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">
 <p>${esc(t('footer.disclaimer'))}</p><p>${esc(t('footer.sources'))}</p><p>${esc(t('footer.trademark'))}</p>
-<p>HL7 Viewer v${esc(site.appVersion)} · <a class="underline" href="https://github.com/bobvmierlo/HL7-viewer" rel="noopener noreferrer">${esc(t('footer.source'))}</a></p>
+<p>HL7 Viewer v${esc(site.appVersion)} · <a class="underline" href="https://github.com/bobvmierlo/HL7-viewer" rel="noopener noreferrer">${esc(t('footer.source'))}</a> · <a class="underline" href="/licenses.txt">${esc(t('credits.link'))}</a></p>
 </div></footer></div>`;
 }
 
@@ -215,27 +226,27 @@ const POPULAR: Record<RefKind, string[]> = {
 function refIndexMain(site: Site, lang: Lang): string {
   const t = translator(lang);
   const sections = REF_KINDS.map((kind) => {
-    const known = new Set(site.lists[kind].map((e) => e.id));
+    const known = new Set(site.listed[kind].map((e) => e.id));
     const popular = POPULAR[kind]
       .filter((id) => known.has(id))
       .map((id) => a(lang, { kind, id }, id))
       .join(', ');
     return `<section class="space-y-1"><h2 class="text-lg font-semibold">${a(lang, { kind }, t(`ref.kind.${kind}`), link)}</h2>
-<p>${esc(t(`seo.kindDescription.${kind}`, { count: site.lists[kind].length }))}</p><p>${popular}</p></section>`;
+<p>${esc(t(`seo.kindDescription.${kind}`, { count: site.listed[kind].length }))}</p><p>${popular}</p></section>`;
   }).join('');
   return `<h1 class="text-2xl font-bold">${esc(t('seo.refTitle').split(' | ')[0]!)}</h1><p>${esc(t('seo.refDescription'))}</p>${sections}`;
 }
 
 function kindMain(site: Site, lang: Lang, kind: RefKind): string {
   const t = translator(lang);
-  const rows = site.lists[kind]
+  const rows = site.listed[kind]
     .map(
       (e) =>
         `<tr><td class="${td}">${a(lang, { kind, id: e.id }, e.id)}</td><td class="${td}">${esc(e.alias ? `→ ${e.alias}` : e.desc)}</td></tr>`,
     )
     .join('');
   return `<h1 class="text-2xl font-bold">${esc(t(`seo.kindTitle.${kind}`).split(' | ')[0]!)}</h1>
-<p>${esc(t(`seo.kindDescription.${kind}`, { count: site.lists[kind].length }))}</p>
+<p>${esc(t(`seo.kindDescription.${kind}`, { count: site.listed[kind].length }))}</p>
 <table class="text-sm"><thead><tr><th class="${th}">${esc(t('ref.col.code'))}</th><th class="${th}">${esc(t('ref.col.desc'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -413,7 +424,13 @@ function usedIn(lang: Lang, list: ReturnType<typeof usages>, title: string): str
   );
 }
 
-function head(route: Route, title: string, description: string, data: unknown[]): string {
+function head(
+  route: Route,
+  title: string,
+  description: string,
+  data: unknown[],
+  index: boolean,
+): string {
   const path = routePath(route);
   const alternates = LANGS.map(
     (l) =>
@@ -421,7 +438,7 @@ function head(route: Route, title: string, description: string, data: unknown[])
   ).join('\n    ');
   const xDefault = absoluteUrl(routePath({ ...route, lang: 'nl' }));
   return `<title>${esc(title)}</title>
-    <meta name="description" content="${esc(description)}" />
+    <meta name="description" content="${esc(description)}" />${index ? '' : '\n    <meta name="robots" content="noindex" />'}
     <link rel="canonical" href="${esc(absoluteUrl(path))}" />
     ${alternates}
     <link rel="alternate" hreflang="x-default" href="${esc(xDefault)}" />
@@ -501,10 +518,10 @@ function page(
   data: unknown[],
 ): Page {
   const t = translator(route.lang);
-  const ref =
-    route.ref?.kind && route.ref.id && site.nlOnly.has(`${route.ref.kind}:${route.ref.id}`)
-      ? site.withNl
-      : site.reference;
+  const nlOnly = Boolean(
+    route.ref?.kind && route.ref.id && site.nlOnly.has(`${route.ref.kind}:${route.ref.id}`),
+  );
+  const ref = nlOnly ? site.withNl : site.reference;
   const meta = pageMeta(t, route, ref, DEFAULT_VERSION);
   const allData = crumbs.length > 1 ? [...data, breadcrumbData(crumbs)] : data;
   return {
@@ -513,9 +530,10 @@ function page(
     html: fill(
       template,
       route.lang,
-      head(route, meta.title, meta.description, allData),
+      head(route, meta.title, meta.description, allData, !nlOnly),
       layout(site, route, main, crumbs),
     ),
+    index: !nlOnly,
   };
 }
 
@@ -564,6 +582,7 @@ export function buildPages(reference: Reference, template: string, appVersion: s
 /** sitemap.xml with the language alternates of every page. */
 export function sitemap(pages: Page[]): string {
   const urls = pages
+    .filter((p) => p.index)
     .map((p) => {
       const alternates = LANGS.map(
         (l) =>

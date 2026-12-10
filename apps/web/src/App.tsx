@@ -41,6 +41,7 @@ import { canonicalVersion, refRouteOf, type RefTarget } from './referenceModel';
 import { parseRoute, routePath, type Lang, type RefRoute, type Route } from './routes';
 import { pageMeta } from './seo';
 import { About } from './components/About';
+import { Credits } from './components/Credits';
 import { OutputPanel, smallButton } from './components/OutputPanel';
 import { PiiBanner } from './components/PiiBanner';
 import {
@@ -894,7 +895,8 @@ export function App() {
               target="_blank"
             >
               {t('footer.source')}
-            </a>
+            </a>{' '}
+            · <Credits />
           </p>
         </div>
       </footer>

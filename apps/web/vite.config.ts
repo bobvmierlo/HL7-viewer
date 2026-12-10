@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createServer, defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
+import { notices } from './scripts/notices.ts';
 
 const sha256 = (text: string) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 
@@ -114,6 +116,10 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    notices({
+      root: fileURLToPath(new URL('.', import.meta.url)),
+      serviceWorker: mode !== 'offline',
+    }),
     ...(mode === 'offline'
       ? [viteSingleFile({ removeViteModuleLoader: true }), offlineHtml()]
       : []),
@@ -144,7 +150,7 @@ export default defineConfig(({ mode }) => ({
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: 'index.html',
           // Files, not pages: never answer these with the app.
-          navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|og-image\.png)$/],
+          navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|licenses\.txt|og-image\.png)$/],
           // Bundle the Workbox runtime into sw.js: importScripts() would be blocked by the
           // Trusted Types policy (require-trusted-types-for 'script') that also applies to workers.
           inlineWorkboxRuntime: true,

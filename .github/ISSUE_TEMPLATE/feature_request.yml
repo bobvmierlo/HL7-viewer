@@ -1,0 +1,24 @@
+name: Idee of wens / Feature request
+description: Een nieuwe functie, profiel of berichttype voorstellen. / Suggest a feature, profile or message type.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **Plak geen echte patiëntgegevens.** Issues zijn openbaar. / **Do not paste real patient data.** Issues are public.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Waar loop je tegenaan? / What problem would it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Wat zou helpen? / What would help?
+  - type: textarea
+    id: sources
+    attributes:
+      label: Specificatie of bron / Specification or source
+      description: Bijvoorbeeld een implementatiegids of koppelspecificatie, met link. / For instance an implementation guide or interface specification, with a link.

@@ -5,11 +5,13 @@
 HL7 v2- en EDIFACT-berichten (Nederlandse zorgberichten zoals MEDLAB, MEDRAD en MEDSPE) ontleden en
 valideren, **volledig in de browser**. Er is geen server die berichten
 ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste
-bezoek werkt de tool offline. FHIR volgt later.
+bezoek werkt de tool offline.
 
-> Status: v0.6.1: viewer, naslag van de standaard per versie (met een eigen adres per definitie, ook in het Engels), validatie, gereedschap (anonimiseren, vergelijken, ACK, export), Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen) en EDIFACT (3i-berichten, MEDSPE, MEDMUT, MEDREC) gereed. Bronnen: [docs/NL-BRONNEN.md](docs/NL-BRONNEN.md) en [docs/EDIFACT-BRONNEN.md](docs/EDIFACT-BRONNEN.md). Zie [CHANGELOG.md](CHANGELOG.md).
-
-![Inspector](docs/inspector.png) Zie [docs/PLAN.md](docs/PLAN.md) voor het volledige plan en de roadmap.
+Mogelijkheden: viewer tot op subsubveld, validatie tegen de standaard (HL7 v2.1 t/m v2.9), naslag van de
+standaard per versie, Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen), EDIFACT
+(3i-berichten, MEDSPE, MEDMUT, MEDREC) en gereedschap (anonimiseren, vergelijken, ACK, export). Een
+offline versie als één HTML-bestand staat bij elke [release](https://github.com/bobvmierlo/HL7-viewer/releases).
+Wijzigingen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Ontwikkelen
 
@@ -43,10 +45,22 @@ pnpm defs   # schrijft packages/hl7v2-defs/data/*.json uit hl7v2-dictionary
 | `packages/hl7v2-tools`     | Anonimiseren, ACK, JSON/XML-export, vergelijken, paden |
 | `packages/hl7v2-profiles`  | Profielen: NL-basisprofiel (BSN, ZCO, …), IHE PAM      |
 | `packages/edifact`         | EDIFACT-parser, validatie, anonimiseren, NL-berichten  |
-| `scripts/defs-gen`         | Generator (hl7apy + HL7 Terminology)                   |
+| `scripts/defs-gen`         | Generator van de HL7 v2-definities (hl7v2-dictionary)  |
 
-Deployen: zie [docs/DEPLOY.md](docs/DEPLOY.md). Bronnen en licenties: zie [THIRD_PARTY.md](THIRD_PARTY.md).
+Meer: [architectuur](docs/ARCHITECTUUR.md), [deployen en releases](docs/DEPLOY.md), bronnen van het
+[Nederlandse profiel](docs/NL-BRONNEN.md) en van [EDIFACT](docs/EDIFACT-BRONNEN.md).
+
+## Bronnen
+
+De HL7 v2-definities zijn afgeleid van de HL7 Version 2-standaard (© Health Level Seven International)
+via [hl7v2-dictionary](https://github.com/panates/node-hl7v2) (BSD-3-Clause). Het Nederlandse profiel is
+gebaseerd op de implementatiegidsen van [Stichting HL7 Nederland](https://www.hl7.nl), de
+EDIFACT-definities op specificaties van [Nictiz](https://www.nictiz.nl) (CC BY 4.0). Alle bronnen en
+licenties: [THIRD_PARTY.md](THIRD_PARTY.md), en in de app onder _Bronnen en licenties_.
+
+Beveiligingsprobleem gevonden? Zie [SECURITY.md](SECURITY.md).
 
 ## Licentie
 
-Apache 2.0. HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International.
+Apache 2.0. HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. HL7
+Viewer is niet verbonden aan of goedgekeurd door HL7 International.

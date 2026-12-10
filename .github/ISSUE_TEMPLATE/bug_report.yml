@@ -1,0 +1,39 @@
+name: Fout melden / Bug report
+description: Iets werkt niet zoals verwacht. / Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **Plak geen echte patiëntgegevens.** Issues zijn openbaar. Gebruik eerst *Anonimiseren* in de viewer, of maak een kort testbericht met fictieve gegevens.
+        > **Do not paste real patient data.** Issues are public. Use *Anonymise* in the viewer first, or write a short test message with fictitious data.
+  - type: textarea
+    id: what
+    attributes:
+      label: Wat gaat er mis? / What goes wrong?
+      description: Wat deed je, wat verwachtte je en wat gebeurde er? / What did you do, what did you expect and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Bericht (geanonimiseerd) / Message (anonymised)
+      description: Alleen de segmenten die nodig zijn om het te laten zien. / Only the segments needed to show the problem.
+      render: text
+  - type: input
+    id: format
+    attributes:
+      label: Formaat en versie / Format and version
+      placeholder: bv. / e.g. HL7 v2.4 ADT^A04, EDIFACT MEDLAB
+  - type: input
+    id: profile
+    attributes:
+      label: Profiel / Profile
+      placeholder: bv. / e.g. Nederland (HL7 NL v2.4-gids), IHE PAM, eigen profiel / own profile
+  - type: input
+    id: browser
+    attributes:
+      label: Browser en versie van de viewer / Browser and viewer version
+      description: Het versienummer staat onderaan de pagina. / The version number is at the bottom of the page.
+      placeholder: bv. / e.g. Firefox 140, HL7 Viewer v0.6.1, online / offline

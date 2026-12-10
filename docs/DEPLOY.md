@@ -84,11 +84,16 @@ vinden. De canonical-links wijzen weliswaar naar het eigen domein, maar één ad
 | `/`, `/en/` | De viewer, met de tekst "Over HL7 Viewer" |
 | `/naslag`, `/en/reference` | Overzicht van de naslag |
 | `/naslag/segment`, `/en/reference/segment` (ook `bericht`/`message`, `datatype`, `tabel`/`table`) | Lijst per soort |
-| `/naslag/segment/PID`, `/en/reference/segment/PID`, … | Eén definitie (± 1.270 per taal), incl. de NL-Z-segmenten |
+| `/naslag/segment/PID`, `/en/reference/segment/PID`, … | Eén definitie (± 1.270 per taal) |
 
 Elke pagina heeft een eigen titel, beschrijving, canonical-link, `hreflang`-alternatieven (nl, en,
 x-default = nl), Open Graph-tags (`og-image.png`) en JSON-LD (`WebApplication` op de home,
-`BreadcrumbList` op de naslag). Daarnaast komen `sitemap.xml` en `robots.txt` in `dist/`.
+`BreadcrumbList` op de naslag). Daarnaast komen `sitemap.xml`, `robots.txt` en `licenses.txt` in
+`dist/`.
+
+Definities die alleen het Nederlandse profiel toevoegt (Z-segmenten zoals ZCO, Nederlandse tabellen)
+krijgen wel een pagina, zodat links blijven werken, maar met `noindex`; ze staan niet in de sitemap en
+niet in de statische lijsten.
 
 Elke pagina laadt ook de app: die neemt de pagina over en toont dezelfde definitie interactief. De app
 houdt de adresbalk bij (`history.pushState`), zodat elke plek in de naslag een eigen, deelbaar adres
