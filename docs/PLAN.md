@@ -285,8 +285,8 @@ In afwijking van het eerste plan zijn de Z-segmenten uit de HL7 NL-gidsen (ZCO e
   - formaatdetectie in `packages/core` uitbreiden (`UNA`/`UNB`/`UNH`);
   - nieuw pakket `edifact-parser` (segmenten `'`, elementen `+`, componenten `:`, release-teken `?`,
     service string advice via `UNA`), met dezelfde boom/detail-weergave als HL7 v2;
-  - definities per berichttype (segmenten, elementen, codelijsten); eerst bronnen en licenties
-    uitzoeken (o.a. publicaties van Nictiz/Edifact-werkgroepen en leveranciersdocumentatie).
+  - definities per berichttype (segmenten, elementen, codelijsten); bronnen, licenties en aanpak
+    uitgezocht in `docs/EDIFACT-BRONNEN.md`.
 
 ### Nice to have
 - [ ] **Nederlandse Z-segmenten**: definities en weergave van gangbare NL Z-segmenten (zodra er een goede bron is,

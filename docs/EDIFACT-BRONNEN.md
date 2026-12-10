@@ -1,0 +1,76 @@
+# EDIFACT in de Nederlandse zorg: bronnen en aanpak
+
+Onderzoek voor het todo-punt "EDIFACT-ondersteuning" (PLAN §12). Stand: december 2026.
+
+## 1. Welke berichten zijn er
+
+EDIFACT is in de Nederlandse zorg vooral nog in gebruik op de berichtennetwerken (ZorgMail, Medische
+Berichten Service van E-Zorg/KPN) tussen huisarts, laboratorium, ziekenhuis en apotheek. Nictiz heeft
+de opvolging naar HL7 v3 en later FHIR ingezet, maar de berichten hieronder worden volgens de
+dienstbeschrijving van de Medische Berichten Service nog ondersteund.
+
+| Familie | Berichten | Bouw | Specificatie |
+|---|---|---|---|
+| **3i-berichten** (1989–) | MEDLAB 1.0 (lab), MEDRAD 1.0 (radiologie), MEDEHB (EHBO), MEDMUT, MEDOVZ, MEDREC, MEDSPE, MEDVRI 1.0 | Alleen de EDIFACT-**syntax** (UNA/UNB/UNH/UNT/UNZ) met **eigen segmenten** (ART, BEP, GGA, IDE, KOP, SEC, VRS, …), geen UN-directory | Nictiz, *Specificatie berichten 3i-project*, versie 3.BSN (2014): structuurdiagrammen per bericht en een volledige segment-directory met formaat en verplichting per element |
+| **MEDRPT / MEDREQ 3.2** (ITN/CEN) | Rapport en aanvraag voor laboratorium (LRP/LRQ), radiologie (RRP/RRQ), pathologie (PRP/PRQ) | UN-segmenten uit **D.93A** plus CEN/TC251-gezondheidssegmenten (PNA, PDI, CIN, INV, RSL, SPC, …) | Nictiz-documenten per bericht (2008): functionele beschrijving, mapping naar segmentgroep/segment en alle NL-codelijsten en qualifiers; **niet** de positie van elk element in een segment |
+| **MEDEUR-familie** | MWNH 1.2 (waarneembericht huisartsen), MVWI 1.1, Shared Care 2.0A, MEDOVD 1.1 (overdracht), MDWA AFM/AMH 1.1 (dienstwaarneming apotheken) | MEDEUR 3.3-drager met UN-segmenten | Nictiz-implementatiehandleidingen: per segment **alle elementen met nummer** (C002, 1001, …), formaat, M/C, gebruik en voorbeeld |
+| **Overige UN-gebaseerd** | MEDVRY 3.1 (vrij bericht), MEDSPE 3.1/3.3 (huisartsen- en specialistenbrief), MEDMUT 3.1, MEDREC 3.2H (recept aanvraag/aflever) | UN-segmenten (directory 91.1 e.a.) | Nictiz-documenten met elementnummers per segment |
+
+Alle Nictiz-documenten hierboven zijn openbaar te downloaden via `https://www.nictiz.nl/document/<naam>pdf`.
+
+## 2. De algemene standaard (UN/EDIFACT)
+
+- **Syntax**: ISO 9735 (versie 1–4): `'` segment, `+` element, `:` component, `?` release-teken,
+  `UNA` voor andere scheidingstekens. Genoeg om **elk** EDIFACT-bericht te ontleden en te tonen,
+  ook zonder definities.
+- **Directories (UNTDID)**: segmenten (EDSD), samengestelde elementen (EDCD), elementen (EDED),
+  codelijsten (UNCL) en berichten (EDMD) per release (D.93A … D.2xB). UNECE stelt ze gratis
+  beschikbaar via unece.org; de UN houdt het auteursrecht en verleent een licentie. Die
+  licentietekst moet nog gelezen worden: unece.org weigert geautomatiseerde verzoeken vanuit deze
+  omgeving, dus de directories en de licentie moeten **handmatig** worden gedownload.
+- Gezondheidsberichten MEDRPT/MEDREQ/MEDPID e.a. staan in de UN-directories vanaf ± D.97B, maar de
+  NL-subset 3.2 is gebaseerd op het CEN-concept uit 1993; posities kunnen afwijken.
+
+## 3. Licenties
+
+| Bron | Voorwaarden | Gevolg |
+|---|---|---|
+| Nictiz-specificaties | Nictiz-gebruikersvoorwaarden (2021): producten onder **CC BY 4.0** tenzij anders vermeld, met bronvermelding; de EDIFACT-documenten zelf vermelden geen andere voorwaarden | Afgeleide structuurdata (segmenten, elementen, codes) mogen we opnemen met bronvermelding. Nog bevestigen dat de EDIFACT-documenten onder die voorwaarden vallen |
+| UN/EDIFACT-directories | Gratis, licentie van de UN (tekst nog niet gelezen) | Eerst de licentie lezen; pas daarna data opnemen |
+| NHG-Labcodetabel / Nederlandse Labcodeset | **Licentieplichtig** (via NHG/Nictiz NTS) | Niet meeleveren; codes alleen tonen zoals ze in het bericht staan. Eventueel later via een eigen, lokaal geïmporteerde tabel (zoals eigen profielen) |
+
+## 4. Voorgestelde aanpak
+
+1. **Generieke EDIFACT-viewer** (geen definities nodig): detectie van `UNA`/`UNB`/`UNH`, parser met
+   exacte posities (inclusief release-teken en UNA), boom/tabel/editor zoals bij HL7 v2, meerdere
+   berichten per interchange, controle van UNT-/UNZ-tellingen en referenties. Werkt direct voor
+   álle bovenstaande berichten.
+2. **3i-berichten** (MEDLAB, MEDRAD e.a.): definities volledig uit de 3i-specificatie; eigen
+   segmentnamen en elementen, structuurcontrole per bericht.
+3. **MEDEUR-familie, MEDVRY, MEDSPE, MEDREC, MEDMUT**: definities uit de Nictiz-handleidingen (die
+   bevatten de elementnummers), aangevuld met de UN-directory voor namen van ongebruikte elementen.
+4. **MEDRPT/MEDREQ 3.2**: mapping en codelijsten uit Nictiz; elementposities uit de UN-directory
+   (D.93A) en de CEN-segmenten. Controleren met echte (geanonimiseerde) voorbeeldberichten.
+5. Zelfde privacy-principes als HL7: alles lokaal, PII-banner en anonimiseren voor PNA/NAD/ADR.
+
+## 5. Open punten
+
+- UN/EDIFACT-directory (D.93A en een recente, bv. D.21B) en de licentietekst handmatig downloaden.
+- Bevestigen dat de Nictiz-voorwaarden (CC BY 4.0) ook voor de EDIFACT-specificaties gelden.
+- **Voorbeeldberichten**: de specificaties bevatten weinig volledige voorbeelden. Geanonimiseerde
+  praktijkberichten per type zijn nodig om de definities te toetsen.
+- Prioriteit: welke berichten komen in de praktijk het meest voor (MEDLAB, MEDRPT, MEDVRY,
+  MEDSPE, MEDEUR-waarneembericht)?
+
+## Bronnen
+
+- Nictiz, Specificatie berichten 3i-project, versie 3.BSN (2014):
+  https://www.nictiz.nl/document/medehb-medlab-medmut-medovz-medrad-medrec-medspe-medvri-juni-2008pdf
+- Nictiz, MEDRPT 3.2 lab/radiologie/pathologie (2008), MEDREQ 3.2 lab/radiologie/pathologie (2008),
+  MEDVRY 3.1, MEDSPE 3.1 en 3.3, MEDMUT 3.1, MEDREC 3.2H, MWNH 1.2, MVWI 1.1, Shared Care 2.0A,
+  MEDOVD 1.1, MDWA AFM/AMH 1.1: via https://www.nictiz.nl/document/…
+- E-Zorg, Medische Berichten Service – dienstbeschrijving (lijst ondersteunde berichten):
+  https://ezorg.nl/wp-content/uploads/2022/03/MBS-Dienstbeschrijving.pdf
+- Nictiz, Gebruikersvoorwaarden (2021):
+  https://nictiz.nl/app/uploads/2024/01/20210908-Gebruikersvoorwaarden-Tools-NICTIZ.pdf
+- UNECE, UN/EDIFACT Directories: https://unece.org/trade/uncefact/unedifact/download
