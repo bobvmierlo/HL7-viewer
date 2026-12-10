@@ -2,16 +2,6 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
-## [Unreleased]
-
-### Gewijzigd
-
-- Klikken in de boom, tabel of meldingen laat de pagina staan: alleen het tekstveld scrolt naar de
-  selectie (ook horizontaal in lange regels), en omgekeerd scrolt alleen de boom zelf.
-- De netwerkteller ("100% lokaal · n netwerkverzoeken") is klikbaar en toont welke bestanden er na het
-  laden zijn opgehaald: een bestand van de site zelf, van een browserextensie of van een andere site.
-  Lokale `blob:`- en `data:`-URL's (downloads, exports) tellen niet meer mee.
-
 ## [0.3.0] - 2026-12-10
 
 Nederlandse afwijkingen en profielen (fase 3).
@@ -45,6 +35,12 @@ Nederlandse afwijkingen en profielen (fase 3).
 - Gecodeerde waarden met een eigen codesysteem (bv. `^LOCAL`) worden niet meer tegen de HL7-tabel
   getoetst.
 - De voorbeeldberichten hebben een BSN uit de testreeks; ORM^O01 is nu v2.4.
+- Klikken in de boom, tabel of meldingen laat de pagina staan: alleen het tekstveld scrolt naar de
+  selectie (ook horizontaal in lange regels), en omgekeerd scrolt alleen de boom zelf.
+- De netwerkteller ("100% lokaal · n netwerkverzoeken") is klikbaar en toont welke bestanden er na het
+  laden zijn opgehaald: een bestand van de site zelf, van een browserextensie of van een andere site.
+  Lokale `blob:`- en `data:`-URL's (downloads, exports) tellen niet meer mee.
+- GitHub Actions bijgewerkt: `actions/checkout` v7, `actions/setup-node` v7, `pnpm/action-setup` v6.
 
 ## [0.2.0] - 2026-12-10
 
