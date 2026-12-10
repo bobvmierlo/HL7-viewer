@@ -7,7 +7,7 @@ valideren, **volledig in de browser**. Er is geen server die berichten
 ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste
 bezoek werkt de tool offline. FHIR volgt later.
 
-> Status: v0.6.0: viewer, naslag van de standaard per versie (met een eigen adres per definitie, ook in het Engels), validatie, gereedschap (anonimiseren, vergelijken, ACK, export), Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen) en EDIFACT (3i-berichten, MEDSPE, MEDMUT, MEDREC) gereed. Bronnen: [docs/NL-BRONNEN.md](docs/NL-BRONNEN.md) en [docs/EDIFACT-BRONNEN.md](docs/EDIFACT-BRONNEN.md). Zie [CHANGELOG.md](CHANGELOG.md).
+> Status: v0.6.1: viewer, naslag van de standaard per versie (met een eigen adres per definitie, ook in het Engels), validatie, gereedschap (anonimiseren, vergelijken, ACK, export), Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen) en EDIFACT (3i-berichten, MEDSPE, MEDMUT, MEDREC) gereed. Bronnen: [docs/NL-BRONNEN.md](docs/NL-BRONNEN.md) en [docs/EDIFACT-BRONNEN.md](docs/EDIFACT-BRONNEN.md). Zie [CHANGELOG.md](CHANGELOG.md).
 
 ![Inspector](docs/inspector.png) Zie [docs/PLAN.md](docs/PLAN.md) voor het volledige plan en de roadmap.
 

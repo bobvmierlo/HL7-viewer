@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v4) · Fase 0–4 en EDIFACT stap 1–3 en naslag gereed, release v0.6.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v4) · Fase 0–4 en EDIFACT stap 1–3 en naslag gereed, release v0.6.1 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
