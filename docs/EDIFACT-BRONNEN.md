@@ -36,8 +36,22 @@ Alle Nictiz-documenten hierboven zijn openbaar te downloaden via `https://www.ni
 | Bron | Voorwaarden | Gevolg |
 |---|---|---|
 | Nictiz-specificaties | Nictiz-gebruikersvoorwaarden (2021): producten onder **CC BY 4.0** tenzij anders vermeld, met bronvermelding; de EDIFACT-documenten zelf vermelden geen andere voorwaarden | Afgeleide structuurdata (segmenten, elementen, codes) mogen we opnemen met bronvermelding. Nog bevestigen dat de EDIFACT-documenten onder die voorwaarden vallen |
-| UN/EDIFACT-directories | Gratis, licentie van de UN (tekst nog niet gelezen) | Eerst de licentie lezen; pas daarna data opnemen |
+| UN/EDIFACT-directories | `LICENAGR.TXT` (zelfde tekst in 91.1 t/m D.24A): gebruik binnen de eigen organisatie; het **originele** bestand mag ongewijzigd worden doorgegeven met de licentie erbij; **niet** toegestaan zonder schriftelijke toestemming van de UN: "Modify the Directory and distribute it" | Geen omgezette UN-data (JSON) in de repo of de app. Zie §4 voor de alternatieven |
 | NHG-Labcodetabel / Nederlandse Labcodeset | **Licentieplichtig** (via NHG/Nictiz NTS) | Niet meeleveren; codes alleen tonen zoals ze in het bericht staan. Eventueel later via een eigen, lokaal geïmporteerde tabel (zoals eigen profielen) |
+
+## 3a. Wat de UN-directories bevatten (gecontroleerd)
+
+| Release | Inhoud voor de zorg | Formaat |
+|---|---|---|
+| 91.1 | Segmenten/elementen/codes voor MEDVRY, MEDSPE, MEDMUT, MEDREC | zip met PKZIP-"implode" (oud) |
+| S.93A | Service-segmenten (UNA, UNB, UNH, UNT, UNZ), syntax 3 | implode |
+| D.93A | Basis van MEDRPT/MEDREQ 3.2 (NAD, DTM, RFF, FTX, …); **geen** zorgsegmenten | implode |
+| D.97B | MEDRPT, MEDREQ, MEDPID, MEDRUC en de segmenten PNA, PDI, CIN, RSL | deflate |
+| D.24A | Nieuwste release | deflate |
+
+Let op: de NL-berichten MEDRPT/MEDREQ 3.2 volgen het CEN-concept uit 1993. In D.97B betekent `INV`
+"inventory" (niet "investigation") en `SPC` (specimen) bestaat er niet. Voor die twee berichten moet
+de elementopbouw dus uit de Nictiz-mapping plus echte voorbeeldberichten komen.
 
 ## 4. Voorgestelde aanpak
 
@@ -48,14 +62,20 @@ Alle Nictiz-documenten hierboven zijn openbaar te downloaden via `https://www.ni
 2. **3i-berichten** (MEDLAB, MEDRAD e.a.): definities volledig uit de 3i-specificatie; eigen
    segmentnamen en elementen, structuurcontrole per bericht.
 3. **MEDEUR-familie, MEDVRY, MEDSPE, MEDREC, MEDMUT**: definities uit de Nictiz-handleidingen (die
-   bevatten de elementnummers), aangevuld met de UN-directory voor namen van ongebruikte elementen.
+   bevatten per gebruikt element nummer, naam, formaat en M/C), onder CC BY met bronvermelding.
+3a. **UN-directory optioneel**, zonder omgezette UN-data te verspreiden:
+   - *Importeren*: de gebruiker kiest een originele UNECE-zip; die wordt in de browser gelezen en
+     alleen lokaal bewaard (zoals eigen profielen). Vraagt een "implode"-decoder voor de oude
+     releases (91.1, S.93A, D.93A); D.97B en nieuwer zijn deflate en lukken met de browser zelf.
+   - *Toestemming vragen*: UNECE schriftelijk om toestemming vragen om afgeleide data mee te leveren.
 4. **MEDRPT/MEDREQ 3.2**: mapping en codelijsten uit Nictiz; elementposities uit de UN-directory
    (D.93A) en de CEN-segmenten. Controleren met echte (geanonimiseerde) voorbeeldberichten.
 5. Zelfde privacy-principes als HL7: alles lokaal, PII-banner en anonimiseren voor PNA/NAD/ADR.
 
 ## 5. Open punten
 
-- UN/EDIFACT-directory (D.93A en een recente, bv. D.21B) en de licentietekst handmatig downloaden.
+- ~~UN/EDIFACT-directories downloaden~~: 91.1, S.93A, D.93A, D.97B en D.24A zijn binnen; licentie gelezen.
+- Besluit over de UN-directory: importeren in de browser en/of toestemming vragen aan UNECE.
 - Bevestigen dat de Nictiz-voorwaarden (CC BY 4.0) ook voor de EDIFACT-specificaties gelden.
 - **Voorbeeldberichten**: de specificaties bevatten weinig volledige voorbeelden. Geanonimiseerde
   praktijkberichten per type zijn nodig om de definities te toetsen.
