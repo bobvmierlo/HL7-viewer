@@ -17,10 +17,23 @@ export interface Example {
 export const EXAMPLES: Example[] = [
   { id: 'adtA04', text: EXAMPLE_MESSAGE },
   {
+    // After the consent example in the HL7 NL v2.4 guide: ZCO per consent (NL profile).
+    id: 'adtA04Consent',
+    text: lines(
+      'MSH|^~\\&|ZIS|TESTZIEKENHUIS|||20261103105951||ADT^A04^ADT_A01|CLV1-1650|P|2.4|||AL|NE|NLD|8859/1|NL',
+      'EVN|A04|20261103105949|||PERS001|202611031059',
+      'PID|1||7137542^^^^PI~999999990^^^NLMINBIZA^NNNLD^^20260917||van Testpatiënt-van het Hek&van&Testpatiënt&van het&Hek^Jeanet^L M G^^^^L^^^^NL4||19600101|F|||Dorpsweg 16&Dorpsweg&16^^Groningen^^9737AA^NL^M||050-1234567^PRN^PH|||M|||||||Assen|N||||||N',
+      'PV1||O',
+      'ZCO|1|ZH^Huisartsinzage dossier via zorgverlenersportaal^LOCAL|||||||||U^Unknown/undecided^HL70498|202611031059||||Y|N||Y',
+      'ZCO|2|NL002^Beschikbaar stellen diagnostische resultaten^HL70496|||||||||A^Active^HL70498||202611031059|202611031059||Y|N||Y',
+      'ZCO|3|NL001^Beschikbaar stellen medicatiegegevens^HL70496|||||||||R^Refused^HL70498||202611031059|202611031059||Y|N||Y',
+    ),
+  },
+  {
     id: 'oruR01',
     text: lines(
       'MSH|^~\\&|LIMS|LAB|HIS|ZIEKENHUIS|20261209143000||ORU^R01^ORU_R01|LAB20261209001|P|2.5.1|||AL|NE|NLD',
-      'PID|1||9999123^^^ZIEKENHUIS^PI||Bakker&&Bakker^Anna^^^^^L||19650412|F',
+      'PID|1||9999123^^^ZIEKENHUIS^PI~999910000^^^NLMINBIZA^NNNLD||Bakker&&Bakker^Anna^^^^^L||19650412|F',
       'PV1|1|I|C3^312^1^ZIEKENHUIS',
       'ORC|RE|ORD123|LAB456||CM',
       'OBR|1|ORD123|LAB456|BLOED^Bloedbeeld^L|||20261209120000|||||||||12345678^Huisarts^H^^^^^^VEKTIS||||||20261209142500|||F',
@@ -33,8 +46,8 @@ export const EXAMPLES: Example[] = [
   {
     id: 'ormO01',
     text: lines(
-      'MSH|^~\\&|EPD|ZIEKENHUIS|RIS|RADIOLOGIE|20261209091000||ORM^O01|ORM0001|P|2.3.1',
-      'PID|1||9999456^^^ZH^PI||Visser^Piet^J||19521103|M',
+      'MSH|^~\\&|EPD|ZIEKENHUIS|RIS|RADIOLOGIE|20261209091000||ORM^O01|ORM0001|P|2.4',
+      'PID|1||9999456^^^ZH^PI~999910012^^^NLMINBIZA^NNNLD||Visser^Piet^J||19521103|M',
       'PV1|1|O|RAD^^^ZIEKENHUIS',
       'ORC|NW|PLC789|||||^^^20261210080000^^R||20261209090500|||12345678^Specialist^S',
       'OBR|1|PLC789||XTHORAX^X-thorax 2 richtingen^L|||||||||Hoesten sinds 3 weken|||12345678^Specialist^S|||||||||||^^^20261210080000^^R',
@@ -45,7 +58,7 @@ export const EXAMPLES: Example[] = [
     text: lines(
       'MSH|^~\\&|AGENDA|ZIEKENHUIS|EPD|ZIEKENHUIS|20261209110000||SIU^S12^SIU_S12|SIU0001|P|2.5.1',
       'SCH|AFS123|AFS123||||CONTROLE^Controle^L|CONTROLE^Controle afspraak^L|NORMAL|20|MIN|^^20^20261215093000^20261215095000|||||12345678^Planner^P||||12345678^Planner^P|||||BOOKED',
-      'PID|1||9999789^^^ZIEKENHUIS^PI||Smit^Lotte||19900707|F',
+      'PID|1||9999789^^^ZIEKENHUIS^PI~999910024^^^NLMINBIZA^NNNLD||Smit^Lotte||19900707|F',
       'RGS|1|A',
       'AIL|1|A|POLI-CARD^^^ZIEKENHUIS',
       'AIP|1|A|12345678^Cardioloog^C|ATT',
@@ -56,7 +69,7 @@ export const EXAMPLES: Example[] = [
     text: lines(
       'MSH|^~\\&|HIS|ZIEKENHUIS|MPI|ZIEKENHUIS|20261209120000||ADT^A40^ADT_A39|MRG0001|P|2.5.1',
       'EVN|A40|20261209120000',
-      'PID|1||9999111^^^ZIEKENHUIS^PI||Mulder^Sanne||19781010|F',
+      'PID|1||9999111^^^ZIEKENHUIS^PI~999910036^^^NLMINBIZA^NNNLD||Mulder^Sanne||19781010|F',
       'MRG|9999222^^^ZIEKENHUIS^PI',
     ),
   },

@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v4) · Fase 0 en 1 gereed, release v0.1.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v4) · Fase 0–4 gereed, release v0.3.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
@@ -210,7 +210,8 @@ Nederlandse Z-segmenten zijn bewust buiten scope gelaten (§12).
 | Tekenset | Vaak 8859/1, regelmatig UTF-8/1252-mix (accenten in namen) | Detectie + waarschuwing |
 | Telecom | +31-nummers, XTN-gebruik | Formattering |
 
-Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
+Uitgewerkt in fase 3: `packages/hl7v2-profiles` (NL-basisprofiel), bronnen in `docs/NL-BRONNEN.md`.
+In afwijking van het eerste plan zijn de Z-segmenten uit de HL7 NL-gidsen (ZCO e.a.) wél opgenomen.
 
 ## 7. Kwaliteit en testen
 - **Vitest** unit tests per package; fixtures met **uitsluitend synthetische** berichten (geen echte data in repo,
@@ -344,8 +345,19 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 - Offline single-file build (`pnpm --filter @hl7-viewer/web build:offline`): één HTML-bestand met CSP in
   een meta-tag (hashes van het inline script en de stylesheet, `connect-src 'none'`), als release-asset.
 
+### Fase 3 – NL & profielen (gereed, v0.3.0)
+- Nieuw pakket **`hl7v2-profiles`**: een profiel is een overlay die een nieuwe `Reference` oplevert
+  (tabellen samenvoegen of vervangen, Z-segmenten definiëren en plaatsen na een ankersegment, ook binnen
+  een groep en per versie, element-overrides `SEG-n`/`DT.n`), plus regels (`bsn`, `agb`, `uzovi`,
+  `postcode`, `pattern`, `oneOf`, `present`, met `when`/`if`-condities). Viewer en validator werken
+  ongewijzigd op de overlay.
+- NL-basisprofiel en IHE PAM-profiel; import/export van eigen profielen (alleen `localStorage`).
+- NL-weergave in de samenvatting: naam (FN + XPN-11), BSN, adres (SAD).
+- Bronnen en licentievraag: `docs/NL-BRONNEN.md`.
+
 ### Bekende hiaten
-- Nederlandse codes (bv. `NNNLD` in tabel 0203) staan niet in de basisstandaard → NL-profiel (fase 3).
-  De validator meldt die nu als *info* (`HL7-TYPE-006`).
+- Publicatie van de NL-tabel- en segmentdata wacht op bevestiging van HL7 Nederland
+  (`docs/NL-BRONNEN.md`).
+- DBC-berichten (ZDM^ZD1–ZD8) en ZIN (master files) zijn niet uitgewerkt.
 - Anonimiseren laat vrije tekst (NTE-3, OBX-5 als tekst) ongemoeid en meldt die alleen.
 - De offline build bevat alle definities (± 750 kB gzip) en heeft geen service worker nodig.

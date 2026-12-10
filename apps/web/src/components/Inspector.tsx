@@ -6,6 +6,7 @@ import type { InputValidation } from '@hl7-viewer/hl7v2-validator';
 import { severityByPath } from '../diagnostics';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { findNode, searchNodes, type MessageView, type TreeNode } from '../model';
+import type { NlPatient } from '@hl7-viewer/hl7v2-profiles';
 import { Summary } from './Summary';
 import { Tree } from './Tree';
 import { GridView } from './GridView';
@@ -23,6 +24,8 @@ interface Props {
   onJump: (d: Diagnostic) => void;
   onEdit: (node: TreeNode, value: string) => void;
   view: MessageView | undefined;
+  /** Patient shown the Dutch way, when the NL profile is active. */
+  patient?: NlPatient | undefined;
   tables: Tables;
   messageIndex: number;
   onMessageIndex: (i: number) => void;
@@ -141,7 +144,7 @@ export function Inspector(p: Props) {
 
       {view && (
         <>
-          <Summary view={view} />
+          <Summary view={view} patient={p.patient} />
           <DiagnosticsPanel
             input={p.validation?.input ?? []}
             message={messageDiagnostics}

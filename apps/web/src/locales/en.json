@@ -18,6 +18,7 @@
     "examples": "More examples…",
     "exampleNames": {
       "adtA04": "ADT^A04 – outpatient registration",
+      "adtA04Consent": "ADT^A04 – with consent (ZCO, NL)",
       "oruR01": "ORU^R01 – lab result",
       "ormO01": "ORM^O01 – radiology order (v2.3.1)",
       "siuS12": "SIU^S12 – new appointment",
@@ -61,7 +62,13 @@
     "messages": "{{count}} messages in input",
     "message": "Message {{n}}",
     "previous": "Previous message",
-    "next": "Next message"
+    "next": "Next message",
+    "patient": "Patient",
+    "birthDate": "Date of birth",
+    "address": "Address",
+    "bsnValid": "11-test ✓",
+    "bsnInvalid": "invalid (11-test)",
+    "bsnVerified": "verified {{date}}"
   },
   "tree": {
     "title": "Structure",
@@ -265,5 +272,19 @@
     "empty": "Paste an HL7 v2 message in both boxes to compare them.",
     "message": "Message {{n}}",
     "messages": "{{a}} messages in A, {{b}} in B; compared in order."
+  },
+  "meta": {
+    "language": "en"
+  },
+  "profiles": {
+    "button": "Profiles ({{count}})",
+    "intro": "A profile lays national or own agreements over the HL7 standard: extra table values, Z-segments (such as ZCO for consent) and checks (such as the BSN 11-test).",
+    "own": "own",
+    "versions": "For version {{versions}}",
+    "export": "Export",
+    "remove": "Remove",
+    "import": "Import own profile (JSON)…",
+    "importError": "This file is not a valid profile: {{reason}}",
+    "storageNote": "Own profiles are kept only in this browser (local storage), never sent. Messages are never stored."
   }
 }

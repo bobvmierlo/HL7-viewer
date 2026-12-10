@@ -1,6 +1,6 @@
 {
   "name": "@hl7-viewer/web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "@hl7-viewer/core": "workspace:*",
     "@hl7-viewer/hl7v2-defs": "workspace:*",
     "@hl7-viewer/hl7v2-parser": "workspace:*",
+    "@hl7-viewer/hl7v2-profiles": "workspace:*",
     "@hl7-viewer/hl7v2-tools": "workspace:*",
     "@hl7-viewer/hl7v2-validator": "workspace:*",
     "i18next": "^27.2.11",

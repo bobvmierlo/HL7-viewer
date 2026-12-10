@@ -118,6 +118,12 @@ describe('validateMessage', () => {
     expect(c).toContain('HL7-FIELD-006 PV1-19.33'); // CX has fewer components
   });
 
+  it('checks coded values against the table only for HL7 coding systems', () => {
+    const al1 = (code: string) => codes(msg(...ADT, `AL1|1|${code}|1^Pinda`));
+    expect(al1('ZZ^Local^HL70127')).toContain('HL7-TYPE-006 AL1-2.1');
+    expect(al1('ZZ^Local^LOCAL')).not.toContain('HL7-TYPE-006 AL1-2.1');
+  });
+
   it('uses OBX-2 as the datatype of OBX-5', () => {
     const c = codes(
       msg(

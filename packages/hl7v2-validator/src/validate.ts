@@ -109,6 +109,14 @@ function lengthLimit(def: ElementDef): number | undefined {
 }
 
 /** Check a leaf value (no further components) against datatype, table and length. */
+/**
+ * A coded value is checked against the field's table only when its coding system is empty or an
+ * HL7 table (`HL70496`); codes from another system (`LOCAL`, `99ZH`, `SNM`) are not in it.
+ */
+function hl7Coded(system: string | undefined): boolean {
+  return !system || /^HL7\d*$/i.test(system);
+}
+
 function checkLeaf(
   ctx: FieldCtx,
   raw: string,
@@ -214,7 +222,9 @@ function checkRepetition(
         cpath,
         leafType(dt, component, cdef.dt),
         cdef,
-        component === 1 && CODED.has(dt) ? def.table : undefined,
+        component === 1 && CODED.has(dt) && hl7Coded(rep.components[2]?.raw)
+          ? def.table
+          : undefined,
       );
     }
   });
