@@ -20,6 +20,9 @@ html {
   --hl7-active-line: rgb(15 118 110 / 0.06);
   --hl7-tooltip-bg: white;
   --hl7-meaning: var(--color-sky-700);
+  --hl7-diag-error: var(--color-red-600);
+  --hl7-diag-warning: var(--color-amber-600);
+  --hl7-diag-info: var(--color-sky-600);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -37,5 +40,8 @@ html {
     --hl7-active-line: rgb(255 255 255 / 0.04);
     --hl7-tooltip-bg: var(--color-slate-800);
     --hl7-meaning: var(--color-sky-300);
+    --hl7-diag-error: var(--color-red-400);
+    --hl7-diag-warning: var(--color-amber-400);
+    --hl7-diag-info: var(--color-sky-400);
   }
 }

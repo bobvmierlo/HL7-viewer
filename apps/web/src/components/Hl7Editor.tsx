@@ -13,6 +13,7 @@ import {
 } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
+import type { Diagnostic, Severity } from '@hl7-viewer/core';
 import type { ParseResult } from '@hl7-viewer/hl7v2-parser';
 
 export interface HoverInfo {
@@ -20,12 +21,16 @@ export interface HoverInfo {
   name: string;
   value?: string;
   meaning?: string;
+  /** Translated findings at this position. */
+  problems?: Array<{ severity: Severity; text: string }>;
 }
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
   result: ParseResult | null;
+  /** Findings to underline; only those with a range are shown. */
+  diagnostics: Diagnostic[];
   /** Range of the node selected in the tree/grid/search, highlighted and scrolled into view. */
   highlight: { start: number; end: number; scroll: boolean } | undefined;
   onCursor: (pos: number) => void;
@@ -44,6 +49,32 @@ const CS = mark('cm-hl7-cs');
 const SS = mark('cm-hl7-ss');
 const ESC = mark('cm-hl7-esc');
 const SELECTED = mark('cm-hl7-selected');
+const DIAG: Record<Severity, Decoration> = {
+  error: mark('cm-hl7-diag-error'),
+  warning: mark('cm-hl7-diag-warning'),
+  info: mark('cm-hl7-diag-info'),
+};
+const MAX_DIAGNOSTIC_MARKS = 5000;
+
+function buildDiagnosticMarks(diagnostics: Diagnostic[], length: number): DecorationSet {
+  const ranges = diagnostics
+    .filter(
+      (d) => d.start !== undefined && d.end !== undefined && d.end > d.start && d.end <= length,
+    )
+    .slice(0, MAX_DIAGNOSTIC_MARKS)
+    .map((d) => DIAG[d.severity].range(d.start!, d.end!));
+  return Decoration.set(ranges, true);
+}
+
+const setDiagnostics = StateEffect.define<DecorationSet>();
+const diagnosticsField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update: (deco, tr) => {
+    for (const e of tr.effects) if (e.is(setDiagnostics)) return e.value;
+    return deco.map(tr.changes);
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
 
 /** Syntax colouring from the parse result: exact positions, whatever the delimiters are. */
 function buildDecorations(result: ParseResult | null, doc: string): DecorationSet {
@@ -151,6 +182,12 @@ const hl7Theme = EditorView.theme({
   '.cm-hl7-ss': { color: 'var(--hl7-ss)', fontWeight: '700' },
   '.cm-hl7-esc': { color: 'var(--hl7-esc)', fontStyle: 'italic' },
   '.cm-hl7-selected': { background: 'var(--hl7-selected)', borderRadius: '2px' },
+  '.cm-hl7-diag-error': { textDecoration: 'underline wavy var(--hl7-diag-error)' },
+  '.cm-hl7-diag-warning': { textDecoration: 'underline wavy var(--hl7-diag-warning)' },
+  '.cm-hl7-diag-info': { textDecoration: 'underline dotted var(--hl7-diag-info)' },
+  '.cm-hl7-tooltip-error': { color: 'var(--hl7-diag-error)' },
+  '.cm-hl7-tooltip-warning': { color: 'var(--hl7-diag-warning)' },
+  '.cm-hl7-tooltip-info': { color: 'var(--hl7-diag-info)' },
   '.cm-tooltip': {
     background: 'var(--hl7-tooltip-bg)',
     color: 'var(--hl7-editor-text)',
@@ -182,6 +219,12 @@ function tooltipDom(info: HoverInfo): HTMLElement {
     m.textContent = `${info.value ?? ''} = ${info.meaning}`;
     root.append(m);
   }
+  for (const p of info.problems ?? []) {
+    const el = document.createElement('div');
+    el.className = `cm-hl7-tooltip-${p.severity}`;
+    el.textContent = p.text;
+    root.append(el);
+  }
   return root;
 }
 
@@ -212,6 +255,7 @@ export function Hl7Editor(props: Props) {
           keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
           placeholderExt(latest.current.placeholder),
           syntaxField,
+          diagnosticsField,
           selectedField,
           // Browser "enhanced spellcheck" and grammar extensions send text to the cloud.
           EditorView.contentAttributes.of({
@@ -256,6 +300,14 @@ export function Hl7Editor(props: Props) {
       effects: setSyntax.of(buildDecorations(props.result, view.state.doc.toString())),
     });
   }, [props.result]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: setDiagnostics.of(buildDiagnosticMarks(props.diagnostics, view.state.doc.length)),
+    });
+  }, [props.diagnostics]);
 
   useEffect(() => {
     const view = viewRef.current;

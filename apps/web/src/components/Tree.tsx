@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
+import type { Severity } from '@hl7-viewer/core';
 import type { TreeNode } from '../model';
+import { SeverityDot } from './SeverityDot';
 
 interface Props {
   nodes: TreeNode[];
   expanded: Set<string>;
   selected: string | undefined;
   revealSelected: boolean;
+  severities: Map<string, Severity>;
   showEmpty: boolean;
   onToggle: (path: string) => void;
   onSelect: (node: TreeNode) => void;
@@ -30,6 +33,7 @@ function TreeItem({
   expanded,
   selected,
   revealSelected,
+  severities,
   showEmpty,
   onToggle,
   onSelect,
@@ -37,7 +41,8 @@ function TreeItem({
   const { t } = useTranslation();
   // An empty value has nothing to drill into, even when its datatype has components.
   const isEmpty = node.kind !== 'segment' && node.raw === '';
-  if (isEmpty && !showEmpty && node.kind === 'field') return null;
+  const severity = severities.get(node.path);
+  if (isEmpty && !showEmpty && node.kind === 'field' && !severity) return null;
 
   const open = expanded.has(node.path);
   const hasChildren = node.children.length > 0 && !isEmpty;
@@ -76,6 +81,7 @@ function TreeItem({
         >
           {open ? '▾' : '▸'}
         </button>
+        <SeverityDot severity={severity} />
         <span
           className={`shrink-0 ${node.kind === 'segment' ? 'font-bold text-teal-800 dark:text-teal-300' : 'text-slate-500'}`}
         >
@@ -115,6 +121,7 @@ function TreeItem({
               expanded={expanded}
               selected={selected}
               revealSelected={revealSelected}
+              severities={severities}
               showEmpty={showEmpty}
               onToggle={onToggle}
               onSelect={onSelect}

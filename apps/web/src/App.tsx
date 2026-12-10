@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { detectFormat } from '@hl7-viewer/core';
+import { detectFormat, type Diagnostic } from '@hl7-viewer/core';
+import { validateInput } from '@hl7-viewer/hl7v2-validator';
 import { AVAILABLE_VERSIONS, preloadAll, type Reference } from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2, type Message } from '@hl7-viewer/hl7v2-parser';
 import { LANGUAGES, setLanguage, type Language } from './i18n';
@@ -17,6 +18,7 @@ import {
   type TreeNode,
 } from './model';
 import { EXAMPLE_MESSAGE } from './example';
+import { diagnosticText } from './diagnostics';
 
 // Views per message, built on demand (hover and cursor can point into any message).
 const viewCache = new WeakMap<Message, { reference: Reference; view: MessageView }>();
@@ -33,8 +35,8 @@ const buttonClass =
 
 interface Selection {
   path: string;
-  /** Where the selection was made; decides which side scrolls to it. */
-  source: 'editor' | 'inspector';
+  /** Where the selection was made; decides which side scrolls to it (a finding: both). */
+  source: 'editor' | 'inspector' | 'finding';
 }
 
 export function App() {
@@ -61,6 +63,16 @@ export function App() {
 
   const format = useMemo(() => detectFormat(input), [input]);
   const result = useMemo(() => (format === 'hl7v2' ? parseHl7v2(input) : null), [format, input]);
+
+  const validation = useMemo(
+    () => (result && reference ? validateInput(result, reference) : null),
+    [result, reference],
+  );
+  const allDiagnostics = useMemo(
+    () =>
+      validation ? [...validation.input, ...validation.messages.flatMap((m) => m.diagnostics)] : [],
+    [validation],
+  );
 
   const viewOf = useCallback(
     (i: number): MessageView | undefined => {
@@ -103,12 +115,31 @@ export function App() {
     const v = i >= 0 ? viewOf(i) : undefined;
     const node = v ? nodeAt(v.segments, pos) : undefined;
     if (!node) return undefined;
+    const problems = (validation?.messages[i]?.diagnostics ?? [])
+      .filter((d) => d.start !== undefined && d.end !== undefined && pos >= d.start && pos <= d.end)
+      .map((d) => ({ severity: d.severity, text: diagnosticText(t, d) }));
     return {
       path: node.path,
       name: node.name,
       value: node.value,
       ...(node.meaning ? { meaning: node.meaning } : {}),
+      ...(problems.length ? { problems } : {}),
     };
+  };
+
+  /** Show a finding: select its node (or the segment it points at) and scroll the editor to it. */
+  const onJump = (d: Diagnostic) => {
+    const i = d.messageIndex ?? (d.start !== undefined ? messageAt(d.start) : -1);
+    const v = i >= 0 ? viewOf(i) : undefined;
+    if (!v) return;
+    const node =
+      (d.path ? findNode(v.segments, d.path) : undefined) ??
+      (d.start !== undefined ? nodeAt(v.segments, d.start) : undefined);
+    if (!node) return;
+    if (i !== index) setMessageIndex(i);
+    const base = i !== index ? new Set(v.segments.map((s) => s.path)) : expandedSet;
+    setExpanded(new Set([...base, ...ancestorsOf(v.segments, node.path)]));
+    setSelection({ path: node.path, source: 'finding' });
   };
 
   const onSelect = (node: TreeNode) => setSelection({ path: node.path, source: 'inspector' });
@@ -162,12 +193,13 @@ export function App() {
             value={input}
             onChange={changeInput}
             result={result}
+            diagnostics={allDiagnostics}
             highlight={
               selectedNode
                 ? {
                     start: selectedNode.start,
                     end: selectedNode.end,
-                    scroll: selection?.source === 'inspector',
+                    scroll: selection?.source !== 'editor',
                   }
                 : undefined
             }
@@ -198,6 +230,8 @@ export function App() {
         {result && reference && (
           <Inspector
             result={result}
+            validation={validation}
+            onJump={onJump}
             view={view}
             tables={reference.tables}
             messageIndex={index}
@@ -207,7 +241,7 @@ export function App() {
               setExpanded(null);
             }}
             selected={selection?.path}
-            revealSelected={selection?.source === 'editor'}
+            revealSelected={selection?.source !== 'inspector'}
             onSelect={onSelect}
             expanded={expandedSet}
             onToggle={(path) => {

@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next';
+import type { Severity } from '@hl7-viewer/core';
 import type { TreeNode } from '../model';
+import { SeverityDot } from './SeverityDot';
 
 interface Props {
   results: TreeNode[];
+  severities: Map<string, Severity>;
   selected: string | undefined;
   onSelect: (node: TreeNode) => void;
 }
 
-export function SearchResults({ results, selected, onSelect }: Props) {
+export function SearchResults({ results, severities, selected, onSelect }: Props) {
   const { t } = useTranslation();
   if (!results.length) return <p className="p-2 text-sm text-slate-500">{t('search.none')}</p>;
   return (
@@ -24,6 +27,7 @@ export function SearchResults({ results, selected, onSelect }: Props) {
                 : 'hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
+            <SeverityDot severity={severities.get(n.path)} />
             <span className="shrink-0 font-mono text-slate-500">{n.path}</span>
             <span className="shrink-0">{n.name}</span>
             <span className="min-w-0 truncate font-mono">

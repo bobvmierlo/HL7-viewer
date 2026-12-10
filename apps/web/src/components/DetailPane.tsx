@@ -1,11 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import type { Tables, VersionDefinitions } from '@hl7-viewer/hl7v2-defs';
+import type { Diagnostic } from '@hl7-viewer/core';
 import type { TreeNode } from '../model';
+import { diagnosticText, SEVERITY_TEXT } from '../diagnostics';
 
 interface Props {
   node: TreeNode | undefined;
   defs: VersionDefinitions;
   tables: Tables;
+  /** Findings for exactly this node. */
+  diagnostics: Diagnostic[];
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -17,7 +21,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export function DetailPane({ node, defs, tables }: Props) {
+export function DetailPane({ node, defs, tables, diagnostics }: Props) {
   const { t } = useTranslation();
   if (!node) return <p className="text-sm text-slate-500">{t('detail.hint')}</p>;
 
@@ -47,6 +51,17 @@ export function DetailPane({ node, defs, tables }: Props) {
           {node.name || '—'}
         </p>
       </div>
+
+      {diagnostics.length > 0 && (
+        <ul className="space-y-1" data-testid="detail-diagnostics">
+          {diagnostics.map((d, i) => (
+            <li key={i} className={SEVERITY_TEXT[d.severity]}>
+              <span className="font-medium">{t(`diagnostics.severity.${d.severity}`)}:</span>{' '}
+              {diagnosticText(t, d)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {node.kind === 'segment' && !node.segmentDesc && !node.label.startsWith('Z') && (
         <p className="text-amber-700">{t('detail.segmentUnknown', { version: defs.version })}</p>

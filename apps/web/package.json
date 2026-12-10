@@ -18,6 +18,7 @@
     "@hl7-viewer/core": "workspace:*",
     "@hl7-viewer/hl7v2-defs": "workspace:*",
     "@hl7-viewer/hl7v2-parser": "workspace:*",
+    "@hl7-viewer/hl7v2-validator": "workspace:*",
     "i18next": "^27.2.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
