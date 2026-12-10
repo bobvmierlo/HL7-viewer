@@ -52,8 +52,15 @@ De e2e-tests (`pnpm e2e`) draaien tegen een lokale server die hetzelfde `_header
    git tag v0.1.0 && git push origin v0.1.0
    ```
 
-   De workflow *Release* draait alle tests opnieuw en maakt een GitHub Release met de notities uit
-   `CHANGELOG.md` en een zip van de statische site (voor wie hem op een eigen intranet wil hosten).
+   Of via de GitHub-website: **Releases** → **Draft a new release** → bij *Choose a tag* de nieuwe
+   tag typen (bv. `v0.2.0`) en *Create new tag on publish* kiezen, *Target* `main` laten staan →
+   **Publish release** (niet *Save draft*: een concept maakt nog geen tag aan). Titel en beschrijving
+   mogen leeg blijven.
+
+   De workflow *Release* draait alle tests opnieuw en maakt de GitHub Release (of vult de release die
+   je op de website hebt gemaakt aan) met de notities uit `CHANGELOG.md`, een zip van de statische site
+   (voor wie hem op een eigen intranet wil hosten) en het offline HTML-bestand. De tag moet gelijk zijn
+   aan `version` in `apps/web/package.json`, anders stopt de workflow.
 
 Het versienummer staat onderaan de site, zodat je kunt zien welke versie live staat.
 

@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v0.1.0 (after merging to main) to create a GitHub Release.
+# Push a tag like v0.1.0 (after merging to main), or publish a release with a new tag in the
+# GitHub web UI, to build and attach the release assets.
 # The live site itself is deployed by Cloudflare Workers from the main branch.
 on:
   push:
@@ -48,10 +49,17 @@ jobs:
             found && !/^\[/ {print}
           ' CHANGELOG.md > notes.md
           test -s notes.md
-      - name: Create GitHub Release
+      - name: Create or complete the GitHub Release
+        # A release published in the GitHub web UI creates the tag itself and so already exists:
+        # then the assets are added (replacing any with the same name) and title and notes set.
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "hl7-viewer-${GITHUB_REF_NAME}.zip" \
-            "hl7-viewer-offline-${GITHUB_REF_NAME}.html" \
-            --title "HL7 Viewer $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          assets=("hl7-viewer-${GITHUB_REF_NAME}.zip" "hl7-viewer-offline-${GITHUB_REF_NAME}.html")
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "HL7 Viewer $GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+              --title "HL7 Viewer $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          fi
