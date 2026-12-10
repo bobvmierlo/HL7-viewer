@@ -2,6 +2,17 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [Unreleased]
+
+### Toegevoegd
+
+- **Naslag** (nieuw tabblad): de HL7 v2-standaard per versie (2.1 t/m 2.9) doorbladeren, zoals in
+  Caristix. Berichtstructuren met groepen en kardinaliteit, segmenten, datatypes en tabellen, met
+  zoeken op code of omschrijving. Elk segment klapt recursief open naar velden, subvelden,
+  subsubvelden en de waarden van de bijbehorende tabel. Kruisverwijzingen (datatype, tabel, segment),
+  "gebruikt in"-lijsten, trigger-events per structuur en een terugknop. Het detailpaneel van de
+  inspector linkt naar de naslag; de naslag opent bij de structuur van het geladen bericht.
+
 ## [0.4.0] - 2026-12-10
 
 EDIFACT voor Nederlandse zorgberichten.

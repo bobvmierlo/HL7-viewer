@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { detectFormat, type Diagnostic } from '@hl7-viewer/core';
-import { AVAILABLE_VERSIONS, preloadAll, type Reference } from '@hl7-viewer/hl7v2-defs';
+import {
+  AVAILABLE_VERSIONS,
+  DEFAULT_VERSION,
+  preloadAll,
+  type Reference,
+} from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2, type Message } from '@hl7-viewer/hl7v2-parser';
 import {
   applyProfiles,
@@ -31,6 +36,8 @@ import { NetworkIndicator } from './components/NetworkIndicator';
 import { Inspector, type ViewMode } from './components/Inspector';
 import { Hl7Editor, type HoverInfo } from './components/Hl7Editor';
 import { CompareView } from './components/CompareView';
+import { ReferenceBrowser, type RefNav } from './components/ReferenceBrowser';
+import type { RefTarget } from './referenceModel';
 import { OutputPanel, smallButton } from './components/OutputPanel';
 import { PiiBanner } from './components/PiiBanner';
 import {
@@ -71,7 +78,7 @@ interface Selection {
 }
 
 type Output = { kind: 'ack' } | { kind: 'json' } | { kind: 'xml' };
-type AppMode = 'inspect' | 'compare';
+type AppMode = 'inspect' | 'compare' | 'reference';
 
 const ACK_CODES: AckCode[] = ['AA', 'AE', 'AR', 'CA', 'CE', 'CR'];
 
@@ -99,6 +106,7 @@ export function App() {
   const [query, setQuery] = useState('');
   const [appMode, setAppMode] = useState<AppMode>('inspect');
   const [compareInput, setCompareInput] = useState('');
+  const [refNav, setRefNav] = useState<RefNav | null>(null);
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [output, setOutput] = useState<Output | null>(null);
   const [ackCode, setAckCode] = useState<AckCode | null>(null);
@@ -337,6 +345,28 @@ export function App() {
 
   const hasMessages = (result?.messages.length ?? 0) > 0;
 
+  /** Open the reference; without a target, start at the current message's structure. */
+  const openReference = (target?: RefTarget) => {
+    if (target) {
+      setRefNav({
+        version: target.version ?? refNav?.version ?? DEFAULT_VERSION,
+        kind: target.kind,
+        id: target.id,
+      });
+    } else if (!refNav) {
+      setRefNav(
+        view
+          ? {
+              version: view.defs.version,
+              kind: 'message',
+              ...(view.structure ? { id: view.structure.name } : {}),
+            }
+          : { version: DEFAULT_VERSION, kind: 'message' },
+      );
+    }
+    setAppMode('reference');
+  };
+
   return (
     <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <header className="border-b border-slate-200 dark:border-slate-800">
@@ -392,13 +422,13 @@ export function App() {
           </div>
         </div>
         <nav className="mx-auto flex max-w-7xl gap-1 px-4 text-sm" aria-label={t('mode.label')}>
-          {(['inspect', 'compare'] as const).map((m) => (
+          {(['inspect', 'compare', 'reference'] as const).map((m) => (
             <button
               key={m}
               type="button"
               aria-pressed={appMode === m}
               data-testid={`mode-${m}`}
-              onClick={() => setAppMode(m)}
+              onClick={() => (m === 'reference' ? openReference() : setAppMode(m))}
               className={`-mb-px border-b-2 px-3 py-2 ${
                 appMode === m
                   ? 'border-teal-700 font-semibold text-teal-800 dark:border-teal-400 dark:text-teal-300'
@@ -412,7 +442,9 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-6">
-        {appMode === 'compare' && reference ? (
+        {appMode === 'reference' && baseReference && refNav ? (
+          <ReferenceBrowser reference={baseReference} nav={refNav} onNav={setRefNav} />
+        ) : appMode === 'compare' && reference ? (
           <CompareView
             a={input}
             b={compareInput}
@@ -743,6 +775,7 @@ export function App() {
                 onMode={setMode}
                 query={query}
                 onQuery={setQuery}
+                onReference={openReference}
               />
             )}
           </>

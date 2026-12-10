@@ -12,6 +12,7 @@ import { Tree } from './Tree';
 import { GridView } from './GridView';
 import { SearchResults } from './SearchResults';
 import { DetailPane } from './DetailPane';
+import type { RefTarget } from '../referenceModel';
 
 export type ViewMode = 'tree' | 'grid';
 
@@ -43,6 +44,7 @@ interface Props {
   onMode: (m: ViewMode) => void;
   query: string;
   onQuery: (q: string) => void;
+  onReference?: (target: RefTarget) => void;
 }
 
 const tabClass = (active: boolean) =>
@@ -247,6 +249,7 @@ export function Inspector(p: Props) {
                 tables={p.tables}
                 diagnostics={nodeDiagnostics}
                 onEdit={p.onEdit}
+                onReference={p.onReference}
               />
             </aside>
           </div>

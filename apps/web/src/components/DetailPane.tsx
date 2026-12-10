@@ -4,6 +4,7 @@ import { cloverleafPath, parsePath, terserPath } from '@hl7-viewer/hl7v2-tools';
 import type { Tables, VersionDefinitions } from '@hl7-viewer/hl7v2-defs';
 import type { Diagnostic } from '@hl7-viewer/core';
 import type { TreeNode } from '../model';
+import type { RefTarget } from '../referenceModel';
 import { diagnosticText, SEVERITY_TEXT } from '../diagnostics';
 import { CopyButton } from './CopyButton';
 import { smallButton } from './OutputPanel';
@@ -16,6 +17,8 @@ interface Props {
   diagnostics: Diagnostic[];
   /** Replace the value of a leaf node (the text is escaped by the caller). */
   onEdit: (node: TreeNode, value: string) => void;
+  /** Open a definition in the reference browser. */
+  onReference?: ((target: RefTarget) => void) | undefined;
 }
 
 function PathCopy({ path }: { path: string }) {
@@ -92,7 +95,29 @@ export function Row({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-export function DetailPane({ node, defs, tables, diagnostics, onEdit }: Props) {
+function RefLink({
+  target,
+  onReference,
+  children,
+}: {
+  target: RefTarget;
+  onReference: Props['onReference'];
+  children: React.ReactNode;
+}) {
+  if (!onReference) return <span className="font-mono">{children}</span>;
+  return (
+    <button
+      type="button"
+      className="font-mono text-teal-700 hover:underline dark:text-teal-400"
+      onClick={() => onReference(target)}
+      data-testid={`detail-ref-${target.kind}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function DetailPane({ node, defs, tables, diagnostics, onEdit, onReference }: Props) {
   const { t } = useTranslation();
   if (!node) return <p className="text-sm text-slate-500">{t('detail.hint')}</p>;
 
@@ -100,6 +125,7 @@ export function DetailPane({ node, defs, tables, diagnostics, onEdit }: Props) {
   const dtDef = node.dt ? defs.datatypes[node.dt] : undefined;
   const table = def?.table ? tables[def.table] : undefined;
   const isLeaf = node.children.length === 0;
+  const segmentId = /^([A-Z0-9]{3})/.exec(node.path)?.[1];
   const literal = /^MSH-[12]$/.test(node.path);
   const editable = node.kind !== 'segment' && isLeaf && !literal;
   const repeat =
@@ -143,9 +169,28 @@ export function DetailPane({ node, defs, tables, diagnostics, onEdit }: Props) {
 
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
         {node.kind === 'segment' && <Row label={t('detail.fields')}>{node.children.length}</Row>}
+        {segmentId && defs.segments[segmentId] && onReference && (
+          <Row label={t('detail.definition')}>
+            <RefLink
+              target={{ kind: 'segment', id: segmentId, version: defs.version }}
+              onReference={onReference}
+            >
+              {t('ref.open')}: {segmentId}
+            </RefLink>
+          </Row>
+        )}
         {node.dt && (
           <Row label={t('detail.datatype')}>
-            <span className="font-mono">{node.dt}</span>
+            {dtDef ? (
+              <RefLink
+                target={{ kind: 'datatype', id: node.dt, version: defs.version }}
+                onReference={onReference}
+              >
+                {node.dt}
+              </RefLink>
+            ) : (
+              <span className="font-mono">{node.dt}</span>
+            )}
             {dtDef?.desc && <span> — {dtDef.desc}</span>}
             {def?.dt === 'varies' && node.dt !== 'varies' && (
               <span className="text-slate-500"> (OBX-2)</span>
@@ -162,7 +207,16 @@ export function DetailPane({ node, defs, tables, diagnostics, onEdit }: Props) {
         {def?.confLen !== undefined && <Row label={t('detail.confLength')}>{def.confLen}</Row>}
         {def?.table && (
           <Row label={t('detail.table')}>
-            <span className="font-mono">{def.table}</span>
+            {table ? (
+              <RefLink
+                target={{ kind: 'table', id: def.table, version: defs.version }}
+                onReference={onReference}
+              >
+                {def.table}
+              </RefLink>
+            ) : (
+              <span className="font-mono">{def.table}</span>
+            )}
             {table?.desc && <span> — {table.desc}</span>}
           </Row>
         )}
