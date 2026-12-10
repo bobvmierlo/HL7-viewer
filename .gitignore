@@ -11,3 +11,4 @@ scripts/defs-gen/.venv/
 scripts/defs-gen/.cache/
 __pycache__/
 .DS_Store
+.wrangler/
