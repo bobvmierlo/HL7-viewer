@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { detectFormat, type Diagnostic } from '@hl7-viewer/core';
 import {
@@ -37,7 +37,10 @@ import { Inspector, type ViewMode } from './components/Inspector';
 import { Hl7Editor, type HoverInfo } from './components/Hl7Editor';
 import { CompareView } from './components/CompareView';
 import { ReferenceBrowser, type RefNav } from './components/ReferenceBrowser';
-import type { RefTarget } from './referenceModel';
+import { canonicalVersion, refRouteOf, type RefTarget } from './referenceModel';
+import { parseRoute, routePath, type Lang, type RefRoute, type Route } from './routes';
+import { pageMeta } from './seo';
+import { About } from './components/About';
 import { OutputPanel, smallButton } from './components/OutputPanel';
 import { PiiBanner } from './components/PiiBanner';
 import {
@@ -80,6 +83,22 @@ interface Selection {
 type Output = { kind: 'ack' } | { kind: 'json' } | { kind: 'xml' };
 type AppMode = 'inspect' | 'compare' | 'reference';
 
+/** The address the page was opened at; the offline file has none. */
+const initialRoute: Route | null = __OFFLINE__
+  ? null
+  : parseRoute(location.pathname, location.search);
+
+/** Where a reference URL points; without a version in it, the version that page shows. */
+function navFromRoute(ref: RefRoute, reference: Reference | null): RefNav {
+  const kind = ref.kind ?? 'message';
+  const version =
+    ref.version ??
+    (reference
+      ? canonicalVersion(reference.versions, reference.tables, kind, ref.id, DEFAULT_VERSION)
+      : DEFAULT_VERSION);
+  return { version, kind, ...(ref.id ? { id: ref.id } : {}) };
+}
+
 const ACK_CODES: AckCode[] = ['AA', 'AE', 'AR', 'CA', 'CE', 'CR'];
 
 export function App() {
@@ -104,9 +123,13 @@ export function App() {
   const [showEmpty, setShowEmpty] = useState(false);
   const [mode, setMode] = useState<ViewMode>('tree');
   const [query, setQuery] = useState('');
-  const [appMode, setAppMode] = useState<AppMode>('inspect');
+  const [appMode, setAppMode] = useState<AppMode>(initialRoute?.ref ? 'reference' : 'inspect');
   const [compareInput, setCompareInput] = useState('');
-  const [refNav, setRefNav] = useState<RefNav | null>(null);
+  const [refNav, setRefNav] = useState<RefNav | null>(() =>
+    initialRoute?.ref ? navFromRoute(initialRoute.ref, null) : null,
+  );
+  /** Opened at the reference overview (`/naslag`): keep that address until the user moves on. */
+  const [refOverview, setRefOverview] = useState(!!initialRoute?.ref && !initialRoute.ref.kind);
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [output, setOutput] = useState<Output | null>(null);
   const [ackCode, setAckCode] = useState<AckCode | null>(null);
@@ -118,12 +141,70 @@ export function App() {
   useEffect(() => {
     let cancelled = false;
     void preloadAll().then((ref) => {
-      if (!cancelled) setReference(ref);
+      if (cancelled) return;
+      setReference(ref);
+      // A reference URL without a version shows the version that has the definition, which is
+      // only known now.
+      const route = initialRoute?.ref;
+      if (route?.id && !route.version) {
+        setRefNav((nav) => (nav && nav.id === route.id ? navFromRoute(route, ref) : nav));
+      }
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const lang = i18n.language as Lang;
+  const route: Route =
+    appMode === 'reference' && refNav
+      ? { lang, ref: refOverview ? {} : refRouteOf(refNav, baseReference, DEFAULT_VERSION) }
+      : { lang };
+  const url = __OFFLINE__ ? null : routePath(route);
+
+  // The address bar follows the page: a new history entry per page, the same entry when only
+  // the language changes (or on the first render, e.g. `/` → `/en/` for a stored preference).
+  const urlState = useRef({ first: true, lang, popped: false });
+  useEffect(() => {
+    if (!url) return;
+    const state = urlState.current;
+    if (location.pathname + location.search !== url) {
+      if (state.first || state.popped || state.lang !== lang) history.replaceState(null, '', url);
+      else history.pushState(null, '', url);
+    }
+    urlState.current = { first: false, lang, popped: false };
+  }, [url, lang]);
+
+  // Title and description follow the page, as in the prerendered HTML of that address.
+  useEffect(() => {
+    if (__OFFLINE__) return;
+    const metaRoute: Route =
+      route.ref && refNav && !refOverview
+        ? { lang, ref: { ...route.ref, version: refNav.version } }
+        : route;
+    const meta = pageMeta((key, vars) => t(key, vars ?? {}), metaRoute, reference, DEFAULT_VERSION);
+    document.title = meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+  }, [url, lang, refNav, refOverview, reference, t]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Back and forward.
+  useEffect(() => {
+    if (__OFFLINE__) return;
+    const onPop = () => {
+      const next = parseRoute(location.pathname, location.search);
+      urlState.current.popped = true;
+      if (next.lang !== i18n.language) void i18n.changeLanguage(next.lang);
+      if (next.ref) {
+        setRefNav(navFromRoute(next.ref, baseReference));
+        setRefOverview(!next.ref.kind);
+        setAppMode('reference');
+      } else {
+        setAppMode((m) => (m === 'reference' ? 'inspect' : m));
+      }
+    };
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  }, [baseReference, i18n]);
 
   const format = useMemo(() => detectFormat(input), [input]);
   const result = useMemo(() => (format === 'hl7v2' ? parseHl7v2(input) : null), [format, input]);
@@ -364,6 +445,7 @@ export function App() {
           : { version: DEFAULT_VERSION, kind: 'message' },
       );
     }
+    setRefOverview(false);
     setAppMode('reference');
   };
 
@@ -442,13 +524,22 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-6">
-        {appMode === 'reference' && baseReference && refNav ? (
-          <ReferenceBrowser
-            reference={baseReference}
-            profiles={activeProfiles}
-            nav={refNav}
-            onNav={setRefNav}
-          />
+        {appMode === 'reference' ? (
+          baseReference && refNav ? (
+            <ReferenceBrowser
+              reference={baseReference}
+              profiles={activeProfiles}
+              nav={refNav}
+              onNav={(next) => {
+                setRefOverview(false);
+                setRefNav(next);
+              }}
+            />
+          ) : (
+            <p className="text-sm text-slate-500" data-testid="ref-loading">
+              {t('status.loading')}
+            </p>
+          )
         ) : appMode === 'compare' && reference ? (
           <CompareView
             a={input}
@@ -786,6 +877,8 @@ export function App() {
           </>
         )}
       </main>
+
+      {appMode === 'inspect' && <About onReference={() => openReference()} />}
 
       <footer className="border-t border-slate-200 dark:border-slate-800">
         <div className="mx-auto max-w-7xl space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">

@@ -414,5 +414,73 @@
     "withProfiles": "Profielen toepassen ({{profiles}})",
     "addedBy": "Toegevoegd door profiel {{profile}}",
     "changedBy": "Aangepast door profiel {{profile}}"
+  },
+  "seo": {
+    "homeTitle": "HL7 Viewer – HL7 v2- en EDIFACT-berichten online ontleden en valideren",
+    "homeDescription": "Gratis HL7 v2 viewer en validator: plak een bericht en zie elk segment, veld en subveld met uitleg, fouten en tabelwaarden. Ook EDIFACT (MEDLAB, MEDRAD, MEDSPE). Alles blijft in je browser.",
+    "refTitle": "HL7 v2 naslag: berichten, segmenten, datatypes en tabellen | HL7 Viewer",
+    "refDescription": "Naslag van de HL7 v2-standaard, versie 2.1 tot en met 2.9: alle berichtstructuren, segmenten, velden, datatypes en tabelwaarden, met de Nederlandse Z-segmenten.",
+    "kindTitle": {
+      "message": "HL7 v2-berichten en trigger-events: overzicht | HL7 Viewer",
+      "segment": "HL7 v2-segmenten: overzicht van alle segmenten | HL7 Viewer",
+      "datatype": "HL7 v2-datatypes: overzicht | HL7 Viewer",
+      "table": "HL7 v2-tabellen: overzicht van alle tabellen | HL7 Viewer"
+    },
+    "kindDescription": {
+      "message": "Alle {{count}} HL7 v2-berichtstructuren en trigger-events (ADT, ORM, ORU, SIU, …) met hun segmenten, groepen en cardinaliteit.",
+      "segment": "Alle {{count}} HL7 v2-segmenten (MSH, PID, PV1, OBR, OBX, …) met hun velden, datatypes, lengtes en optionaliteit.",
+      "datatype": "Alle {{count}} HL7 v2-datatypes (CX, XPN, CE, CWE, TS, …) met hun componenten en subcomponenten.",
+      "table": "Alle {{count}} HL7 v2-tabellen met hun waarden, zoals 0001 (geslacht), 0003 (event type) en 0203 (identificatietype)."
+    },
+    "itemTitle": {
+      "message": "{{id}}: {{desc}} – HL7 v2-bericht | HL7 Viewer",
+      "event": "{{id}}: {{desc}} – HL7 v2 trigger-event | HL7 Viewer",
+      "segment": "HL7 {{id}}-segment: {{desc}} – velden en datatypes | HL7 Viewer",
+      "datatype": "HL7 datatype {{id}}: {{desc}} – componenten | HL7 Viewer",
+      "table": "HL7 tabel {{id}}: {{desc}} – alle waarden | HL7 Viewer"
+    },
+    "itemDescription": {
+      "message": "Structuur van HL7 v2-bericht {{id}} ({{desc}}): alle segmenten en groepen met cardinaliteit. HL7 v{{version}}; ook in andere versies te bekijken.",
+      "event": "Trigger-event {{id}} ({{desc}}) gebruikt berichtstructuur {{alias}}: alle segmenten en groepen met cardinaliteit. HL7 v{{version}}.",
+      "segment": "HL7 v2-segment {{id}} ({{desc}}): alle {{count}} velden met datatype, lengte, optionaliteit, herhaling en tabel. HL7 v{{version}}; ook in andere versies te bekijken.",
+      "datatype": "HL7 v2-datatype {{id}} ({{desc}}): {{count}} componenten met datatype, lengte en tabel, en de velden die het gebruiken. HL7 v{{version}}.",
+      "table": "HL7 v2-tabel {{id}} ({{desc}}): alle {{count}} waarden met omschrijving, en de velden die de tabel gebruiken."
+    },
+    "home": "Viewer",
+    "reference": "Naslag",
+    "shownVersion": "Definitie volgens HL7 v{{version}}.",
+    "inVersions": "Komt voor in HL7 v{{versions}}.",
+    "addedByProfile": "Toegevoegd door het profiel {{profile}}; geen onderdeel van de internationale standaard.",
+    "fields": "Velden",
+    "components": "Componenten",
+    "values": "Waarden",
+    "structure": "Structuur",
+    "openInViewer": "Interactief bekijken en zelf een bericht ontleden in de HL7 Viewer",
+    "intro": {
+      "message": "Berichtstructuur {{id}} uit de HL7 v2-standaard: welke segmenten en groepen het bericht bevat, in welke volgorde en hoe vaak.",
+      "event": "Trigger-event {{id}} gebruikt de berichtstructuur {{alias}}.",
+      "segment": "Het {{id}}-segment ({{desc}}) uit de HL7 v2-standaard, met per veld het datatype, de maximale lengte, optionaliteit (R = verplicht, O = optioneel, C = conditioneel), herhaling en de tabel met toegestane waarden.",
+      "datatype": "Datatype {{id}} ({{desc}}) uit de HL7 v2-standaard, met per component het datatype, de lengte en de tabel.",
+      "table": "Tabel {{id}} ({{desc}}) uit de HL7 v2-standaard, met alle gedefinieerde waarden."
+    }
+  },
+  "about": {
+    "heading": "Over HL7 Viewer",
+    "intro": "HL7 Viewer is een gratis online tool om HL7 v2-berichten en Nederlandse EDIFACT-zorgberichten te lezen, te begrijpen en te controleren. Plak een bericht en je ziet direct elk segment, veld, subveld en subsubveld met de naam uit de standaard, de tabelwaarde en eventuele fouten.",
+    "featuresHeading": "Wat kun je ermee?",
+    "features": {
+      "parse": "HL7 v2-berichten ontleden (versie 2.1 tot en met 2.9) in een boom, tabel of raster, met uitleg per veld.",
+      "validate": "Valideren tegen de standaard: verplichte velden, lengtes, datatypes, tabelwaarden en de berichtstructuur.",
+      "nl": "Nederlandse profielen: BSN-controle (11-proef), AGB, UZOVI, postcode, naamopbouw en de Z-segmenten ZCO en ZDB uit de HL7 NL-gids; daarnaast IHE PAM en je eigen profielen.",
+      "edifact": "EDIFACT-zorgberichten zoals MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC en 3i-berichten ontleden en controleren.",
+      "tools": "Gereedschap: berichten anonimiseren, twee berichten vergelijken, een ACK maken en exporteren naar JSON of XML.",
+      "reference": "Een volledige naslag van de standaard: alle berichten, segmenten, datatypes en tabellen per HL7-versie."
+    },
+    "privacyHeading": "Veilig voor patiëntgegevens",
+    "privacy": "Alles gebeurt in je eigen browser. Er is geen server die berichten ontvangt: de beveiligingsinstellingen van de site blokkeren technisch elk verzoek naar andere websites, en na het eerste bezoek werkt de tool ook offline. Er is ook een offline versie als één HTML-bestand, voor gebruik zonder internet of op een intranet.",
+    "audienceHeading": "Voor wie?",
+    "audience": "Voor integratiespecialisten, applicatiebeheerders, ontwikkelaars en testers in de zorg die met koppelingen werken: tussen ZIS/EPD, RIS, PACS, LIS en andere systemen, via interfaces als Cloverleaf, Mirth/NextGen Connect of Rhapsody.",
+    "referenceLink": "Naar de HL7 v2-naslag",
+    "source": "Open source (Apache 2.0)"
   }
 }

@@ -1,0 +1,138 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { preloadAll, type Reference } from '@hl7-viewer/hl7v2-defs';
+import { buildPages, fileFor, fill, sitemap, translator, type Page } from './prerender';
+import { canonicalVersion, refRouteOf } from './referenceModel';
+import nl from './locales/nl.json';
+import en from './locales/en.json';
+
+const TEMPLATE = `<!doctype html>
+<html lang="nl">
+  <head>
+    <!-- seo:head --><title>x</title><!-- /seo:head -->
+    <script type="module" src="/assets/index.js"></script>
+  </head>
+  <body><div id="root"><!-- seo:body --></div></body>
+</html>`;
+
+let reference: Reference;
+let pages: Page[];
+const byPath = (file: string) => pages.find((p) => p.file === file)!.html;
+
+beforeAll(async () => {
+  reference = await preloadAll();
+  pages = buildPages(reference, TEMPLATE, '9.9.9');
+});
+
+function keys(o: object, prefix = ''): string[] {
+  return Object.entries(o).flatMap(([k, v]) =>
+    typeof v === 'object' && v ? keys(v as object, `${prefix}${k}.`) : [`${prefix}${k}`],
+  );
+}
+
+describe('prerender', () => {
+  it('has the same translation keys in both languages', () => {
+    expect(keys(en).sort()).toEqual(keys(nl).sort());
+  });
+
+  it('maps addresses to files the way Cloudflare serves them', () => {
+    expect(fileFor({ lang: 'nl' })).toBe('index.html');
+    expect(fileFor({ lang: 'en' })).toBe('en/index.html');
+    expect(fileFor({ lang: 'nl', ref: {} })).toBe('naslag.html');
+    expect(fileFor({ lang: 'en', ref: { kind: 'segment', id: 'PID' } })).toBe(
+      'en/reference/segment/PID.html',
+    );
+  });
+
+  it('writes a page for every definition in both languages', () => {
+    const files = new Set(pages.map((p) => p.file));
+    expect(files.size).toBe(pages.length);
+    for (const file of [
+      'index.html',
+      'en/index.html',
+      'naslag.html',
+      'naslag/segment.html',
+      'naslag/segment/PID.html',
+      'en/reference/segment/PID.html',
+      'naslag/bericht/ADT_A04.html',
+      'naslag/datatype/CX.html',
+      'naslag/tabel/0001.html',
+      // Only in newer versions, and only in the Dutch profile.
+      'naslag/segment/PRT.html',
+      'naslag/segment/ZCO.html',
+    ]) {
+      expect(files, file).toContain(file);
+    }
+  });
+
+  it('gives a definition page its own head, content and links', () => {
+    const html = byPath('naslag/segment/PID.html');
+    expect(html).toContain('<html lang="nl">');
+    expect(html).toContain('<title>HL7 PID-segment: Patient Identification');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://hl7-viewer.imagingexperts.nl/naslag/segment/PID" />',
+    );
+    expect(html).toContain(
+      'hreflang="en" href="https://hl7-viewer.imagingexperts.nl/en/reference/segment/PID"',
+    );
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('<tr id="PID-3">');
+    expect(html).toContain('href="/naslag/datatype/CX"');
+    expect(html).toContain('href="/naslag/tabel/0001"');
+    expect(html).toContain('href="/naslag/bericht/ADT_A01"');
+    // The app bundle stays, so the page becomes interactive.
+    expect(html).toContain('<script type="module" src="/assets/index.js"></script>');
+  });
+
+  it('shows a definition in the version its address stands for', () => {
+    const html = byPath('en/reference/segment/PRT.html');
+    const version = canonicalVersion(
+      reference.versions,
+      reference.tables,
+      'segment',
+      'PRT',
+      '2.5.1',
+    );
+    expect(version).not.toBe('2.5.1');
+    expect(html).toContain(`HL7 v${version}`);
+    // And the app writes no version into that address either.
+    expect(refRouteOf({ version, kind: 'segment', id: 'PRT' }, reference, '2.5.1')).toEqual({
+      kind: 'segment',
+      id: 'PRT',
+    });
+    expect(refRouteOf({ version: '2.4', kind: 'segment', id: 'PID' }, reference, '2.5.1')).toEqual({
+      kind: 'segment',
+      id: 'PID',
+      version: '2.4',
+    });
+  });
+
+  it('marks definitions of the Dutch profile', () => {
+    expect(byPath('naslag/segment/ZCO.html')).toContain('Toegevoegd door het profiel');
+    expect(byPath('en/reference/segment/ZCO.html')).toContain('Added by the profile');
+  });
+
+  it('puts the about text and the app data on the home pages', () => {
+    const home = byPath('en/index.html');
+    expect(home).toContain('<html lang="en">');
+    expect(home).toContain(translator('en')('about.heading'));
+    expect(home).toContain('"@type":"WebApplication"');
+    expect(home).toContain('href="/en/reference"');
+  });
+
+  it('escapes JSON-LD and text', () => {
+    for (const p of pages.slice(0, 50)) {
+      const ld = [...p.html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)];
+      for (const [, json] of ld) expect(() => JSON.parse(json!)).not.toThrow();
+    }
+  });
+
+  it('lists every page with its alternates in the sitemap', () => {
+    const xml = sitemap(pages);
+    expect(xml.match(/<url>/g)).toHaveLength(pages.length);
+    expect(xml).toContain('<loc>https://hl7-viewer.imagingexperts.nl/naslag/tabel/0203</loc>');
+  });
+
+  it('refuses a template without markers', () => {
+    expect(() => fill('<html lang="nl"></html>', 'nl', '', '')).toThrow(/markers/);
+  });
+});

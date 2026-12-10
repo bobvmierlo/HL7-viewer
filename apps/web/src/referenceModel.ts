@@ -147,3 +147,71 @@ export function profileOrigins(profiles: readonly Profile[], version: string): O
   }
   return o;
 }
+
+/** Whether version `defs` (or the version-independent tables) defines `id` of this kind. */
+export function defines(
+  defs: VersionDefinitions,
+  tables: Tables,
+  kind: RefKind,
+  id: string,
+): boolean {
+  switch (kind) {
+    case 'message':
+      return id in defs.messages || id in defs.events;
+    case 'segment':
+      return id in defs.segments;
+    case 'datatype':
+      return id in defs.datatypes;
+    case 'table':
+      return id in tables;
+  }
+}
+
+/** HL7 versions that define `id`, oldest first. */
+export function versionsWith(
+  versions: ReadonlyMap<string, VersionDefinitions>,
+  tables: Tables,
+  kind: RefKind,
+  id: string,
+): string[] {
+  return [...versions.values()]
+    .filter((defs) => defines(defs, tables, kind, id))
+    .map((defs) => defs.version);
+}
+
+/**
+ * The version a definition is shown in when the URL names none: the default version when it has
+ * the definition, otherwise the newest version that does (or the default, when none has it).
+ */
+export function canonicalVersion(
+  versions: ReadonlyMap<string, VersionDefinitions>,
+  tables: Tables,
+  kind: RefKind,
+  id: string | undefined,
+  fallback: string,
+): string {
+  if (!id || kind === 'table') return fallback;
+  const fallbackDefs = versions.get(fallback);
+  if (fallbackDefs && defines(fallbackDefs, tables, kind, id)) return fallback;
+  return versionsWith(versions, tables, kind, id).at(-1) ?? fallback;
+}
+
+/**
+ * The URL form of a place in the reference: the version is left out when it is the one the page
+ * shows anyway, so every definition has one address. Without the reference (still loading) the
+ * default version counts as that one.
+ */
+export function refRouteOf(
+  nav: { version: string; kind: RefKind; id?: string | undefined },
+  reference: { versions: ReadonlyMap<string, VersionDefinitions>; tables: Tables } | null,
+  defaultVersion: string,
+): { kind: RefKind; id?: string; version?: string } {
+  const shown = reference
+    ? canonicalVersion(reference.versions, reference.tables, nav.kind, nav.id, defaultVersion)
+    : defaultVersion;
+  return {
+    kind: nav.kind,
+    ...(nav.id ? { id: nav.id } : {}),
+    ...(nav.version !== shown ? { version: nav.version } : {}),
+  };
+}

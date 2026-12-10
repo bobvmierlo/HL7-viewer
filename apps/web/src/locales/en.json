@@ -414,5 +414,73 @@
     "withProfiles": "Apply profiles ({{profiles}})",
     "addedBy": "Added by profile {{profile}}",
     "changedBy": "Changed by profile {{profile}}"
+  },
+  "seo": {
+    "homeTitle": "HL7 Viewer – parse and validate HL7 v2 and EDIFACT messages online",
+    "homeDescription": "Free online HL7 v2 viewer, parser and validator: paste a message and see every segment, field and component explained, with errors and table values. Also EDIFACT. Nothing leaves your browser.",
+    "refTitle": "HL7 v2 reference: messages, segments, datatypes and tables | HL7 Viewer",
+    "refDescription": "Reference of the HL7 v2 standard, versions 2.1 to 2.9: every message structure, segment, field, datatype and table value.",
+    "kindTitle": {
+      "message": "HL7 v2 messages and trigger events: overview | HL7 Viewer",
+      "segment": "HL7 v2 segments: list of all segments | HL7 Viewer",
+      "datatype": "HL7 v2 datatypes: overview | HL7 Viewer",
+      "table": "HL7 v2 tables: list of all tables | HL7 Viewer"
+    },
+    "kindDescription": {
+      "message": "All {{count}} HL7 v2 message structures and trigger events (ADT, ORM, ORU, SIU, …) with their segments, groups and cardinality.",
+      "segment": "All {{count}} HL7 v2 segments (MSH, PID, PV1, OBR, OBX, …) with their fields, datatypes, lengths and optionality.",
+      "datatype": "All {{count}} HL7 v2 datatypes (CX, XPN, CE, CWE, TS, …) with their components and subcomponents.",
+      "table": "All {{count}} HL7 v2 tables with their values, such as 0001 (administrative sex), 0003 (event type) and 0203 (identifier type)."
+    },
+    "itemTitle": {
+      "message": "{{id}}: {{desc}} – HL7 v2 message | HL7 Viewer",
+      "event": "{{id}}: {{desc}} – HL7 v2 trigger event | HL7 Viewer",
+      "segment": "HL7 {{id}} segment: {{desc}} – fields and datatypes | HL7 Viewer",
+      "datatype": "HL7 {{id}} datatype: {{desc}} – components | HL7 Viewer",
+      "table": "HL7 table {{id}}: {{desc}} – all values | HL7 Viewer"
+    },
+    "itemDescription": {
+      "message": "Structure of HL7 v2 message {{id}} ({{desc}}): every segment and group with cardinality. HL7 v{{version}}; other versions available.",
+      "event": "Trigger event {{id}} ({{desc}}) uses message structure {{alias}}: every segment and group with cardinality. HL7 v{{version}}.",
+      "segment": "HL7 v2 segment {{id}} ({{desc}}): all {{count}} fields with datatype, length, optionality, repetition and table. HL7 v{{version}}; other versions available.",
+      "datatype": "HL7 v2 datatype {{id}} ({{desc}}): {{count}} components with datatype, length and table, and the fields that use it. HL7 v{{version}}.",
+      "table": "HL7 v2 table {{id}} ({{desc}}): all {{count}} values with description, and the fields that use the table."
+    },
+    "home": "Viewer",
+    "reference": "Reference",
+    "shownVersion": "Definition as in HL7 v{{version}}.",
+    "inVersions": "Defined in HL7 v{{versions}}.",
+    "addedByProfile": "Added by the profile {{profile}}; not part of the international standard.",
+    "fields": "Fields",
+    "components": "Components",
+    "values": "Values",
+    "structure": "Structure",
+    "openInViewer": "Browse interactively and parse your own message in HL7 Viewer",
+    "intro": {
+      "message": "Message structure {{id}} of the HL7 v2 standard: which segments and groups the message contains, in which order and how often.",
+      "event": "Trigger event {{id}} uses the message structure {{alias}}.",
+      "segment": "The {{id}} segment ({{desc}}) of the HL7 v2 standard, with for each field its datatype, maximum length, optionality (R = required, O = optional, C = conditional), repetition and the table of allowed values.",
+      "datatype": "Datatype {{id}} ({{desc}}) of the HL7 v2 standard, with for each component its datatype, length and table.",
+      "table": "Table {{id}} ({{desc}}) of the HL7 v2 standard, with every defined value."
+    }
+  },
+  "about": {
+    "heading": "About HL7 Viewer",
+    "intro": "HL7 Viewer is a free online tool to read, understand and check HL7 v2 messages and EDIFACT healthcare messages. Paste a message and you immediately see every segment, field, component and subcomponent with its name from the standard, its table value and any errors.",
+    "featuresHeading": "What can it do?",
+    "features": {
+      "parse": "Parse HL7 v2 messages (versions 2.1 to 2.9) into a tree, table or grid, with an explanation of every field.",
+      "validate": "Validate against the standard: required fields, lengths, datatypes, table values and the message structure.",
+      "nl": "Dutch profiles: BSN check, AGB, UZOVI, postcode, name assembly and the Z-segments ZCO and ZDB of the HL7 Netherlands guide; IHE PAM; and your own profiles.",
+      "edifact": "Parse and check EDIFACT healthcare messages such as MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC and 3i messages.",
+      "tools": "Tools: anonymize messages, compare two messages, create an ACK and export to JSON or XML.",
+      "reference": "A complete reference of the standard: every message, segment, datatype and table per HL7 version."
+    },
+    "privacyHeading": "Safe for patient data",
+    "privacy": "Everything happens in your own browser. There is no server that receives messages: the security settings of the site technically block every request to other websites, and after the first visit the tool also works offline. There is also an offline version as a single HTML file, for use without internet or on an intranet.",
+    "audienceHeading": "Who is it for?",
+    "audience": "For integration specialists, application managers, developers and testers in healthcare who work with interfaces between EHR/HIS, RIS, PACS, LIS and other systems, through engines such as Cloverleaf, Mirth/NextGen Connect or Rhapsody.",
+    "referenceLink": "Go to the HL7 v2 reference",
+    "source": "Open source (Apache 2.0)"
   }
 }

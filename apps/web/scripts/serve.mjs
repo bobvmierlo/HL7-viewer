@@ -15,6 +15,9 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.png': 'image/png',
   '.map': 'application/json; charset=utf-8',
 };
 
@@ -43,17 +46,21 @@ const rules = parseHeaders(await readFile(join(root, '_headers'), 'utf8'));
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
-  let path = normalize(decodeURIComponent(url.pathname));
+  const path = normalize(decodeURIComponent(url.pathname));
   if (path.includes('..')) {
     res.writeHead(400).end();
     return;
   }
-  let file = join(root, path);
-  try {
-    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-  } catch {
-    file = join(root, 'index.html'); // SPA fallback
-    path = '/index.html';
+  // Like Cloudflare's `auto-trailing-slash` HTML handling: `/naslag/segment/PID` serves
+  // `naslag/segment/PID.html`, `/en/` serves `en/index.html`; anything else gets the SPA.
+  const candidates = [join(root, path), join(root, path, 'index.html'), join(root, `${path}.html`)];
+  let file = join(root, 'index.html'); // SPA fallback
+  for (const candidate of candidates) {
+    const info = await stat(candidate).catch(() => null);
+    if (info?.isFile()) {
+      file = candidate;
+      break;
+    }
   }
   try {
     const body = await readFile(file);
