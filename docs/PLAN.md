@@ -1,6 +1,6 @@
 # Plan: HL7 Viewer – client-side HL7 parser & validator
 
-> Status: vastgesteld (v4) · Fase 0–4 gereed, release v0.3.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
+> Status: vastgesteld (v4) · Fase 0–4 en EDIFACT stap 1–3 gereed, release v0.4.0 (zie §13) · Datum: 9 december 2026 · Scope: HL7 v2.x (fase 1–4), FHIR (fase 5+)
 
 ## 1. Doel en uitgangspunten
 
@@ -356,7 +356,7 @@ In afwijking van het eerste plan zijn de Z-segmenten uit de HL7 NL-gidsen (ZCO e
 - NL-weergave in de samenvatting: naam (FN + XPN-11), BSN, adres (SAD).
 - Bronnen en licentievraag: `docs/NL-BRONNEN.md`.
 
-### EDIFACT (stap 1–3, nog niet uitgebracht)
+### EDIFACT (stap 1–3, v0.4.0)
 - Nieuw pakket **`edifact`**: parser met exacte posities (UNA, release-teken, niveau B, herhaling in
   syntaxisversie 4), envelopcontroles, structuurmatching per bericht (gretig, onverwachte segmenten
   worden gemeld en overgeslagen), controles op element- en componentniveau, PII-detectie en
