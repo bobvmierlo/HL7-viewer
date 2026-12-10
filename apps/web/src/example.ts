@@ -1,7 +1,88 @@
-/** Synthetic example message. All data is fictitious. */
-export const EXAMPLE_MESSAGE = [
+/** Synthetic example messages. All data is fictitious (test BSNs in the 9999 range). */
+
+const lines = (...l: string[]) => l.join('\r');
+
+export const EXAMPLE_MESSAGE = lines(
   'MSH|^~\\&|HIS|ZIEKENHUIS|LAB|ZIEKENHUIS|20261209101500||ADT^A04^ADT_A01|MSG00001|P|2.5.1|||AL|NE|NLD|8859/1',
   'EVN|A04|20261209101500',
   'PID|1||999999990^^^NLMINBIZA^NNNLD~0123456^^^ZIEKENHUIS^PI||Vries&de&Vries&&Jansen^Jan^^^^^L||19800101|M|||Dorpsstraat&Dorpsstraat&12^A^Ergens^^1234AB^NL^H||+31201234567^PRN^PH',
   'PV1|1|O|POLI^^^ZIEKENHUIS||||12345678^Arts^A^^^^^^VEKTIS',
-].join('\r');
+);
+
+export interface Example {
+  id: string;
+  text: string;
+}
+
+export const EXAMPLES: Example[] = [
+  { id: 'adtA04', text: EXAMPLE_MESSAGE },
+  {
+    id: 'oruR01',
+    text: lines(
+      'MSH|^~\\&|LIMS|LAB|HIS|ZIEKENHUIS|20261209143000||ORU^R01^ORU_R01|LAB20261209001|P|2.5.1|||AL|NE|NLD',
+      'PID|1||9999123^^^ZIEKENHUIS^PI||Bakker&&Bakker^Anna^^^^^L||19650412|F',
+      'PV1|1|I|C3^312^1^ZIEKENHUIS',
+      'ORC|RE|ORD123|LAB456||CM',
+      'OBR|1|ORD123|LAB456|BLOED^Bloedbeeld^L|||20261209120000|||||||||12345678^Huisarts^H^^^^^^VEKTIS||||||20261209142500|||F',
+      'OBX|1|NM|HB^Hemoglobine^L||8.1|mmol/L|7.5-10.0|N|||F|||20261209142500',
+      'OBX|2|NM|LEUC^Leukocyten^L||12.4|10*9/L|4.0-10.0|H|||F|||20261209142500',
+      'OBX|3|NM|TROMB^Trombocyten^L||250|10*9/L|150-400|N|||F|||20261209142500',
+      'NTE|1|L|Monster gehemolyseerd, controle aanbevolen.',
+    ),
+  },
+  {
+    id: 'ormO01',
+    text: lines(
+      'MSH|^~\\&|EPD|ZIEKENHUIS|RIS|RADIOLOGIE|20261209091000||ORM^O01|ORM0001|P|2.3.1',
+      'PID|1||9999456^^^ZH^PI||Visser^Piet^J||19521103|M',
+      'PV1|1|O|RAD^^^ZIEKENHUIS',
+      'ORC|NW|PLC789|||||^^^20261210080000^^R||20261209090500|||12345678^Specialist^S',
+      'OBR|1|PLC789||XTHORAX^X-thorax 2 richtingen^L|||||||||Hoesten sinds 3 weken|||12345678^Specialist^S|||||||||||^^^20261210080000^^R',
+    ),
+  },
+  {
+    id: 'siuS12',
+    text: lines(
+      'MSH|^~\\&|AGENDA|ZIEKENHUIS|EPD|ZIEKENHUIS|20261209110000||SIU^S12^SIU_S12|SIU0001|P|2.5.1',
+      'SCH|AFS123|AFS123||||CONTROLE^Controle^L|CONTROLE^Controle afspraak^L|NORMAL|20|MIN|^^20^20261215093000^20261215095000|||||12345678^Planner^P||||12345678^Planner^P|||||BOOKED',
+      'PID|1||9999789^^^ZIEKENHUIS^PI||Smit^Lotte||19900707|F',
+      'RGS|1|A',
+      'AIL|1|A|POLI-CARD^^^ZIEKENHUIS',
+      'AIP|1|A|12345678^Cardioloog^C|ATT',
+    ),
+  },
+  {
+    id: 'adtA40',
+    text: lines(
+      'MSH|^~\\&|HIS|ZIEKENHUIS|MPI|ZIEKENHUIS|20261209120000||ADT^A40^ADT_A39|MRG0001|P|2.5.1',
+      'EVN|A40|20261209120000',
+      'PID|1||9999111^^^ZIEKENHUIS^PI||Mulder^Sanne||19781010|F',
+      'MRG|9999222^^^ZIEKENHUIS^PI',
+    ),
+  },
+  {
+    id: 'batch',
+    text: lines(
+      'FHS|^~\\&|LIMS|LAB|HIS|ZIEKENHUIS|20261209150000',
+      'BHS|^~\\&|LIMS|LAB|HIS|ZIEKENHUIS|20261209150000',
+      'MSH|^~\\&|LIMS|LAB|HIS|ZIEKENHUIS|20261209150000||ACK^R01^ACK|B0001|P|2.5.1',
+      'MSA|AA|LAB20261209001',
+      'MSH|^~\\&|LIMS|LAB|HIS|ZIEKENHUIS|20261209150001||ACK^R01^ACK|B0002|P|2.5.1',
+      'MSA|AE|LAB20261209002',
+      'ERR||OBX^2^5|102^Data type error^HL70357|E',
+      'BTS|2',
+      'FTS|1',
+    ),
+  },
+  {
+    id: 'errors',
+    text: lines(
+      'MSH|^~\\&|HIS|ZIEKENHUIS|LAB|ZIEKENHUIS|2026121|X|ADT^A01^ADT_A01|ERR0001|Q|2.5.1',
+      'EVN|A01|20261209',
+      'PV1|1|Z',
+      'PID|1||||Jansen^Jan\\Q\\||19801301|M~F',
+      'OBX|1|NM|GEWICHT^Gewicht^L||zeventig|kg',
+      'XYZ|1',
+    ),
+  },
+];

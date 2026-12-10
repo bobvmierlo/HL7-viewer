@@ -108,15 +108,15 @@ test.describe('privacy guarantees', () => {
 test.describe('ui', () => {
   test('switches language between Dutch and English', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('combobox').selectOption('en');
+    await page.getByTestId('language').selectOption('en');
     await expect(page.getByText('HL7 message', { exact: true })).toBeVisible();
-    await page.getByRole('combobox').selectOption('nl');
+    await page.getByTestId('language').selectOption('nl');
     await expect(page.getByText('HL7-bericht', { exact: true })).toBeVisible();
   });
 
   test('summarises the example message', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('combobox').selectOption('en');
+    await page.getByTestId('language').selectOption('en');
     await page.getByRole('button', { name: 'Load example' }).click();
     await expect(page.getByTestId('format')).toHaveText('HL7 v2');
     await expect(page.getByTestId('summary-type')).toHaveText('ADT^A04');
@@ -126,7 +126,7 @@ test.describe('ui', () => {
 
   test('drills down to subcomponents with definitions and table values', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('combobox').selectOption('en');
+    await page.getByTestId('language').selectOption('en');
     await page.getByTestId('hl7-input').fill(MESSAGE);
 
     // Segment names
@@ -188,7 +188,7 @@ test.describe('offline', () => {
 test.describe('editor, grid and search', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('combobox').selectOption('en');
+    await page.getByTestId('language').selectOption('en');
     await page.getByTestId('hl7-input').fill(MESSAGE);
     await expect(page.getByTestId('summary-type')).toHaveText('ADT^A04');
   });

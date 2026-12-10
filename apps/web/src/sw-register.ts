@@ -15,7 +15,8 @@ interface TrustedTypesLike {
 const SW_URL = '/sw.js';
 
 export function registerServiceWorker(): void {
-  if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
+  // The offline single-file build runs from disk and needs no service worker.
+  if (!('serviceWorker' in navigator) || import.meta.env.DEV || __OFFLINE__) return;
   const tt = (window as unknown as { trustedTypes?: TrustedTypesLike }).trustedTypes;
   const policy = tt?.createPolicy('hl7viewer-sw', {
     createScriptURL: (url) => {

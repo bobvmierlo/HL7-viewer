@@ -21,6 +21,7 @@ interface Props {
   result: ParseResult;
   validation: InputValidation | null;
   onJump: (d: Diagnostic) => void;
+  onEdit: (node: TreeNode, value: string) => void;
   view: MessageView | undefined;
   tables: Tables;
   messageIndex: number;
@@ -242,6 +243,7 @@ export function Inspector(p: Props) {
                 defs={view.defs}
                 tables={p.tables}
                 diagnostics={nodeDiagnostics}
+                onEdit={p.onEdit}
               />
             </aside>
           </div>

@@ -78,7 +78,14 @@ describe('validateMessage', () => {
     const r = validateMessage(parseHl7v2(input).messages[0]!, ref);
     expect(r.diagnostics.map((d) => `${d.code} ${d.path}`)).toEqual([]);
     expect(r.structure).toBe('ORU_R01');
-    expect(r.groups[3]).toEqual(['PATIENT_RESULT', 'ORDER_OBSERVATION', 'OBSERVATION']);
+    expect(r.groups[3]!.map((g) => g.name)).toEqual([
+      'PATIENT_RESULT',
+      'ORDER_OBSERVATION',
+      'OBSERVATION',
+    ]);
+    // The second order is a new occurrence of ORDER_OBSERVATION within the same patient result.
+    expect(r.groups[4]![0]!.id).toBe(r.groups[3]![0]!.id);
+    expect(r.groups[4]![1]!.id).not.toBe(r.groups[3]![1]!.id);
   });
 
   it('checks required fields, repetitions and lengths', () => {

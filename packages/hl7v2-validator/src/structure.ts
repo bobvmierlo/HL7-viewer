@@ -5,10 +5,16 @@ import type { Segment } from '@hl7-viewer/hl7v2-parser';
 /** Wildcard used by a few structures in the definitions. */
 const ANY = 'anyHL7Segment';
 
+/** One occurrence of a group: `id` differs between repetitions of the same group. */
+export interface GroupRef {
+  name: string;
+  id: number;
+}
+
 export interface StructureMatch {
   diagnostics: Diagnostic[];
-  /** Group names (outermost first) per segment index of the message; [] at message level. */
-  groups: string[][];
+  /** Groups (outermost first) per segment index of the message; [] at message level. */
+  groups: GroupRef[][];
 }
 
 const isZ = (id: string) => id.startsWith('Z');
@@ -39,7 +45,8 @@ interface Ctx {
   segs: Array<{ seg: Segment; index: number }>;
   i: number;
   diagnostics: Diagnostic[];
-  groups: string[][];
+  groups: GroupRef[][];
+  nextGroupId: number;
   structure: string;
   paths: string[];
   /** Segment ids that occur somewhere in the structure. */
@@ -64,7 +71,7 @@ function unexpected(ctx: Ctx, seg: Segment, index: number): Omit<Diagnostic, 'st
 function matchList(
   nodes: StructureNode[],
   ctx: Ctx,
-  stack: string[],
+  stack: GroupRef[],
   laterAccepts: (id: string) => boolean,
 ): void {
   nodes.forEach((node, k) => {
@@ -91,7 +98,7 @@ function matchList(
         matchList(
           children,
           ctx,
-          [...stack, node.group ?? ''],
+          [...stack, { name: node.group ?? '', id: ctx.nextGroupId++ }],
           (id) => (repeatable && canStart(node, id)) || rest(id),
         );
         if (ctx.i === before) break;
@@ -165,6 +172,7 @@ export function matchStructure(
     i: 0,
     diagnostics: [],
     groups: segments.map(() => []),
+    nextGroupId: 1,
     structure: name,
     paths,
     inStructure,

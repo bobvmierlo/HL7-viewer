@@ -24,6 +24,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter @hl7-viewer/web build:offline
       - name: Install Playwright browser
         run: pnpm --filter @hl7-viewer/web exec playwright install --with-deps chromium
       - name: End-to-end tests (privacy guarantees)

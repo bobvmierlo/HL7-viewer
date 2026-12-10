@@ -4,7 +4,9 @@ import './i18n';
 import './index.css';
 import { App } from './App';
 import { registerServiceWorker } from './sw-register';
+import { initTheme } from './theme';
 
+initTheme();
 registerServiceWorker();
 
 createRoot(document.getElementById('root')!).render(

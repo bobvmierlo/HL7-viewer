@@ -14,7 +14,17 @@
     "label": "HL7 message",
     "placeholder": "Paste an HL7 v2 message here (starts with MSH|^~\\&|...)",
     "clear": "Clear",
-    "example": "Load example"
+    "example": "Load example",
+    "examples": "More examples…",
+    "exampleNames": {
+      "adtA04": "ADT^A04 – outpatient registration",
+      "oruR01": "ORU^R01 – lab result",
+      "ormO01": "ORM^O01 – radiology order (v2.3.1)",
+      "siuS12": "SIU^S12 – new appointment",
+      "adtA40": "ADT^A40 – merge patients",
+      "batch": "Batch with two ACKs",
+      "errors": "Message with errors (validation)"
+    }
   },
   "status": {
     "loading": "Loading definitions…",
@@ -164,5 +174,96 @@
   "search": {
     "placeholder": "Search by path (PID-5.1) or value",
     "none": "No results."
+  },
+  "mode": {
+    "label": "View",
+    "inspect": "Inspect",
+    "compare": "Compare"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "tools": {
+    "title": "Tools",
+    "anonymise": "Anonymise",
+    "ack": "Generate ACK",
+    "exportJson": "JSON",
+    "exportXml": "XML (v2.xml)",
+    "exportLabel": "Export:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "openInEditor": "Open in editor",
+    "close": "Close",
+    "ackTitle": "Acknowledgement (ACK) for message {{n}}",
+    "ackCode": "Acknowledgement code",
+    "ackCodes": {
+      "AA": "AA – accepted",
+      "AE": "AE – error",
+      "AR": "AR – rejected",
+      "CA": "CA – commit accept",
+      "CE": "CE – commit error",
+      "CR": "CR – commit reject"
+    },
+    "ackWarnings": "Also include warnings as ERR",
+    "exportTitle": "Export of message {{n}} ({{format}})",
+    "exportNote": "Values are decoded; element names follow the HL7 v2 XML encoding.",
+    "anonymised": "{{count}} values replaced with fictitious data (consistent within this input). Undo: Ctrl+Z in the editor.",
+    "nothingReplaced": "No personal data found in the known fields.",
+    "freeText": "Free text was not changed and may still contain personal data: {{paths}}. Please check it yourself.",
+    "anonymiseHelp": "Replaces names, BSN, IDs, birth date, address, phone and e-mail in PID, NK1, GT1, IN1, MRG and PV1."
+  },
+  "pii": {
+    "title": "This looks like real personal data",
+    "text": "Found: {{kinds}}. Everything stays local in your browser. To share the message or use it as test data, anonymise it first.",
+    "kinds": {
+      "name": "name",
+      "birthdate": "birth date",
+      "bsn": "BSN",
+      "address": "address",
+      "phone": "phone number"
+    },
+    "anonymise": "Anonymise now",
+    "dismiss": "Hide"
+  },
+  "edit": {
+    "title": "Edit value",
+    "apply": "Apply",
+    "hint": "Delimiters are escaped automatically."
+  },
+  "paths": {
+    "title": "Path",
+    "hl7": "HL7",
+    "terser": "HAPI Terser",
+    "cloverleaf": "Cloverleaf",
+    "cloverleafNote": "without groups",
+    "copy": "Copy {{kind}} path"
+  },
+  "compare": {
+    "a": "Message A",
+    "b": "Message B",
+    "placeholderB": "Paste the message to compare with here",
+    "ignoreMsh": "Ignore MSH-7 (timestamp) and MSH-10 (control ID)",
+    "ignoreDates": "Ignore all date/time fields",
+    "swap": "Swap A ⇄ B",
+    "summary": "{{count}} differences in {{compared}} compared values",
+    "identical": "No differences ({{compared}} values compared).",
+    "onlyIn": "Message {{n}} only exists in {{side}}.",
+    "kinds": {
+      "changed": "changed",
+      "added": "only in B",
+      "removed": "only in A"
+    },
+    "kind": "Difference",
+    "path": "Position",
+    "name": "Name",
+    "valueA": "A",
+    "valueB": "B",
+    "empty": "Paste an HL7 v2 message in both boxes to compare them.",
+    "message": "Message {{n}}",
+    "messages": "{{a}} messages in A, {{b}} in B; compared in order."
   }
 }

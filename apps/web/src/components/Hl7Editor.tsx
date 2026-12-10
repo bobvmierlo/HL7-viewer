@@ -37,6 +37,8 @@ interface Props {
   hoverAt: (pos: number) => HoverInfo | undefined;
   placeholder: string;
   label: string;
+  /** data-testid of the editable content (default `hl7-input`). */
+  testId?: string;
 }
 
 const MAX_DECORATED = 2_000_000; // characters; beyond this only the first part is coloured
@@ -265,7 +267,7 @@ export function Hl7Editor(props: Props) {
             autocomplete: 'off',
             'data-gramm': 'false',
             'data-enable-grammarly': 'false',
-            'data-testid': 'hl7-input',
+            'data-testid': latest.current.testId ?? 'hl7-input',
             'aria-label': latest.current.label,
           }),
           hoverTooltip((_view, pos): Tooltip | null => {
@@ -288,8 +290,20 @@ export function Hl7Editor(props: Props) {
   // External value changes (example, clear).
   useEffect(() => {
     const view = viewRef.current;
-    if (view && view.state.doc.toString() !== props.value) {
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: props.value } });
+    const current = view?.state.doc.toString();
+    if (view && current !== undefined && current !== props.value) {
+      // Replace only the part that changed (an edit or anonymisation), so undo and the
+      // cursor position keep working.
+      const next = props.value;
+      let from = 0;
+      while (from < current.length && from < next.length && current[from] === next[from]) from++;
+      let endA = current.length;
+      let endB = next.length;
+      while (endA > from && endB > from && current[endA - 1] === next[endB - 1]) {
+        endA--;
+        endB--;
+      }
+      view.dispatch({ changes: { from, to: endA, insert: next.slice(from, endB) } });
     }
   }, [props.value]);
 

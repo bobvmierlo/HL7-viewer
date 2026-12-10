@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 
+/* Dark mode follows the `dark` class on <html>, set from the theme choice (theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 html {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
 }
 
 /* Colours for the HL7 editor. The editor lives in a shadow root; CSS variables inherit into it. */
@@ -24,24 +30,22 @@ html {
   --hl7-diag-warning: var(--color-amber-600);
   --hl7-diag-info: var(--color-sky-600);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --hl7-editor-bg: var(--color-slate-900);
-    --hl7-editor-border: var(--color-slate-700);
-    --hl7-editor-text: var(--color-slate-100);
-    --hl7-editor-gutter: var(--color-slate-500);
-    --hl7-seg: var(--color-teal-300);
-    --hl7-fs: var(--color-slate-500);
-    --hl7-rs: var(--color-fuchsia-400);
-    --hl7-cs: var(--color-sky-400);
-    --hl7-ss: var(--color-amber-400);
-    --hl7-esc: var(--color-violet-400);
-    --hl7-selected: var(--color-teal-800);
-    --hl7-active-line: rgb(255 255 255 / 0.04);
-    --hl7-tooltip-bg: var(--color-slate-800);
-    --hl7-meaning: var(--color-sky-300);
-    --hl7-diag-error: var(--color-red-400);
-    --hl7-diag-warning: var(--color-amber-400);
-    --hl7-diag-info: var(--color-sky-400);
-  }
+html.dark {
+  --hl7-editor-bg: var(--color-slate-900);
+  --hl7-editor-border: var(--color-slate-700);
+  --hl7-editor-text: var(--color-slate-100);
+  --hl7-editor-gutter: var(--color-slate-500);
+  --hl7-seg: var(--color-teal-300);
+  --hl7-fs: var(--color-slate-500);
+  --hl7-rs: var(--color-fuchsia-400);
+  --hl7-cs: var(--color-sky-400);
+  --hl7-ss: var(--color-amber-400);
+  --hl7-esc: var(--color-violet-400);
+  --hl7-selected: var(--color-teal-800);
+  --hl7-active-line: rgb(255 255 255 / 0.04);
+  --hl7-tooltip-bg: var(--color-slate-800);
+  --hl7-meaning: var(--color-sky-300);
+  --hl7-diag-error: var(--color-red-400);
+  --hl7-diag-warning: var(--color-amber-400);
+  --hl7-diag-info: var(--color-sky-400);
 }

@@ -23,12 +23,12 @@ import {
 } from '@hl7-viewer/hl7v2-parser';
 import { findEscapeProblems } from './escape.js';
 import { checkPrimitive, STRICT_PRIMITIVES } from './primitives.js';
-import { matchStructure } from './structure.js';
+import { matchStructure, type GroupRef } from './structure.js';
 
 export interface MessageValidation {
   diagnostics: Diagnostic[];
-  /** Group names (outermost first) per segment, from the structure match. */
-  groups: string[][];
+  /** Groups (outermost first) per segment, from the structure match. */
+  groups: GroupRef[][];
   /** Message structure that was checked, e.g. `ADT_A01`. */
   structure?: string;
   /** Definitions version used. */
@@ -381,7 +381,7 @@ export function validateMessage(
   const event = getValue(message, 'MSH', 9, 2);
   const structureName = getValue(message, 'MSH', 9, 3);
   const structure = resolveStructure(defs, type, event, structureName);
-  let groups: string[][] = message.segments.map(() => []);
+  let groups: GroupRef[][] = message.segments.map(() => []);
   if (structure) {
     const match = matchStructure(message.segments, paths, structure.name, structure.def);
     groups = match.groups;

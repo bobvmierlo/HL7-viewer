@@ -273,10 +273,10 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 ## 12. Todo-lijst
 
 ### Gepland
-- [ ] **Vergelijken (compare)**: twee berichten naast elkaar, verschillen per veld, subveld en subsubveld
+- [x] **Vergelijken (compare)**: twee berichten naast elkaar, verschillen per veld, subveld en subsubveld
       gemarkeerd. Opties om MSH-7/MSH-10 en andere tijdstempels/ID's te negeren; ook twee batches
       vergelijken (bericht voor bericht). Hoort bij fase 4.
-- [ ] **Licht/donker thema met schakelaar**: nu volgt de site alleen de systeeminstelling; toevoegen:
+- [x] **Licht/donker thema met schakelaar**: nu volgt de site alleen de systeeminstelling; toevoegen:
       keuze licht / donker / systeem, lokaal onthouden (alleen de voorkeur, nooit berichtinhoud).
 - [ ] **EDIFACT-ondersteuning** voor Nederlandse zorgberichten, o.a. **MEDRAD** (radiologie),
       **MEDLAB** (laboratorium) en andere ziekenhuisgerelateerde EDIFACT-berichten (te inventariseren).
@@ -326,5 +326,26 @@ Lijst wordt in fase 3 uitgewerkt in `packages/profiles/nl-*` met testberichten.
 - Prestatie: 1 MB (3200 berichten) plakken en tonen in ± 0,5 s; bij meer dan 20 berichten een keuzelijst.
 - Release-workflow (tag `v*` → GitHub Release met notities en zip), versie zichtbaar in de footer.
 
+### Fase 2 – validatie (gereed, v0.2.0)
+- Nieuw pakket **`hl7v2-validator`**, lagen 1–3 voor v2.1–2.9: syntax (escapes, versie, dubbele
+  control-ID's, batchtellingen), berichtstructuur-matching met groepen (greedy matcher; keuzes in de
+  definities tellen als optioneel omdat ze vaak reeksen zijn), en veldniveau (verplicht, herhaling, lengte,
+  vervallen velden, componenten, datatypes NM/SI/DT/TM/DTM, tabelwaarden ID/IS/CE/CWE).
+- Meldingen met code (`HL7-STRUCT-001` e.d.), ernst, pad en positie; vertaald in NL/EN.
+- Meldingenpaneel met filter, golflijnen in de editor, stippen in boom/tabel/zoeken, teller per bericht.
+- Prestatie: 3200 berichten valideren in ± 0,2 s.
+
+### Fase 4 – gereedschap (gereed, v0.2.0)
+- Nieuw pakket **`hl7v2-tools`**: anonimiseren (incl. NL-achternaam met voorvoegsel en BSN met 11-proef),
+  PII-detectie, ACK/NACK met ERR (≥ 2.5 en ouder formaat), JSON- en XML-export, vergelijken (LCS op
+  segmenten), escaping, HAPI Terser- en Cloverleaf-paden.
+- UI: PII-banner, gereedschapsbalk, uitvoerpaneel (kopiëren/downloaden/openen), vergelijkmodus, bewerken in
+  het detailpaneel, voorbeeldberichten, thema-schakelaar.
+- Offline single-file build (`pnpm --filter @hl7-viewer/web build:offline`): één HTML-bestand met CSP in
+  een meta-tag (hashes van het inline script en de stylesheet, `connect-src 'none'`), als release-asset.
+
 ### Bekende hiaten
 - Nederlandse codes (bv. `NNNLD` in tabel 0203) staan niet in de basisstandaard → NL-profiel (fase 3).
+  De validator meldt die nu als *info* (`HL7-TYPE-006`).
+- Anonimiseren laat vrije tekst (NTE-3, OBX-5 als tekst) ongemoeid en meldt die alleen.
+- De offline build bevat alle definities (± 750 kB gzip) en heeft geen service worker nodig.
