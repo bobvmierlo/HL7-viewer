@@ -1,6 +1,17 @@
 # HL7 Viewer
 
-**Online: <https://hl7-viewer.imagingexperts.nl>** · [HL7 v2-naslag](https://hl7-viewer.imagingexperts.nl/naslag) · [English](https://hl7-viewer.imagingexperts.nl/en/)
+[![CI](https://github.com/bobvmierlo/HL7-viewer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bobvmierlo/HL7-viewer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/bobvmierlo/HL7-viewer)](https://github.com/bobvmierlo/HL7-viewer/releases/latest)
+[![Licentie](https://img.shields.io/github/license/bobvmierlo/HL7-viewer?label=licentie)](LICENSE)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fhl7-viewer.imagingexperts.nl&label=site)](https://hl7-viewer.imagingexperts.nl)
+[![Privacy](https://img.shields.io/badge/privacy-100%25%20in%20de%20browser-brightgreen)](#hl7-viewer)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/bobvmierlo)
+
+Nederlands · [English](README.en.md)
+
+**Online: <https://hl7-viewer.imagingexperts.nl>** · [HL7 v2-naslag](https://hl7-viewer.imagingexperts.nl/naslag)
 
 HL7 v2- en EDIFACT-berichten (Nederlandse zorgberichten zoals MEDLAB, MEDRAD en MEDSPE) ontleden en
 valideren, **volledig in de browser**. Er is geen server die berichten

@@ -1,9 +1,20 @@
 name: CI
 
+# Alleen documentatie die niet in de site terechtkomt: dan slaat CI over (zie docs.yml).
+# THIRD_PARTY.md zit wel in de build (licentieteksten), dus die telt mee.
 on:
   push:
     branches: [main]
+    paths: &code
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!.github/ISSUE_TEMPLATE/**'
+      - '!.github/FUNDING.yml'
+      - '!LICENSE'
+      - 'THIRD_PARTY.md'
   pull_request:
+    paths: *code
 
 permissions:
   contents: read
