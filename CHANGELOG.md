@@ -2,6 +2,35 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [Unreleased]
+
+EDIFACT voor Nederlandse zorgberichten.
+
+### Toegevoegd
+
+- **EDIFACT-viewer**: invoer die begint met `UNA`, `UNB` of `UNH` wordt herkend als UN/EDIFACT
+  (ISO 9735). De parser bewaart exacte posities en kent `UNA`, het release-teken `?`, syntaxisniveau B
+  en herhalingen (syntaxisversie 4); regeleinden in plaats van `'` worden geaccepteerd (met een
+  waarschuwing). Boom, detailpaneel, kleuring in de editor, tooltip, zoeken en bewerken werken zoals bij
+  HL7 v2 (paden als `NAD[2]-3.1`).
+- **Envelopcontroles**: UNT-telling (inclusief UNH en UNT) en -referentie, UNZ-telling en -referentie,
+  ontbrekende UNT/UNZ en segmenten buiten een bericht.
+- **Berichtdefinities** (pakket `@hl7-viewer/edifact`), met structuur, segmentgroepen, formaat,
+  verplichting, gebruik volgens de handleiding (R/D/A/O/N/X), codes en korte Nederlandse toelichtingen:
+  - **3i-berichten** (versie 1): MEDLAB, MEDRAD, MEDMUT, MEDREC, MEDSPE, MEDOVZ, MEDVRI, MEDEHB en het
+    servicebericht MEDSER, inclusief controle van de nestingsindexen (`BEP:1:1:3`);
+  - **MEDSPE 3.1** en **3.3** (huisartsen- en specialistenbrief), **MEDMUT 3.1** (patiëntmutatie) en
+    **MEDREC 3.2H** (medisch recept afleverbericht).
+    Bron: Nictiz-specificaties (CC BY 4.0), samengevat; zie `docs/EDIFACT-BRONNEN.md`.
+- **Persoonsgegevens in EDIFACT**: de waarschuwing en _Anonimiseren_ werken ook voor 3i (PID, PAD) en de
+  UN-berichten (PID, NAD+PAT, PNA, DTM geboortedatum, ADR woonadres, GIR). Vrije tekst (TXT, VRS, OPB,
+  FTX, …) wordt gemeld maar niet gewijzigd.
+- Voorbeeldberichten **MEDLAB**, **MEDRAD** en **MEDSPE 3.1** (fictieve gegevens).
+
+### Gewijzigd
+
+- Het invoerveld heet nu _Bericht_ en de beschrijving noemt EDIFACT.
+
 ## [0.3.0] - 2026-12-10
 
 Nederlandse afwijkingen en profielen (fase 3).

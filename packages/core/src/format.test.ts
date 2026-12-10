@@ -27,6 +27,13 @@ describe('detectFormat', () => {
     expect(detectFormat('<Patient xmlns="http://hl7.org/fhir"></Patient>')).toBe('fhir-xml');
   });
 
+  it('detects UN/EDIFACT interchanges and messages', () => {
+    expect(detectFormat("UNA:+.? 'UNB+UNOA:1+A+B+261210:1015+1'")).toBe('edifact');
+    expect(detectFormat("\uFEFF\nUNB+UNOC:3+A+B+261210:1015+1'")).toBe('edifact');
+    expect(detectFormat("UNH+1+MEDLAB:1'")).toBe('edifact');
+    expect(detectFormat('UNHAPPY')).toBe('unknown');
+  });
+
   it('returns unknown for other input', () => {
     expect(detectFormat('')).toBe('unknown');
     expect(detectFormat('hello world')).toBe('unknown');

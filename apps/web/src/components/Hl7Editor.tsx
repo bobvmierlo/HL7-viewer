@@ -15,6 +15,7 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
 import type { Diagnostic, Severity } from '@hl7-viewer/core';
 import type { ParseResult } from '@hl7-viewer/hl7v2-parser';
+import type { EdiParseResult } from '@hl7-viewer/edifact';
 
 export interface HoverInfo {
   path: string;
@@ -28,7 +29,7 @@ export interface HoverInfo {
 interface Props {
   value: string;
   onChange: (value: string) => void;
-  result: ParseResult | null;
+  result: ParseResult | EdiParseResult | null;
   /** Findings to underline; only those with a range are shown. */
   diagnostics: Diagnostic[];
   /** Range of the node selected in the tree/grid/search, highlighted and scrolled into view. */
@@ -79,8 +80,48 @@ const diagnosticsField = StateField.define<DecorationSet>({
 });
 
 /** Syntax colouring from the parse result: exact positions, whatever the delimiters are. */
-function buildDecorations(result: ParseResult | null, doc: string): DecorationSet {
+/** EDIFACT: tag, element and component separators, release characters and the UNA string. */
+function buildEdiDecorations(result: EdiParseResult, doc: string): DecorationSet {
+  const ranges: Array<[number, number, Decoration]> = [];
+  for (const ic of result.interchanges) if (ic.una) ranges.push([ic.una.start, ic.una.end, SEG]);
+  for (const seg of result.segments) {
+    if (seg.start > MAX_DECORATED) break;
+    ranges.push([seg.tagSpan.start, seg.tagSpan.end, SEG]);
+    for (const el of seg.elements) {
+      ranges.push([el.start - 1, el.start, FS]);
+      el.repetitions.forEach((r, ri) => {
+        if (ri > 0) ranges.push([r.start - 1, r.start, RS]);
+        r.components.forEach((c, ci) => {
+          if (ci > 0) ranges.push([c.start - 1, c.start, CS]);
+        });
+      });
+    }
+    if (doc[seg.end] === result.delimiters.segment) ranges.push([seg.end, seg.end + 1, SS]);
+  }
+  const rel = result.delimiters.release;
+  if (rel) {
+    const e = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const m of doc.slice(0, MAX_DECORATED).matchAll(new RegExp(`${e}[\\s\\S]`, 'g'))) {
+      ranges.push([m.index, m.index + 2, ESC]);
+    }
+  }
+  ranges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const builder = new RangeSetBuilder<Decoration>();
+  let last = -1;
+  for (const [from, to, deco] of ranges) {
+    // Release sequences overlap separators they escape: keep the first range.
+    if (from < last) continue;
+    if (from >= 0 && from < to && to <= doc.length) {
+      builder.add(from, to, deco);
+      last = to;
+    }
+  }
+  return builder.finish();
+}
+
+function buildDecorations(result: ParseResult | EdiParseResult | null, doc: string): DecorationSet {
   if (!result) return Decoration.none;
+  if ('delimiters' in result) return buildEdiDecorations(result, doc);
   const ranges: Array<[number, number, Decoration]> = [];
   const segments = [...result.batchSegments, ...result.messages.flatMap((m) => m.segments)];
 

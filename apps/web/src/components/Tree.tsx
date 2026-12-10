@@ -98,6 +98,14 @@ function TreeItem({
               ({t('tree.notInStandard')})
             </span>
           )}
+          {node.group && (
+            <span
+              className="ml-2 rounded bg-slate-100 px-1 font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+              title={t('edi.group')}
+            >
+              {t('edi.groupShort', { group: node.group })}
+            </span>
+          )}
         </span>
         {node.kind !== 'segment' && (
           <span className="min-w-0 truncate">

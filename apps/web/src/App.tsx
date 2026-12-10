@@ -18,6 +18,13 @@ import {
   toXml,
   type AckCode,
 } from '@hl7-viewer/hl7v2-tools';
+import {
+  anonymiseEdifact,
+  detectEdiPersonalData,
+  escapeEdi,
+  parseEdifact,
+  validateEdifact,
+} from '@hl7-viewer/edifact';
 import { LANGUAGES, setLanguage, type Language } from './i18n';
 import { getTheme, setTheme, THEMES, type Theme } from './theme';
 import { NetworkIndicator } from './components/NetworkIndicator';
@@ -35,7 +42,9 @@ import {
   type MessageView,
   type TreeNode,
 } from './model';
-import { EXAMPLE_MESSAGE, EXAMPLES } from './example';
+import { EDI_EXAMPLES, EXAMPLE_MESSAGE, EXAMPLES } from './example';
+import { buildEdiViews, ediMessageAt } from './ediModel';
+import { EdiInspector } from './components/EdiInspector';
 import { diagnosticText } from './diagnostics';
 import { ProfileMenu } from './components/ProfileMenu';
 import { allProfiles, loadActive, loadOwnProfiles, saveActive, saveOwnProfiles } from './profiles';
@@ -120,7 +129,25 @@ export function App() {
       validation ? [...validation.input, ...validation.messages.flatMap((m) => m.diagnostics)] : [],
     [validation],
   );
-  const personalData = useMemo(() => (result ? detectPersonalData(result.messages) : []), [result]);
+  const edi = useMemo(() => {
+    if (format !== 'edifact') return null;
+    const parsed = parseEdifact(input);
+    const validation = validateEdifact(parsed);
+    return { parsed, validation, views: buildEdiViews(parsed, validation) };
+  }, [format, input]);
+  const ediDiagnostics = useMemo(
+    () => (edi ? [...edi.parsed.diagnostics, ...edi.validation.diagnostics] : []),
+    [edi],
+  );
+  const personalData = useMemo(
+    () =>
+      result
+        ? detectPersonalData(result.messages)
+        : edi
+          ? detectEdiPersonalData(edi.parsed, edi.validation)
+          : [],
+    [result, edi],
+  );
 
   const viewOf = useCallback(
     (i: number): MessageView | undefined => {
@@ -130,11 +157,19 @@ export function App() {
     [result, reference],
   );
 
-  const index = result ? Math.min(messageIndex, Math.max(0, result.messages.length - 1)) : 0;
+  const messageCount = result?.messages.length ?? edi?.parsed.messages.length ?? 0;
+  const index = Math.min(messageIndex, Math.max(0, messageCount - 1));
   const view = viewOf(index);
   const message = result?.messages[index];
-  const expandedSet = expanded ?? new Set(view?.segments.map((s) => s.path) ?? []);
-  const selectedNode = view && selection ? findNode(view.segments, selection.path) : undefined;
+  /** Tree of message `i`, HL7 or EDIFACT. */
+  const segmentsOf = useCallback(
+    (i: number): TreeNode[] | undefined => (edi ? edi.views[i]?.segments : viewOf(i)?.segments),
+    [edi, viewOf],
+  );
+  const currentSegments = segmentsOf(index);
+  const expandedSet = expanded ?? new Set(currentSegments?.map((s) => s.path) ?? []);
+  const selectedNode =
+    currentSegments && selection ? findNode(currentSegments, selection.path) : undefined;
 
   const patient = useMemo(
     () => (message && activeIds.includes('nl-base') ? nlPatient(message) : undefined),
@@ -170,8 +205,11 @@ export function App() {
   };
 
   const messageAt = useCallback(
-    (pos: number) => result?.messages.findIndex((m) => pos >= m.start && pos <= m.end) ?? -1,
-    [result],
+    (pos: number) =>
+      edi
+        ? ediMessageAt(edi.views, pos)
+        : (result?.messages.findIndex((m) => pos >= m.start && pos <= m.end) ?? -1),
+    [result, edi],
   );
 
   /** New input (paste, typing, example): start afresh. */
@@ -196,26 +234,29 @@ export function App() {
 
   const onCursor = (pos: number) => {
     const i = messageAt(pos);
-    const v = i >= 0 ? viewOf(i) : undefined;
-    const node = v ? nodeAt(v.segments, pos) : undefined;
-    if (!v || !node) return;
+    const segs = i >= 0 ? segmentsOf(i) : undefined;
+    const node = segs ? nodeAt(segs, pos) : undefined;
+    if (!segs || !node) return;
     if (i !== index) setMessageIndex(i);
-    const base = i !== index ? new Set(v.segments.map((s) => s.path)) : expandedSet;
-    setExpanded(new Set([...base, ...ancestorsOf(v.segments, node.path)]));
+    const base = i !== index ? new Set(segs.map((s) => s.path)) : expandedSet;
+    setExpanded(new Set([...base, ...ancestorsOf(segs, node.path)]));
     setSelection({ path: node.path, source: 'editor' });
   };
 
   const hoverAt = (pos: number): HoverInfo | undefined => {
     const i = messageAt(pos);
-    const v = i >= 0 ? viewOf(i) : undefined;
-    const node = v ? nodeAt(v.segments, pos) : undefined;
+    const segs = i >= 0 ? segmentsOf(i) : undefined;
+    const node = segs ? nodeAt(segs, pos) : undefined;
     if (!node) return undefined;
-    const problems = (validation?.messages[i]?.diagnostics ?? [])
+    const candidates = edi
+      ? ediDiagnostics.filter((d) => d.messageIndex === undefined || d.messageIndex === i)
+      : (validation?.messages[i]?.diagnostics ?? []);
+    const problems = candidates
       .filter((d) => d.start !== undefined && d.end !== undefined && pos >= d.start && pos <= d.end)
       .map((d) => ({ severity: d.severity, text: diagnosticText(t, d) }));
     return {
       path: node.path,
-      name: node.name,
+      name: node.edi?.note ? `${node.name} — ${node.edi.note}` : node.name,
       value: node.value,
       ...(node.meaning ? { meaning: node.meaning } : {}),
       ...(problems.length ? { problems } : {}),
@@ -225,15 +266,20 @@ export function App() {
   /** Show a finding: select its node (or the segment it points at) and scroll the editor to it. */
   const onJump = (d: Diagnostic) => {
     const i = d.messageIndex ?? (d.start !== undefined ? messageAt(d.start) : -1);
-    const v = i >= 0 ? viewOf(i) : undefined;
-    if (!v) return;
-    const node =
-      (d.path ? findNode(v.segments, d.path) : undefined) ??
-      (d.start !== undefined ? nodeAt(v.segments, d.start) : undefined);
+    const segs = i >= 0 ? segmentsOf(i) : undefined;
+    if (!segs) return;
+    // Position first for EDIFACT: envelope paths (UNZ-1) can occur once per interchange.
+    const byPath = d.path ? findNode(segs, d.path) : undefined;
+    const byPos = d.start !== undefined ? nodeAt(segs, d.start) : undefined;
+    const node = edi
+      ? byPath && byPos?.path.startsWith(byPath.path)
+        ? byPath
+        : (byPos ?? byPath)
+      : (byPath ?? byPos);
     if (!node) return;
     if (i !== index) setMessageIndex(i);
-    const base = i !== index ? new Set(v.segments.map((s) => s.path)) : expandedSet;
-    setExpanded(new Set([...base, ...ancestorsOf(v.segments, node.path)]));
+    const base = i !== index ? new Set(segs.map((s) => s.path)) : expandedSet;
+    setExpanded(new Set([...base, ...ancestorsOf(segs, node.path)]));
     setSelection({ path: node.path, source: 'finding' });
   };
 
@@ -241,15 +287,23 @@ export function App() {
 
   /** Replace a leaf value; selection and expanded nodes stay, so the result is visible. */
   const onEdit = (node: TreeNode, value: string) => {
-    if (!message) return;
-    const text = escapeValue(value, message.encoding);
+    const text = edi
+      ? escapeEdi(value, edi.parsed.delimiters)
+      : message
+        ? escapeValue(value, message.encoding)
+        : undefined;
+    if (text === undefined) return;
     setInput(input.slice(0, node.start) + text + input.slice(node.end));
     setSelection({ path: node.path, source: 'inspector' });
   };
 
   const runAnonymise = () => {
-    if (!result) return;
-    const r = anonymise(input, result);
+    const r = edi
+      ? anonymiseEdifact(input, edi.parsed, edi.validation)
+      : result
+        ? anonymise(input, result)
+        : undefined;
+    if (!r) return;
     setInput(r.output);
     setSelection(undefined);
     setPiiDismissed(true);
@@ -382,7 +436,9 @@ export function App() {
                   <select
                     value=""
                     onChange={(e) => {
-                      const ex = EXAMPLES.find((x) => x.id === e.target.value);
+                      const ex = [...EXAMPLES, ...EDI_EXAMPLES].find(
+                        (x) => x.id === e.target.value,
+                      );
                       if (ex) loadExample(ex.text);
                     }}
                     className={selectClass}
@@ -390,11 +446,20 @@ export function App() {
                     aria-label={t('input.examples')}
                   >
                     <option value="">{t('input.examples')}</option>
-                    {EXAMPLES.map((ex) => (
-                      <option key={ex.id} value={ex.id}>
-                        {t(`input.exampleNames.${ex.id}`)}
-                      </option>
-                    ))}
+                    <optgroup label="HL7 v2">
+                      {EXAMPLES.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {t(`input.exampleNames.${ex.id}`)}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="EDIFACT">
+                      {EDI_EXAMPLES.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {t(`input.exampleNames.${ex.id}`)}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                   <button type="button" onClick={() => changeInput('')} className={buttonClass}>
                     {t('input.clear')}
@@ -411,8 +476,8 @@ export function App() {
               <Hl7Editor
                 value={input}
                 onChange={changeInput}
-                result={result}
-                diagnostics={allDiagnostics}
+                result={result ?? edi?.parsed ?? null}
+                diagnostics={edi ? ediDiagnostics : allDiagnostics}
                 highlight={
                   selectedNode
                     ? {
@@ -497,6 +562,25 @@ export function App() {
               </section>
             )}
 
+            {edi && edi.parsed.messages.length > 0 && (
+              <section
+                className="flex flex-wrap items-center gap-2 text-sm"
+                aria-label={t('tools.title')}
+                data-testid="tools"
+              >
+                <span className="font-semibold">{t('tools.title')}:</span>
+                <button
+                  type="button"
+                  className={smallButton}
+                  onClick={runAnonymise}
+                  title={t('tools.anonymiseHelp')}
+                  data-testid="tool-anonymise"
+                >
+                  {t('tools.anonymise')}
+                </button>
+              </section>
+            )}
+
             {notice && (
               <div
                 role="status"
@@ -575,6 +659,46 @@ export function App() {
                     }
                   : { note: t('tools.exportNote') })}
                 onClose={() => setOutput(null)}
+              />
+            )}
+
+            {edi && (
+              <EdiInspector
+                parsed={edi.parsed}
+                validation={edi.validation}
+                views={edi.views}
+                onJump={onJump}
+                onEdit={onEdit}
+                messageIndex={index}
+                onMessageIndex={(i) => {
+                  setMessageIndex(i);
+                  setSelection(undefined);
+                  setExpanded(null);
+                }}
+                selected={selection?.path}
+                revealSelected={selection?.source !== 'inspector'}
+                onSelect={onSelect}
+                expanded={expandedSet}
+                onToggle={(path) => {
+                  const next = new Set(expandedSet);
+                  if (next.has(path)) next.delete(path);
+                  else next.add(path);
+                  setExpanded(next);
+                }}
+                onExpandAll={() =>
+                  setExpanded(
+                    new Set(
+                      flatten(currentSegments ?? [])
+                        .filter((n) => n.children.length)
+                        .map((n) => n.path),
+                    ),
+                  )
+                }
+                onCollapseAll={() => setExpanded(new Set())}
+                showEmpty={showEmpty}
+                onShowEmpty={setShowEmpty}
+                query={query}
+                onQuery={setQuery}
               />
             )}
 

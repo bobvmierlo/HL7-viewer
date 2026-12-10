@@ -109,9 +109,9 @@ test.describe('ui', () => {
   test('switches language between Dutch and English', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('language').selectOption('en');
-    await expect(page.getByText('HL7 message', { exact: true })).toBeVisible();
+    await expect(page.getByText('Message', { exact: true })).toBeVisible();
     await page.getByTestId('language').selectOption('nl');
-    await expect(page.getByText('HL7-bericht', { exact: true })).toBeVisible();
+    await expect(page.getByText('Bericht', { exact: true })).toBeVisible();
   });
 
   test('summarises the example message', async ({ page }) => {
