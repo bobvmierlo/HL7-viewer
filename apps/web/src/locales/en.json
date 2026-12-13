@@ -27,16 +27,25 @@
     "exampleNames": {
       "adtA04": "ADT^A04 – outpatient registration",
       "adtA04Consent": "ADT^A04 – with consent (ZCO, NL)",
+      "adtA01": "ADT^A01 – inpatient admission",
+      "adtA03": "ADT^A03 – discharge",
+      "adtA08": "ADT^A08 – update patient information",
       "oruR01": "ORU^R01 – lab result",
-      "ormO01": "ORM^O01 – radiology order (v2.3.1)",
-      "omlO21": "OML^O21 – lab order, two tests (v2.5.1)",
+      "omlO21": "OML^O21 – laboratory order",
+      "ormO01": "ORM^O01 – radiology order (v2.4)",
+      "oruR01Rad": "ORU^R01 – radiology report",
+      "mdmT02": "MDM^T02 – document (operative report)",
       "siuS12": "SIU^S12 – new appointment",
+      "siuS15": "SIU^S15 – appointment cancelled",
       "adtA40": "ADT^A40 – merge patients",
       "batch": "Batch with two ACKs",
       "errors": "Message with errors (validation)",
       "medlab": "EDIFACT MEDLAB – lab report (3i)",
       "medrad": "EDIFACT MEDRAD – radiology report (3i)",
-      "medspe": "EDIFACT MEDSPE 3.1 – specialist's letter"
+      "medspe": "EDIFACT MEDSPE 3.1 – specialist's letter",
+      "medehb": "EDIFACT MEDEHB – emergency department report (3i)",
+      "medvri": "EDIFACT MEDVRI – free text message (3i)",
+      "medmut": "EDIFACT MEDMUT 3.1 – admission message"
     }
   },
   "status": {

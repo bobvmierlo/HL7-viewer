@@ -155,12 +155,10 @@ describe('definitions', () => {
 });
 
 describe('validateEdifact', () => {
-  it('MEDLAB: only the segment count (the example was shortened)', () => {
+  it('MEDLAB: structure and contents match the guide', () => {
     const { validation, all } = run(EXAMPLE_MEDLAB);
     expect(validation.messages[0]!.def?.id).toBe('MEDLAB-1');
-    expect(all.map((d) => [d.code, d.params])).toEqual([
-      ['EDI-ENV-001', { count: '31', expected: 21 }],
-    ]);
+    expect(all.filter((d) => d.severity !== 'info')).toEqual([]);
     const bep = validation.messages[0]!.segments.find((s) => s.path === 'BEP[3]')!;
     expect(bep.groups.map((g) => g.name)).toEqual(['1', '2', '3']);
   });
@@ -244,7 +242,7 @@ describe('personal data', () => {
     const validation = validateEdifact(parsed);
     const out = anonymiseEdifact(EXAMPLE_MEDLAB, parsed, validation, seeded());
     expect(out.output).toMatch(/\+BSN9999\d{5}'/);
-    expect(out.freeText).toEqual(['OPB', 'OPB[2]', 'COM']);
+    expect(out.freeText).toEqual(['OPB', 'OPU', 'COM']);
   });
 
   it('flags a real-looking BSN', () => {

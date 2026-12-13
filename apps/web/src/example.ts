@@ -1,5 +1,12 @@
 /** Synthetic example messages. All data is fictitious (test BSNs in the 9999 range). */
-import { EXAMPLE_MEDLAB, EXAMPLE_MEDRAD, EXAMPLE_MEDSPE } from '@hl7-viewer/edifact';
+import {
+  EXAMPLE_MEDEHB,
+  EXAMPLE_MEDLAB,
+  EXAMPLE_MEDMUT,
+  EXAMPLE_MEDRAD,
+  EXAMPLE_MEDSPE,
+  EXAMPLE_MEDVRI,
+} from '@hl7-viewer/edifact';
 
 const lines = (...l: string[]) => l.join('\r');
 
@@ -31,6 +38,58 @@ export const EXAMPLES: Example[] = [
     ),
   },
   {
+    id: 'adtA01',
+    text: lines(
+      'MSH|^~\\&|HIS|ZIEKENHUIS|LAB|ZIEKENHUIS|20261209143000||ADT^A01^ADT_A01|MSG00101|P|2.5.1|||AL|NE|NLD|8859/1',
+      'EVN|A01|20261209142500',
+      'PID|1||999910048^^^NLMINBIZA^NNNLD~0234567^^^ZIEKENHUIS^PI||Dijkstra&&Dijkstra^Hendrik^^^^^L||19470322|M|||Kerkstraat&Kerkstraat&5^^Ergens^^1234AB^NL^H||+31201234568^PRN^PH',
+      'NK1|1|Dijkstra&&Dijkstra^Grietje^^^^^L|SPO^Echtgenote^HL70063||+31612345678^PRN^CP',
+      'PV1|1|I|C3^312^1^ZIEKENHUIS|E|||12345678^Chirurg^C^^^^^^VEKTIS|||CHI|||||||12345678^Chirurg^C^^^^^^VEKTIS|IP|V20261209001^^^ZIEKENHUIS^VN|||||||||||||||||||||||||20261209142500',
+      'DG1|1||K40.90^Liesbreuk eenzijdig zonder obstructie of gangreen^I10|||A',
+    ),
+  },
+  {
+    id: 'adtA03',
+    text: lines(
+      'MSH|^~\\&|HIS|ZIEKENHUIS|LAB|ZIEKENHUIS|20261212110500||ADT^A03^ADT_A03|MSG00102|P|2.5.1|||AL|NE|NLD|8859/1',
+      'EVN|A03|20261212110000',
+      'PID|1||999910048^^^NLMINBIZA^NNNLD~0234567^^^ZIEKENHUIS^PI||Dijkstra&&Dijkstra^Hendrik^^^^^L||19470322|M|||Kerkstraat&Kerkstraat&5^^Ergens^^1234AB^NL^H||+31201234568^PRN^PH',
+      'PV1|1|I|C3^312^1^ZIEKENHUIS|E|||12345678^Chirurg^C^^^^^^VEKTIS|||CHI|||||||12345678^Chirurg^C^^^^^^VEKTIS|IP|V20261209001^^^ZIEKENHUIS^VN|||||||||||||||||01||||||||20261209142500|20261212110000',
+    ),
+  },
+  {
+    id: 'adtA08',
+    text: lines(
+      'MSH|^~\\&|HIS|ZIEKENHUIS|LAB|ZIEKENHUIS|20261210091500||ADT^A08^ADT_A01|MSG00103|P|2.5.1|||AL|NE|NLD|8859/1',
+      'EVN|A08|20261210091500',
+      'PID|1||999910048^^^NLMINBIZA^NNNLD~0234567^^^ZIEKENHUIS^PI||Dijkstra&&Dijkstra^Hendrik^^^^^L||19470322|M|||Molenweg&Molenweg&18^^Ergens^^1235CD^NL^H||+31201234599^PRN^PH',
+      'PV1|1|I|C3^312^1^ZIEKENHUIS|E|||12345678^Chirurg^C^^^^^^VEKTIS|||CHI|||||||12345678^Chirurg^C^^^^^^VEKTIS|IP|V20261209001^^^ZIEKENHUIS^VN|||||||||||||||||||||||||20261209142500',
+    ),
+  },
+  {
+    id: 'adtA40',
+    text: lines(
+      'MSH|^~\\&|HIS|ZIEKENHUIS|MPI|ZIEKENHUIS|20261209120000||ADT^A40^ADT_A39|MRG0001|P|2.5.1',
+      'EVN|A40|20261209120000',
+      'PID|1||9999111^^^ZIEKENHUIS^PI~999910036^^^NLMINBIZA^NNNLD||Mulder^Sanne||19781010|F',
+      'MRG|9999222^^^ZIEKENHUIS^PI',
+    ),
+  },
+  {
+    id: 'omlO21',
+    text: lines(
+      'MSH|^~\\&|EPD|ZIEKENHUIS|LIMS|LAB|20261209100500||OML^O21^OML_O21|OML0001|P|2.5.1|||AL|NE|NLD',
+      'PID|1||9999456^^^ZIEKENHUIS^PI~999910012^^^NLMINBIZA^NNNLD||Visser&&Visser^Piet^J^^^^L||19521103|M',
+      'PV1|1|O|POLI-INT^^^ZIEKENHUIS',
+      'ORC|NW|ORD9001^EPD||GRP9001^EPD|||||20261209100500|||87654321^Internist^I^^^^^^VEKTIS',
+      'OBR|1|ORD9001^EPD||BBK^Bloedbeeld klein^L|||20261209100000||||||Moeheid, verdenking anemie',
+      'NTE|1|P|Nuchter afgenomen.',
+      'SPM|1|M20261209001^EPD||BLDV^Veneus bloed^HL70487|||||||P||||||20261209100000',
+      'ORC|NW|ORD9002^EPD||GRP9001^EPD|||||20261209100500|||87654321^Internist^I^^^^^^VEKTIS',
+      'OBR|2|ORD9002^EPD||FERR^Ferritine^L|||20261209100000||||||Moeheid, verdenking anemie',
+    ),
+  },
+  {
     id: 'oruR01',
     text: lines(
       'MSH|^~\\&|LIMS|LAB|HIS|ZIEKENHUIS|20261209143000||ORU^R01^ORU_R01|LAB20261209001|P|2.5.1|||AL|NE|NLD',
@@ -55,16 +114,28 @@ export const EXAMPLES: Example[] = [
     ),
   },
   {
-    // Two lab orders in one message: each ORC/OBR is its own ORDER.
-    id: 'omlO21',
+    id: 'oruR01Rad',
     text: lines(
-      'MSH|^~\\&|EPD|ZIEKENHUIS|LIMS|LAB|20261209100500||OML^O21^OML_O21|OML0001|P|2.5.1|||AL|NE|NLD',
-      'PID|1||999910012^^^NLMINBIZA^NNNLD||Visser&&Visser^Piet^J^^^^L||19521103|M',
-      'PV1|1|O|POLI-INT^^^ZIEKENHUIS',
-      'ORC|NW|ORD9001^EPD||GRP9001^EPD|||||20261209100500',
-      'OBR|1|ORD9001^EPD||HB^Hemoglobine^L|||20261209100000',
-      'ORC|NW|ORD9002^EPD||GRP9001^EPD|||||20261209100500',
-      'OBR|2|ORD9002^EPD||FERR^Ferritine^L|||20261209100000',
+      'MSH|^~\\&|RIS|RADIOLOGIE|EPD|ZIEKENHUIS|20261210103000||ORU^R01^ORU_R01|RAD0001|P|2.5.1|||AL|NE|NLD',
+      'PID|1||9999456^^^ZIEKENHUIS^PI~999910012^^^NLMINBIZA^NNNLD||Visser&&Visser^Piet^J^^^^L||19521103|M',
+      'PV1|1|O|RAD^^^ZIEKENHUIS',
+      'ORC|RE|PLC789|ACC2026001||CM',
+      'OBR|1|PLC789|ACC2026001|XTHORAX^X-thorax 2 richtingen^L|||20261210080500|||||||||12345678^Specialist^S^^^^^^VEKTIS||||||20261210102500||RAD|F',
+      'OBX|1|TX|VERSLAG^Verslag^L|1|Vergeleken met 03-2025. Normale hartgrootte.||||||F',
+      'OBX|2|TX|VERSLAG^Verslag^L|2|Geen consolidaties, geen pleuravocht. Geen pneumothorax.||||||F',
+      'OBX|3|TX|CONCL^Conclusie^L|1|Geen afwijkingen die de klachten verklaren.||||||F',
+    ),
+  },
+  {
+    id: 'mdmT02',
+    text: lines(
+      'MSH|^~\\&|EPD|ZIEKENHUIS|ARCHIEF|ZIEKENHUIS|20261209163000||MDM^T02^MDM_T02|MDM0001|P|2.5.1|||AL|NE|NLD',
+      'EVN|T02|20261209163000',
+      'PID|1||999910048^^^NLMINBIZA^NNNLD~0234567^^^ZIEKENHUIS^PI||Dijkstra&&Dijkstra^Hendrik^^^^^L||19470322|M|||Kerkstraat&Kerkstraat&5^^Ergens^^1234AB^NL^H||+31201234568^PRN^PH',
+      'PV1|1|I|C3^312^1^ZIEKENHUIS',
+      'TXA|1|OPV^Operatieverslag^L|TX|20261209150000|12345678^Chirurg^C^^^^^^VEKTIS|||||||DOC20261209001^EPD|||||AU',
+      'OBX|1|TX|OPV^Operatieverslag^L|1|Laparoscopische liesbreukcorrectie rechts (TEP).||||||F',
+      'OBX|2|TX|OPV^Operatieverslag^L|2|Indirecte breuk, mat geplaatst. Geen complicaties.||||||F',
     ),
   },
   {
@@ -79,12 +150,14 @@ export const EXAMPLES: Example[] = [
     ),
   },
   {
-    id: 'adtA40',
+    id: 'siuS15',
     text: lines(
-      'MSH|^~\\&|HIS|ZIEKENHUIS|MPI|ZIEKENHUIS|20261209120000||ADT^A40^ADT_A39|MRG0001|P|2.5.1',
-      'EVN|A40|20261209120000',
-      'PID|1||9999111^^^ZIEKENHUIS^PI~999910036^^^NLMINBIZA^NNNLD||Mulder^Sanne||19781010|F',
-      'MRG|9999222^^^ZIEKENHUIS^PI',
+      'MSH|^~\\&|AGENDA|ZIEKENHUIS|EPD|ZIEKENHUIS|20261211083000||SIU^S15^SIU_S12|SIU0002|P|2.5.1',
+      'SCH|AFS123|AFS123||||PATCAN^Geannuleerd door patiënt^L|CONTROLE^Controle afspraak^L|NORMAL|20|MIN|^^20^20261215093000^20261215095000|||||12345678^Planner^P||||12345678^Planner^P|||||CANCELLED',
+      'PID|1||9999789^^^ZIEKENHUIS^PI~999910024^^^NLMINBIZA^NNNLD||Smit^Lotte||19900707|F',
+      'RGS|1|D',
+      'AIL|1|D|POLI-CARD^^^ZIEKENHUIS',
+      'AIP|1|D|12345678^Cardioloog^C|ATT',
     ),
   },
   {
@@ -116,9 +189,11 @@ export const EXAMPLES: Example[] = [
 
 /** EDIFACT examples (Dutch care messages), after real messages with fictitious data. */
 export const EDI_EXAMPLES: Example[] = [
-  // The original was shortened; the segment count is corrected here.
-  { id: 'medlab', text: EXAMPLE_MEDLAB.replace('UNT+31+', 'UNT+21+') },
+  { id: 'medlab', text: EXAMPLE_MEDLAB },
   // Sex and a two-digit birth date, as the 3i specification requires.
   { id: 'medrad', text: EXAMPLE_MEDRAD.replace('PID+1990:1:1++', 'PID+1990:01:01+V+') },
   { id: 'medspe', text: EXAMPLE_MEDSPE },
+  { id: 'medehb', text: EXAMPLE_MEDEHB },
+  { id: 'medvri', text: EXAMPLE_MEDVRI },
+  { id: 'medmut', text: EXAMPLE_MEDMUT },
 ];

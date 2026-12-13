@@ -25,7 +25,7 @@ test('EDIFACT example: detected, structured and without findings', async ({ page
   await page.getByTestId('tree').locator('[data-path="BEP[3]"]').click();
   await expect(page.getByTestId('detail-name')).toHaveText('Gegevens laboratoriumbepaling');
   await page.getByTestId('tree').locator('[data-path="BEP[3]-3"]').click();
-  await expect(page.getByTestId('detail-raw')).toHaveText('-559');
+  await expect(page.getByTestId('detail-raw')).toHaveText('88');
 });
 
 test('EDIFACT findings jump to the element; editing keeps the release character', async ({
