@@ -3,14 +3,16 @@ import { preloadAll } from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2 } from '@hl7-viewer/hl7v2-parser';
 import { NL_BASE, validateWithProfiles } from '@hl7-viewer/hl7v2-profiles';
 import { parseEdifact, validateEdifact } from '@hl7-viewer/edifact';
-import { EDI_EXAMPLES, EXAMPLES } from './example';
+import { EDI_EXAMPLES, EXAMPLES, exampleText, translateExample } from './example';
 
 const ref = await preloadAll();
 
 describe('examples (with the default NL profile)', () => {
-  for (const ex of EXAMPLES) {
-    it(`${ex.id} ${ex.id === 'errors' ? 'shows errors' : 'has no errors'}`, () => {
-      const r = validateWithProfiles(parseHl7v2(ex.text), ref, [NL_BASE]);
+  for (const [ex, lang] of EXAMPLES.flatMap((e) =>
+    (['nl', 'en'] as const).map((l) => [e, l] as const),
+  )) {
+    it(`${ex.id} (${lang}) ${ex.id === 'errors' ? 'shows errors' : 'has no errors'}`, () => {
+      const r = validateWithProfiles(parseHl7v2(exampleText(ex, lang)), ref, [NL_BASE]);
       const all = [...r.input, ...r.messages.flatMap((m) => m.diagnostics)];
       const errors = all.filter((d) => d.severity !== 'info').map((d) => `${d.code} ${d.path}`);
       if (ex.id === 'errors') expect(errors.length).toBeGreaterThan(5);
@@ -28,4 +30,25 @@ describe('EDIFACT examples', () => {
       expect(all.map((d) => `${d.code} ${d.path}`)).toEqual([]);
     });
   }
+});
+
+describe('English examples', () => {
+  for (const ex of [...EXAMPLES, ...EDI_EXAMPLES].filter((e) => e.en)) {
+    it(`${ex.id}: every Dutch text is found once or more and replaced`, () => {
+      let text = ex.text;
+      for (const [nl, en] of ex.en!) {
+        expect(text, nl).toContain(nl);
+        text = text.replaceAll(nl, en);
+      }
+      expect(exampleText(ex, 'en')).not.toBe(ex.text);
+    });
+  }
+
+  it('an unchanged example follows the language, an edited one does not', () => {
+    const ex = EXAMPLES.find((e) => e.id === 'oruR01')!;
+    const en = exampleText(ex, 'en');
+    expect(translateExample(ex.text, 'en')).toBe(en);
+    expect(translateExample(en, 'nl')).toBe(ex.text);
+    expect(translateExample(`${ex.text}x`, 'en')).toBeUndefined();
+  });
 });
