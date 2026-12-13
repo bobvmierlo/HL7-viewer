@@ -2,6 +2,28 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.7.0] - 2026-12-13
+
+Meer en realistischere voorbeeldberichten.
+
+### Toegevoegd
+
+- **Tien nieuwe voorbeelden** in het menu _Meer voorbeelden_, met Nederlandse en Engelse namen.
+  HL7 v2: ADT^A01 (klinische opname), ADT^A03 (ontslag), ADT^A08 (wijziging patiëntgegevens),
+  OML^O21 (laboratoriumaanvraag), ORU^R01 (radiologieverslag), MDM^T02 (operatieverslag) en SIU^S15
+  (geannuleerde afspraak). EDIFACT: MEDEHB (SEH-bericht), MEDVRI (vrij bericht) en MEDMUT 3.1
+  (opnamebericht). Alle voorbeelden zijn foutloos volgens de validatie.
+
+### Gewijzigd
+
+- **MEDLAB-voorbeeld** bevat nu veelvoorkomende labbepalingen (bloedbeeld, nierfunctie, elektrolyten,
+  glucose, HbA1c, lipiden, ALAT, TSH) in de secties hematologie en klinische chemie, met eenheden,
+  referentiewaarden en markering buiten het referentiegebied, plus een nog uit te voeren bepaling.
+  De segmenttelling klopt nu, dus het voorbeeld geeft geen meldingen meer.
+- **MEDSPE-voorbeeld** is een gangbare polibrief chirurgie (liesbreuk) met anamnese, onderzoek,
+  conclusie en beleid.
+- De naam van het ORM^O01-voorbeeld noemt de juiste versie (v2.4).
+
 ## [0.6.1] - 2026-12-10
 
 ### Hersteld
@@ -169,6 +191,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.7.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.0
 [0.6.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.1
 [0.6.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.0
 [0.5.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.5.0
