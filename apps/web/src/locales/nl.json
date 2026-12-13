@@ -27,15 +27,25 @@
     "exampleNames": {
       "adtA04": "ADT^A04 – aanmelding polikliniek",
       "adtA04Consent": "ADT^A04 – met toestemmingen (ZCO, NL)",
+      "adtA01": "ADT^A01 – klinische opname",
+      "adtA03": "ADT^A03 – ontslag",
+      "adtA08": "ADT^A08 – wijziging patiëntgegevens",
       "oruR01": "ORU^R01 – labuitslag",
-      "ormO01": "ORM^O01 – radiologie-order (v2.3.1)",
+      "omlO21": "OML^O21 – laboratoriumaanvraag",
+      "ormO01": "ORM^O01 – radiologie-order (v2.4)",
+      "oruR01Rad": "ORU^R01 – radiologieverslag",
+      "mdmT02": "MDM^T02 – document (operatieverslag)",
       "siuS12": "SIU^S12 – nieuwe afspraak",
+      "siuS15": "SIU^S15 – afspraak geannuleerd",
       "adtA40": "ADT^A40 – patiënten samenvoegen",
       "batch": "Batch met twee ACK's",
       "errors": "Bericht met fouten (validatie)",
       "medlab": "EDIFACT MEDLAB – labuitslag (3i)",
       "medrad": "EDIFACT MEDRAD – radiologieverslag (3i)",
-      "medspe": "EDIFACT MEDSPE 3.1 – specialistenbrief"
+      "medspe": "EDIFACT MEDSPE 3.1 – specialistenbrief",
+      "medehb": "EDIFACT MEDEHB – SEH-bericht (3i)",
+      "medvri": "EDIFACT MEDVRI – vrij bericht (3i)",
+      "medmut": "EDIFACT MEDMUT 3.1 – opnamebericht"
     }
   },
   "status": {
