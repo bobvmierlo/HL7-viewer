@@ -53,6 +53,27 @@ describe('validateMessage', () => {
     expect(codes(msg(...ADT))).toEqual([]);
   });
 
+  it('starts a new repetition when an optional group cannot be completed', () => {
+    // The second ORC/OBR could start ORDER_DETAIL…PRIOR_RESULT.ORDER_PRIOR (which needs OBX);
+    // it is the second ORDER.
+    const input = msg(
+      'MSH|^~\\&|EPD|ZIEKENHUIS|LIMS|LAB|20261209100500||OML^O21^OML_O21|OML0001|P|2.5.1|||AL|NE|NLD',
+      'PID|1||999910012^^^NLMINBIZA^NNNLD||Visser&&Visser^Piet^J^^^^L||19521103|M',
+      'PV1|1|O|POLI-INT^^^ZIEKENHUIS',
+      'ORC|NW|ORD9001^EPD||GRP9001^EPD|||||20261209100500',
+      'OBR|1|ORD9001^EPD||HB^Hemoglobine^L|||20261209100000',
+      'ORC|NW|ORD9002^EPD||GRP9001^EPD|||||20261209100500',
+      'OBR|2|ORD9002^EPD||FERR^Ferritine^L|||20261209100000',
+    );
+    const r = validateMessage(parseHl7v2(input).messages[0]!, ref);
+    const structural = r.diagnostics.filter((d) => d.code.startsWith('HL7-STRUCT'));
+    expect(structural.map((d) => `${d.code} ${d.path}`)).toEqual([]);
+    const order = (i: number) => r.groups[i]!.find((g) => g.name === 'ORDER')!;
+    expect(r.groups[5]!.map((g) => g.name)).toEqual(['ORDER']);
+    expect(order(5).id).not.toBe(order(3).id);
+    expect(order(6).id).toBe(order(5).id);
+  });
+
   it('reports missing and misplaced segments', () => {
     const c = codes(msg(ADT[0]!, ADT[1]!, ADT[3]!, ADT[2]!));
     expect(c).toContain('HL7-STRUCT-001 EVN'); // PID missing after EVN

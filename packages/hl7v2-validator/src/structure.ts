@@ -90,6 +90,18 @@ function matchList(
         }
         const before = ctx.i;
         const repeatable = count + 1 < max;
+        // An optional occurrence is tentative: if it cannot be completed but a later node (or the
+        // next repetition of an enclosing group) accepts this segment, undo it and leave the
+        // segment to that node. Example: in OML_O21 a second ORC/OBR after an OBR could start
+        // PRIOR_RESULT.ORDER_PRIOR, which needs OBX; it is the next ORDER instead.
+        const optional = count >= node.min && rest(seg.id);
+        const snapshot = optional
+          ? {
+              diagnostics: ctx.diagnostics.length,
+              groups: ctx.groups.slice(),
+              nextGroupId: ctx.nextGroupId,
+            }
+          : undefined;
         // The definitions mark some sequences as choices; treat their children as optional
         // so that both readings match, and require only that something matched.
         const children = node.choice
@@ -101,6 +113,16 @@ function matchList(
           [...stack, { name: node.group ?? '', id: ctx.nextGroupId++ }],
           (id) => (repeatable && canStart(node, id)) || rest(id),
         );
+        if (
+          snapshot &&
+          ctx.diagnostics.slice(snapshot.diagnostics).some((d) => d.severity === 'error')
+        ) {
+          ctx.i = before;
+          ctx.diagnostics.length = snapshot.diagnostics;
+          ctx.groups = snapshot.groups;
+          ctx.nextGroupId = snapshot.nextGroupId;
+          break;
+        }
         if (ctx.i === before) break;
         count++;
         continue;

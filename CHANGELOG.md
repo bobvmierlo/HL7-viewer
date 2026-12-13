@@ -14,6 +14,20 @@ Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://s
   van MEDSPE, MEDMUT en MEDREC) worden alleen in Nederland gebruikt; in andere talen staan ze niet
   meer in het voorbeeldenmenu. EDIFACT ontleden en controleren werkt in elke taal.
 
+## [0.7.1] - 2026-12-13
+
+### Hersteld
+
+- **Structuurcontrole bij berichten met meer dan één order.** Een tweede ORC/OBR in een OML^O21 werd
+  ten onrechte gelezen als begin van een eerder resultaat (PRIOR_RESULT.ORDER_PRIOR, dat OBX vereist)
+  en gaf dan HL7-STRUCT-002 (ontbrekende groep OBSERVATION_PRIOR). Een optionele groep die niet
+  compleet te maken is, wordt nu teruggedraaid als een volgende groep of herhaling het segment kan
+  opnemen; de ORC begint dan gewoon een nieuwe ORDER.
+
+### Gewijzigd
+
+- Het OML^O21-voorbeeld bevat nu twee orders (bloedbeeld en ferritine).
+
 ## [0.7.0] - 2026-12-13
 
 Meer en realistischere voorbeeldberichten.
@@ -204,6 +218,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
 [0.7.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.2
+[0.7.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.1
 [0.7.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.0
 [0.6.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.1
 [0.6.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.0
