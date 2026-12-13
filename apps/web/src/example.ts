@@ -55,6 +55,19 @@ export const EXAMPLES: Example[] = [
     ),
   },
   {
+    // Two lab orders in one message: each ORC/OBR is its own ORDER.
+    id: 'omlO21',
+    text: lines(
+      'MSH|^~\\&|EPD|ZIEKENHUIS|LIMS|LAB|20261209100500||OML^O21^OML_O21|OML0001|P|2.5.1|||AL|NE|NLD',
+      'PID|1||999910012^^^NLMINBIZA^NNNLD||Visser&&Visser^Piet^J^^^^L||19521103|M',
+      'PV1|1|O|POLI-INT^^^ZIEKENHUIS',
+      'ORC|NW|ORD9001^EPD||GRP9001^EPD|||||20261209100500',
+      'OBR|1|ORD9001^EPD||HB^Hemoglobine^L|||20261209100000',
+      'ORC|NW|ORD9002^EPD||GRP9001^EPD|||||20261209100500',
+      'OBR|2|ORD9002^EPD||FERR^Ferritine^L|||20261209100000',
+    ),
+  },
+  {
     id: 'siuS12',
     text: lines(
       'MSH|^~\\&|AGENDA|ZIEKENHUIS|EPD|ZIEKENHUIS|20261209110000||SIU^S12^SIU_S12|SIU0001|P|2.5.1',

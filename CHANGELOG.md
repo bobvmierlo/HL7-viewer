@@ -2,6 +2,20 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.7.0] - 2026-12-13
+
+### Toegevoegd
+
+- **Voorbeeld OML^O21** (laboratoriumorder, v2.5.1) met twee bepalingen in één bericht.
+
+### Hersteld
+
+- **Structuurcontrole bij berichten met meer dan één order.** Een tweede ORC/OBR in een OML^O21 werd
+  ten onrechte gelezen als begin van een eerder resultaat (PRIOR_RESULT.ORDER_PRIOR, dat OBX vereist)
+  en gaf dan HL7-STRUCT-002 (ontbrekende groep OBSERVATION_PRIOR). Een optionele groep die niet
+  compleet te maken is, wordt nu teruggedraaid als een volgende groep of herhaling het segment kan
+  opnemen; de ORC begint dan gewoon een nieuwe ORDER.
+
 ## [0.6.1] - 2026-12-10
 
 ### Hersteld
@@ -169,6 +183,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.7.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.0
 [0.6.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.1
 [0.6.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.0
 [0.5.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.5.0

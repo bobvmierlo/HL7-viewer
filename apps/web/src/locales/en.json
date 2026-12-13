@@ -29,6 +29,7 @@
       "adtA04Consent": "ADT^A04 – with consent (ZCO, NL)",
       "oruR01": "ORU^R01 – lab result",
       "ormO01": "ORM^O01 – radiology order (v2.3.1)",
+      "omlO21": "OML^O21 – lab order, two tests (v2.5.1)",
       "siuS12": "SIU^S12 – new appointment",
       "adtA40": "ADT^A40 – merge patients",
       "batch": "Batch with two ACKs",

@@ -29,6 +29,7 @@
       "adtA04Consent": "ADT^A04 – met toestemmingen (ZCO, NL)",
       "oruR01": "ORU^R01 – labuitslag",
       "ormO01": "ORM^O01 – radiologie-order (v2.3.1)",
+      "omlO21": "OML^O21 – laboratoriumorder, twee bepalingen (v2.5.1)",
       "siuS12": "SIU^S12 – nieuwe afspraak",
       "adtA40": "ADT^A40 – patiënten samenvoegen",
       "batch": "Batch met twee ACK's",
