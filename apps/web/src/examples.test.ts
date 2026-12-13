@@ -49,6 +49,7 @@ describe('English examples', () => {
     const en = exampleText(ex, 'en');
     expect(translateExample(ex.text, 'en')).toBe(en);
     expect(translateExample(en, 'nl')).toBe(ex.text);
+    expect(translateExample(ex.text.replaceAll('\r', '\n'), 'en')).toBe(en);
     expect(translateExample(`${ex.text}x`, 'en')).toBeUndefined();
   });
 });

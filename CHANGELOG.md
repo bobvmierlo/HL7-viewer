@@ -2,6 +2,18 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.7.2] - 2026-12-13
+
+### Gewijzigd
+
+- **Voorbeeldberichten volgen de taal.** In het Engels laden de HL7 v2-voorbeelden met Engelse
+  teksten (omschrijvingen, verslagen, opmerkingen); codes en structuur blijven gelijk. Wissel je van
+  taal terwijl een voorbeeld onveranderd geladen is, dan wisselt de inhoud mee; een aangepast bericht
+  blijft zoals het is.
+- **EDIFACT-voorbeelden alleen in het Nederlands.** Deze berichten (3i en de Nederlandse varianten
+  van MEDSPE, MEDMUT en MEDREC) worden alleen in Nederland gebruikt; in andere talen staan ze niet
+  meer in het voorbeeldenmenu. EDIFACT ontleden en controleren werkt in elke taal.
+
 ## [0.7.0] - 2026-12-13
 
 Meer en realistischere voorbeeldberichten.
@@ -191,6 +203,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.7.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.2
 [0.7.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.0
 [0.6.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.1
 [0.6.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.6.0

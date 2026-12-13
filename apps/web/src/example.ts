@@ -309,11 +309,14 @@ export function exampleText(ex: Example, lang: string): string {
 
 /** An unchanged example in the other language, or undefined when the input is not an example. */
 export function translateExample(input: string, lang: string): string | undefined {
+  // The editor may have changed the line endings.
+  const segments = (text: string) => text.split(/\r\n|\r|\n/).join('\r');
+  const text = segments(input);
   for (const ex of ALL) {
     if (!ex.en) continue;
-    const nl = exampleText(ex, 'nl');
-    const en = exampleText(ex, 'en');
-    if (input === nl || input === en) return exampleText(ex, lang);
+    if (text === segments(exampleText(ex, 'nl')) || text === segments(exampleText(ex, 'en'))) {
+      return exampleText(ex, lang);
+    }
   }
   return undefined;
 }

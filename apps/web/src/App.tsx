@@ -324,9 +324,10 @@ export function App() {
 
   // An unchanged example follows the language; an edited one stays as it is.
   useEffect(() => {
-    const translated = translateExample(input, lang);
-    if (translated !== undefined && translated !== input) setInput(translated);
-  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+    const follow = (lng: string) => setInput((cur) => translateExample(cur, lng) ?? cur);
+    i18n.on('languageChanged', follow);
+    return () => i18n.off('languageChanged', follow);
+  }, [i18n]);
 
   const onCursor = (pos: number) => {
     const i = messageAt(pos);
