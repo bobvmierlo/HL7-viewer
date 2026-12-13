@@ -53,7 +53,7 @@ import {
   type MessageView,
   type TreeNode,
 } from './model';
-import { EDI_EXAMPLES, EXAMPLE_MESSAGE, EXAMPLES } from './example';
+import { EDI_EXAMPLES, EXAMPLES, exampleText, translateExample } from './example';
 import { buildEdiViews, ediMessageAt } from './ediModel';
 import { EdiInspector } from './components/EdiInspector';
 import { diagnosticText } from './diagnostics';
@@ -322,6 +322,13 @@ export function App() {
     setNotice(null);
   };
 
+  // An unchanged example follows the language; an edited one stays as it is.
+  useEffect(() => {
+    const follow = (lng: string) => setInput((cur) => translateExample(cur, lng) ?? cur);
+    i18n.on('languageChanged', follow);
+    return () => i18n.off('languageChanged', follow);
+  }, [i18n]);
+
   const onCursor = (pos: number) => {
     const i = messageAt(pos);
     const segs = i >= 0 ? segmentsOf(i) : undefined;
@@ -557,7 +564,7 @@ export function App() {
                 <div className="flex flex-wrap gap-2 text-sm">
                   <button
                     type="button"
-                    onClick={() => loadExample(EXAMPLE_MESSAGE)}
+                    onClick={() => loadExample(exampleText(EXAMPLES[0]!, lang))}
                     className={buttonClass}
                   >
                     {t('input.example')}
@@ -568,7 +575,7 @@ export function App() {
                       const ex = [...EXAMPLES, ...EDI_EXAMPLES].find(
                         (x) => x.id === e.target.value,
                       );
-                      if (ex) loadExample(ex.text);
+                      if (ex) loadExample(exampleText(ex, lang));
                     }}
                     className={selectClass}
                     data-testid="examples"
@@ -582,13 +589,15 @@ export function App() {
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="EDIFACT">
-                      {EDI_EXAMPLES.map((ex) => (
-                        <option key={ex.id} value={ex.id}>
-                          {t(`input.exampleNames.${ex.id}`)}
-                        </option>
-                      ))}
-                    </optgroup>
+                    {lang === 'nl' && (
+                      <optgroup label="EDIFACT">
+                        {EDI_EXAMPLES.map((ex) => (
+                          <option key={ex.id} value={ex.id}>
+                            {t(`input.exampleNames.${ex.id}`)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
                   <button type="button" onClick={() => changeInput('')} className={buttonClass}>
                     {t('input.clear')}

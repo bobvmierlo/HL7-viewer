@@ -118,3 +118,20 @@ test('selecting low in the tree keeps the page where it is', async ({ page }) =>
   // The editor itself did scroll to the selected segment.
   expect(await page.locator('.cm-scroller').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 });
+
+test('an unchanged example follows the language, an edited one stays', async ({ page }) => {
+  const input = page.getByTestId('hl7-input');
+  await page.getByTestId('examples').selectOption('oruR01');
+  await expect(input).toContainText('^Hemoglobine^');
+  await page.getByTestId('language').selectOption('en');
+  await expect(input).toContainText('^Haemoglobin^');
+  await page.getByTestId('examples').selectOption('mdmT02');
+  await expect(input).toContainText('Operative report');
+
+  await page.getByTestId('language').selectOption('nl');
+  await expect(input).toContainText('Operatieverslag');
+  const text = (await input.textContent()) ?? '';
+  await input.fill(text.replace('Geen complicaties.', 'Geen bijzonderheden.'));
+  await page.getByTestId('language').selectOption('en');
+  await expect(input).toContainText('Geen bijzonderheden.');
+});

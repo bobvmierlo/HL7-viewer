@@ -54,3 +54,10 @@ test('EDIFACT anonymise replaces the patient data', async ({ page }) => {
   expect(text).toMatch(/PID\+1985:\d\d:\d\d\+V/);
   await expect(page.getByTestId('anonymise-notice')).toContainText('TXT');
 });
+
+test('EDIFACT examples are offered in Dutch only', async ({ page }) => {
+  const examples = page.getByTestId('examples');
+  await expect(examples.locator('option[value="medlab"]')).toHaveCount(1);
+  await page.getByTestId('language').selectOption('en');
+  await expect(examples.locator('option[value="medlab"]')).toHaveCount(0);
+});

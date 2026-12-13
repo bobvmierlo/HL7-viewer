@@ -19,11 +19,14 @@ export const EXAMPLE_MESSAGE = lines(
 
 export interface Example {
   id: string;
+  /** The message in Dutch. */
   text: string;
+  /** Pairs of Dutch and English text for the English version; codes and structure stay the same. */
+  en?: [nl: string, en: string][];
 }
 
 export const EXAMPLES: Example[] = [
-  { id: 'adtA04', text: EXAMPLE_MESSAGE },
+  { id: 'adtA04', text: EXAMPLE_MESSAGE, en: [['^Arts^', '^Doctor^']] },
   {
     // After the consent example in the HL7 NL v2.4 guide: ZCO per consent (NL profile).
     id: 'adtA04Consent',
@@ -36,6 +39,14 @@ export const EXAMPLES: Example[] = [
       'ZCO|2|NL002^Beschikbaar stellen diagnostische resultaten^HL70496|||||||||A^Active^HL70498||202611031059|202611031059||Y|N||Y',
       'ZCO|3|NL001^Beschikbaar stellen medicatiegegevens^HL70496|||||||||R^Refused^HL70498||202611031059|202611031059||Y|N||Y',
     ),
+    en: [
+      [
+        'Huisartsinzage dossier via zorgverlenersportaal',
+        'GP access to record via care provider portal',
+      ],
+      ['Beschikbaar stellen diagnostische resultaten', 'Sharing of diagnostic results'],
+      ['Beschikbaar stellen medicatiegegevens', 'Sharing of medication data'],
+    ],
   },
   {
     id: 'adtA01',
@@ -47,6 +58,14 @@ export const EXAMPLES: Example[] = [
       'PV1|1|I|C3^312^1^ZIEKENHUIS|E|||12345678^Chirurg^C^^^^^^VEKTIS|||CHI|||||||12345678^Chirurg^C^^^^^^VEKTIS|IP|V20261209001^^^ZIEKENHUIS^VN|||||||||||||||||||||||||20261209142500',
       'DG1|1||K40.90^Liesbreuk eenzijdig zonder obstructie of gangreen^I10|||A',
     ),
+    en: [
+      ['^Echtgenote^', '^Wife^'],
+      [
+        'Liesbreuk eenzijdig zonder obstructie of gangreen',
+        'Unilateral inguinal hernia without obstruction or gangrene',
+      ],
+      ['^Chirurg^', '^Surgeon^'],
+    ],
   },
   {
     id: 'adtA03',
@@ -56,6 +75,7 @@ export const EXAMPLES: Example[] = [
       'PID|1||999910048^^^NLMINBIZA^NNNLD~0234567^^^ZIEKENHUIS^PI||Dijkstra&&Dijkstra^Hendrik^^^^^L||19470322|M|||Kerkstraat&Kerkstraat&5^^Ergens^^1234AB^NL^H||+31201234568^PRN^PH',
       'PV1|1|I|C3^312^1^ZIEKENHUIS|E|||12345678^Chirurg^C^^^^^^VEKTIS|||CHI|||||||12345678^Chirurg^C^^^^^^VEKTIS|IP|V20261209001^^^ZIEKENHUIS^VN|||||||||||||||||01||||||||20261209142500|20261212110000',
     ),
+    en: [['^Chirurg^', '^Surgeon^']],
   },
   {
     id: 'adtA08',
@@ -65,6 +85,7 @@ export const EXAMPLES: Example[] = [
       'PID|1||999910048^^^NLMINBIZA^NNNLD~0234567^^^ZIEKENHUIS^PI||Dijkstra&&Dijkstra^Hendrik^^^^^L||19470322|M|||Molenweg&Molenweg&18^^Ergens^^1235CD^NL^H||+31201234599^PRN^PH',
       'PV1|1|I|C3^312^1^ZIEKENHUIS|E|||12345678^Chirurg^C^^^^^^VEKTIS|||CHI|||||||12345678^Chirurg^C^^^^^^VEKTIS|IP|V20261209001^^^ZIEKENHUIS^VN|||||||||||||||||||||||||20261209142500',
     ),
+    en: [['^Chirurg^', '^Surgeon^']],
   },
   {
     id: 'adtA40',
@@ -88,6 +109,13 @@ export const EXAMPLES: Example[] = [
       'ORC|NW|ORD9002^EPD||GRP9001^EPD|||||20261209100500|||87654321^Internist^I^^^^^^VEKTIS',
       'OBR|2|ORD9002^EPD||FERR^Ferritine^L|||20261209100000||||||Moeheid, verdenking anemie',
     ),
+    en: [
+      ['Bloedbeeld klein', 'Complete blood count'],
+      ['Moeheid, verdenking anemie', 'Fatigue, suspected anaemia'],
+      ['Nuchter afgenomen.', 'Taken fasting.'],
+      ['^Ferritine^', '^Ferritin^'],
+      ['Veneus bloed', 'Venous blood'],
+    ],
   },
   {
     id: 'oruR01',
@@ -102,6 +130,17 @@ export const EXAMPLES: Example[] = [
       'OBX|3|NM|TROMB^Trombocyten^L||250|10*9/L|150-400|N|||F|||20261209142500',
       'NTE|1|L|Monster gehemolyseerd, controle aanbevolen.',
     ),
+    en: [
+      ['^Bloedbeeld^', '^Blood count^'],
+      ['^Hemoglobine^', '^Haemoglobin^'],
+      ['^Leukocyten^', '^Leukocytes^'],
+      ['^Trombocyten^', '^Platelets^'],
+      ['^Huisarts^', '^General practitioner^'],
+      [
+        'Monster gehemolyseerd, controle aanbevolen.',
+        'Sample haemolysed, repeat test recommended.',
+      ],
+    ],
   },
   {
     id: 'ormO01',
@@ -112,6 +151,10 @@ export const EXAMPLES: Example[] = [
       'ORC|NW|PLC789|||||^^^20261210080000^^R||20261209090500|||12345678^Specialist^S',
       'OBR|1|PLC789||XTHORAX^X-thorax 2 richtingen^L|||||||||Hoesten sinds 3 weken|||12345678^Specialist^S|||||||||||^^^20261210080000^^R',
     ),
+    en: [
+      ['X-thorax 2 richtingen', 'Chest X-ray, 2 views'],
+      ['Hoesten sinds 3 weken', 'Coughing for 3 weeks'],
+    ],
   },
   {
     id: 'oruR01Rad',
@@ -125,6 +168,20 @@ export const EXAMPLES: Example[] = [
       'OBX|2|TX|VERSLAG^Verslag^L|2|Geen consolidaties, geen pleuravocht. Geen pneumothorax.||||||F',
       'OBX|3|TX|CONCL^Conclusie^L|1|Geen afwijkingen die de klachten verklaren.||||||F',
     ),
+    en: [
+      ['X-thorax 2 richtingen', 'Chest X-ray, 2 views'],
+      ['^Verslag^', '^Report^'],
+      ['^Conclusie^', '^Conclusion^'],
+      ['Vergeleken met 03-2025. Normale hartgrootte.', 'Compared with 03-2025. Normal heart size.'],
+      [
+        'Geen consolidaties, geen pleuravocht. Geen pneumothorax.',
+        'No consolidation, no pleural effusion. No pneumothorax.',
+      ],
+      [
+        'Geen afwijkingen die de klachten verklaren.',
+        'No abnormalities that explain the symptoms.',
+      ],
+    ],
   },
   {
     id: 'mdmT02',
@@ -137,6 +194,18 @@ export const EXAMPLES: Example[] = [
       'OBX|1|TX|OPV^Operatieverslag^L|1|Laparoscopische liesbreukcorrectie rechts (TEP).||||||F',
       'OBX|2|TX|OPV^Operatieverslag^L|2|Indirecte breuk, mat geplaatst. Geen complicaties.||||||F',
     ),
+    en: [
+      ['^Operatieverslag^', '^Operative report^'],
+      ['^Chirurg^', '^Surgeon^'],
+      [
+        'Laparoscopische liesbreukcorrectie rechts (TEP).',
+        'Laparoscopic right inguinal hernia repair (TEP).',
+      ],
+      [
+        'Indirecte breuk, mat geplaatst. Geen complicaties.',
+        'Indirect hernia, mesh placed. No complications.',
+      ],
+    ],
   },
   {
     id: 'siuS12',
@@ -148,6 +217,11 @@ export const EXAMPLES: Example[] = [
       'AIL|1|A|POLI-CARD^^^ZIEKENHUIS',
       'AIP|1|A|12345678^Cardioloog^C|ATT',
     ),
+    en: [
+      ['Controle afspraak', 'Follow-up appointment'],
+      ['^Controle^', '^Follow-up^'],
+      ['^Cardioloog^', '^Cardiologist^'],
+    ],
   },
   {
     id: 'siuS15',
@@ -159,6 +233,11 @@ export const EXAMPLES: Example[] = [
       'AIL|1|D|POLI-CARD^^^ZIEKENHUIS',
       'AIP|1|D|12345678^Cardioloog^C|ATT',
     ),
+    en: [
+      ['Geannuleerd door patiënt', 'Cancelled by patient'],
+      ['Controle afspraak', 'Follow-up appointment'],
+      ['^Cardioloog^', '^Cardiologist^'],
+    ],
   },
   {
     id: 'batch',
@@ -184,16 +263,63 @@ export const EXAMPLES: Example[] = [
       'OBX|1|NM|GEWICHT^Gewicht^L||zeventig|kg',
       'XYZ|1',
     ),
+    en: [
+      ['^Gewicht^', '^Weight^'],
+      ['|zeventig|', '|seventy|'],
+    ],
   },
 ];
 
-/** EDIFACT examples (Dutch care messages), after real messages with fictitious data. */
+/**
+ * EDIFACT examples (Dutch care messages), after real messages with fictitious data. Only offered
+ * in Dutch: these messages are used in the Netherlands only.
+ */
 export const EDI_EXAMPLES: Example[] = [
-  { id: 'medlab', text: EXAMPLE_MEDLAB },
+  {
+    id: 'medlab',
+    text: EXAMPLE_MEDLAB,
+  },
   // Sex and a two-digit birth date, as the 3i specification requires.
-  { id: 'medrad', text: EXAMPLE_MEDRAD.replace('PID+1990:1:1++', 'PID+1990:01:01+V+') },
-  { id: 'medspe', text: EXAMPLE_MEDSPE },
-  { id: 'medehb', text: EXAMPLE_MEDEHB },
-  { id: 'medvri', text: EXAMPLE_MEDVRI },
-  { id: 'medmut', text: EXAMPLE_MEDMUT },
+  {
+    id: 'medrad',
+    text: EXAMPLE_MEDRAD.replace('PID+1990:1:1++', 'PID+1990:01:01+V+'),
+  },
+  {
+    id: 'medspe',
+    text: EXAMPLE_MEDSPE,
+  },
+  {
+    id: 'medehb',
+    text: EXAMPLE_MEDEHB,
+  },
+  {
+    id: 'medvri',
+    text: EXAMPLE_MEDVRI,
+  },
+  {
+    id: 'medmut',
+    text: EXAMPLE_MEDMUT,
+  },
 ];
+
+const ALL = [...EXAMPLES, ...EDI_EXAMPLES];
+
+/** The example in the given language: the Dutch text with the English pairs applied for 'en'. */
+export function exampleText(ex: Example, lang: string): string {
+  if (lang !== 'en' || !ex.en) return ex.text;
+  return ex.en.reduce((text, [nl, en]) => text.replaceAll(nl, en), ex.text);
+}
+
+/** An unchanged example in the other language, or undefined when the input is not an example. */
+export function translateExample(input: string, lang: string): string | undefined {
+  // The editor may have changed the line endings.
+  const segments = (text: string) => text.split(/\r\n|\r|\n/).join('\r');
+  const text = segments(input);
+  for (const ex of ALL) {
+    if (!ex.en) continue;
+    if (text === segments(exampleText(ex, 'nl')) || text === segments(exampleText(ex, 'en'))) {
+      return exampleText(ex, lang);
+    }
+  }
+  return undefined;
+}
