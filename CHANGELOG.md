@@ -2,6 +2,15 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.7.3] - 2026-12-14
+
+### Hersteld
+
+- **Geen links meer naar niet-bestaande naslagpagina's.** In de structuur van een bericht linkten
+  de plaatshouders `anyHL7Segment` en `anyZSegment` naar een segmentpagina die niet bestaat; Google
+  kwam daar op de startpagina uit en meldde ze als alternatieve pagina. Ze staan er nu als gewone
+  tekst, zoals al in de app. Een test bewaakt dat elke interne link naar een bestaande pagina gaat.
+
 ## [0.7.2] - 2026-12-13
 
 ### Gewijzigd
@@ -217,6 +226,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.7.3]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.3
 [0.7.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.2
 [0.7.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.1
 [0.7.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.0

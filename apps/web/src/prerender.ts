@@ -296,8 +296,12 @@ function structureList(
     .map((n) => {
       const card = `<span class="font-mono text-slate-500">${cardinality(n.min, n.max)}</span>`;
       if (n.seg) {
-        const desc = defs.segments[n.seg]?.desc;
-        return `<li>${a(lang, { kind: 'segment', id: n.seg }, n.seg)} ${card}${desc ? ` ${esc(desc)}` : ''}</li>`;
+        const def = defs.segments[n.seg];
+        // Wildcards such as `anyHL7Segment` have no page: a link would land on the app's fallback.
+        const name = def
+          ? a(lang, { kind: 'segment', id: n.seg }, n.seg)
+          : `<span class="font-mono">${esc(n.seg)}</span>`;
+        return `<li>${name} ${card}${def?.desc ? ` ${esc(def.desc)}` : ''}</li>`;
       }
       const label = n.choice ? t('ref.choice') : `${n.group ?? ''} (${t('ref.group')})`;
       return `<li><span class="font-semibold">${esc(label)}</span> ${card}${structureList(lang, ref, version, n.children ?? [])}</li>`;
