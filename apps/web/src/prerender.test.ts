@@ -143,6 +143,22 @@ describe('prerender', () => {
     expect(byPath('naslag/segment.html')).toContain('/naslag/segment/PID');
   });
 
+  it('links only to pages that exist', () => {
+    const paths = new Set(
+      pages.map((p) => `/${p.file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`),
+    );
+    const broken = new Set<string>();
+    for (const page of pages) {
+      for (const [, href] of page.html.matchAll(/href="(\/[^"#?]*)/g)) {
+        if (!paths.has(href!) && !/\.\w+$/.test(href!)) broken.add(href!);
+      }
+    }
+    expect([...broken]).toEqual([]);
+    expect(byPath('naslag/bericht/QVR_Q17.html')).toContain(
+      '<span class="font-mono">anyHL7Segment</span>',
+    );
+  });
+
   it('refuses a template without markers', () => {
     expect(() => fill('<html lang="nl"></html>', 'nl', '', '')).toThrow(/markers/);
   });
