@@ -119,8 +119,10 @@ het resultaat.
   hooguit één keer per dag een lege `POST` naar `/api/visit/day`, of `/api/visit/month` als het ook het
   eerste bezoek van de maand is. Zo telt de server unieke browsers zonder iemand te herkennen.
 - De Worker (`worker/index.ts`) verhoogt per dag en maand één getal in een Durable Object (SQLite). De
-  inhoud van een verzoek wordt niet gelezen, bots worden overgeslagen en Worker-logs staan uit.
-  `/bezoekers` toont de totalen, alleen met het wachtwoord van de beheerder. Al het andere blijft statisch.
+  inhoud van een telverzoek wordt niet gelezen, bots worden overgeslagen en Worker-logs staan uit.
+  `/bezoekers` toont de totalen, alleen met het wachtwoord van de beheerder (`worker/pages.ts`, zonder
+  scripts). De login is een ondertekende cookie die alleen voor `/bezoekers` geldt (`worker/session.ts`);
+  bezoekers van de site krijgen geen cookie. Al het andere blijft statisch.
 - Alleen het publieke adres (`SITE_URL`) telt; de offline versie, intranetkopieën en previews niet.
 - De netwerkindicator slaat precies deze twee adressen over; de footer benoemt dat.
 

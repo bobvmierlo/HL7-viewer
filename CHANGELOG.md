@@ -2,6 +2,15 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.9.0] - 2026-12-22
+
+### Gewijzigd
+
+- **Bezoekerspagina voor de beheerder vernieuwd.** Een eigen inlogscherm in de stijl van de site
+  vervangt het inlogvenster van de browser; je blijft 30 dagen ingelogd en kunt uitloggen. De pagina
+  toont vandaag, deze maand en het gemiddelde per dag, met grafieken per dag en per maand en alle
+  cijfers in een tabel. Werkt ook op mobiel en in donkere modus.
+
 ## [0.8.1] - 2026-12-22
 
 ### Hersteld
@@ -249,6 +258,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.9.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.9.0
 [0.8.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.8.1
 [0.8.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.8.0
 [0.7.3]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.3
