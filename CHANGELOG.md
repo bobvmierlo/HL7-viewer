@@ -2,6 +2,15 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.8.1] - 2026-12-22
+
+### Hersteld
+
+- **Lege app na een update.** Wie de site opende terwijl een nieuwe versie werd uitgerold, kon alleen
+  de statische tekst te zien krijgen, ook na herladen: de browser bewaarde een gewone pagina onder de
+  naam van een programmabestand. Een ontbrekend programmabestand geeft nu een foutcode die niet wordt
+  bewaard, zodat herladen genoeg is.
+
 ## [0.8.0] - 2026-12-22
 
 ### Toegevoegd
@@ -240,6 +249,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.8.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.8.1
 [0.8.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.8.0
 [0.7.3]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.3
 [0.7.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.7.2

@@ -1,6 +1,6 @@
 /**
- * The only server-side code of the site: an anonymous visit counter. Everything else is served as
- * static assets (see `run_worker_first` in wrangler.jsonc).
+ * The only server-side code of the site: an anonymous visit counter, and the answer to addresses
+ * without a file (the app, or a 404 for a missing program file). Everything else is served as static assets (see `run_worker_first` in wrangler.jsonc).
  *
  * It stores one number per day and per month, nothing about a visit or visitor. A request body is
  * never read, and Worker logs are switched off in wrangler.jsonc.
@@ -154,6 +154,13 @@ export default {
         },
       });
     }
-    return env.ASSETS.fetch(request);
+    // Existing files never get here. A missing program file (a deploy in progress, an old page) must
+    // not fall back to index.html: with the caching rule for /assets/ the browser would keep that
+    // HTML under the name of the script for a year, and the app would not start any more.
+    if (pathname.startsWith('/assets/')) {
+      return new Response(null, { status: 404, headers: HEADERS });
+    }
+    // Any other unknown address: the app, which reads the address itself.
+    return env.ASSETS.fetch(new Request(new URL('/', request.url), request));
   },
 };
