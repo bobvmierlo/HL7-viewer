@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { periodsFor, visitsPage } from './index';
+
+const now = new Date('2026-12-22T10:00:00Z');
+const visit = (path: string, headers: Record<string, string> = {}) =>
+  periodsFor(new Request(`https://hl7.example${path}`, { method: 'POST', headers }), now);
+
+describe('visit counter', () => {
+  it('counts the day, and the month for the first visit of the month', () => {
+    expect(visit('/api/visit/day')).toEqual(['2026-12-22']);
+    expect(visit('/api/visit/month', { 'Sec-Fetch-Site': 'same-origin' })).toEqual([
+      '2026-12-22',
+      '2026-12',
+    ]);
+  });
+
+  it('does not count bots or requests from other sites', () => {
+    expect(visit('/api/visit/day', { 'User-Agent': 'Googlebot/2.1' })).toEqual([]);
+    expect(visit('/api/visit/day', { 'Sec-Fetch-Site': 'cross-site' })).toEqual([]);
+  });
+
+  it('lists days and months separately', () => {
+    const html = visitsPage([
+      { period: '2026-12-22', visitors: 3 },
+      { period: '2026-12', visitors: 41 },
+    ]);
+    expect(html).toContain('<td>2026-12-22</td><td>3</td>');
+    expect(html).toContain('<td>2026-12</td><td>41</td>');
+  });
+});

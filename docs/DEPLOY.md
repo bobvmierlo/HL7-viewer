@@ -1,7 +1,7 @@
 # Deployen naar Cloudflare (Workers & Pages)
 
-De site is volledig statisch en draait als Cloudflare Worker **met alleen statische assets** (geen
-Worker-script). Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
+De site draait als Cloudflare Worker met statische assets. Het Worker-script
+(`apps/web/worker/index.ts`) doet alleen de anonieme bezoektelling. Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
 deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.jsonc) in de root.
 
 ## Eenmalig instellen
@@ -27,6 +27,13 @@ deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.j
 `wrangler deploy` uploadt `apps/web/dist`. Onbekende paden krijgen `index.html`
 (`not_found_handling: single-page-application`). Source maps worden niet gepubliceerd
 (`apps/web/public/.assetsignore`).
+
+## Bezoektelling
+
+De aantallen per dag en maand staan op <https://hl7-viewer.imagingexperts.nl/bezoekers> (openbaar). De
+opslag is een Durable Object, dat `wrangler deploy` zelf aanmaakt uit `wrangler.jsonc`; er is niets in te
+stellen. Hernoem of verwijder de klasse `VisitCounter` niet zomaar: daar hangen de tellingen aan. Lokaal
+proberen: `npx wrangler dev`. De app zelf telt alleen op het publieke adres.
 
 ## Beveiligingsheaders
 

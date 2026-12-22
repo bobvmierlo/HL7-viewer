@@ -32,6 +32,14 @@ describe('classifyRequest', () => {
     expect(net(`${O}/assets/x.js`, 'beacon')?.kind).toBe('site');
   });
 
+  it('does not count the anonymous visit count, but only at exactly its own address', () => {
+    expect(net(`${O}/api/visit/day`, 'fetch')).toBeUndefined();
+    expect(net(`${O}/api/visit/month`, 'fetch')).toBeUndefined();
+    expect(net(`${O}/api/visit/day?x=1`, 'fetch')?.kind).toBe('site');
+    expect(net(`${O}/api/visit/other`, 'fetch')?.kind).toBe('site');
+    expect(net('https://elders.example/api/visit/day', 'fetch')?.kind).toBe('other');
+  });
+
   it('counts injected requests to this site and requests to other sites', () => {
     // As NordVPN Threat Protection does: a random same-origin path.
     expect(net(`${O}/9uY2NRE0nyaz14E4BBgRllcFvx`, 'fetch')?.kind).toBe('site');

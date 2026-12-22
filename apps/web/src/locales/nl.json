@@ -8,14 +8,14 @@
     "requests_zero": "0 verzoeken naar buiten sinds laden",
     "requests_other": "{{count}} verzoeken naar buiten sinds laden",
     "requests_one": "1 verzoek naar buiten sinds laden",
-    "explanation": "Je bericht verlaat je computer niet. Er is geen server die iets ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline.",
-    "none": "Sinds het laden heeft deze pagina niets naar een server verstuurd.",
+    "explanation": "Je bericht verlaat je computer niet. Er is geen server die berichten ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline.",
+    "none": "Sinds het laden heeft deze pagina niets naar een server verstuurd, op de anonieme bezoektelling na (zie onderaan de pagina).",
     "listTitle": "Verzoeken die de browser verlieten sinds het laden:",
     "kind": {
       "site": "Naar deze site, maar niet van deze tool: waarschijnlijk beveiligings- of VPN-software op je apparaat (zoals NordVPN Threat Protection) of een browserextensie.",
       "other": "Een andere website. Deze tool doet dat nooit; waarschijnlijk een browserextensie of software op je apparaat."
     },
-    "noData": "Alleen verzoeken die echt de browser verlaten tellen mee. Niet meegeteld: bestanden uit de cache, de eigen programmacode van deze tool, downloads en wat binnen een browserextensie blijft. Deze tool verstuurt nooit berichtinhoud; wat software op je apparaat of een extensie doet, valt erbuiten. Gebruik bij patiëntgegevens bij voorkeur een profiel zonder extensies of de offline versie.",
+    "noData": "Alleen verzoeken die echt de browser verlaten tellen mee. Niet meegeteld: bestanden uit de cache, de eigen programmacode van deze tool, de anonieme bezoektelling (zie onderaan de pagina), downloads en wat binnen een browserextensie blijft. Deze tool verstuurt nooit berichtinhoud; wat software op je apparaat of een extensie doet, valt erbuiten. Gebruik bij patiëntgegevens bij voorkeur een profiel zonder extensies of de offline versie.",
     "initiator": "(gestart als: {{initiator}})"
   },
   "input": {
@@ -66,7 +66,9 @@
     "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. HL7 Viewer is niet verbonden aan of goedgekeurd door HL7 International.",
     "sources": "Definities: HL7 v2-standaard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Nederlands profiel: implementatiegidsen van Stichting HL7 Nederland. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), aangepast.",
     "language": "Taal",
-    "source": "Broncode (open source)"
+    "source": "Broncode (open source)",
+    "visits": "Anonieme bezoektelling: je browser meldt hooguit één keer per dag dat deze site is geopend, zonder cookies, kenmerken of berichtinhoud. We bewaren alleen totalen per dag en maand. Dit verzoek telt niet mee in de melding bovenaan.",
+    "visitsLink": "Bekijk de aantallen"
   },
   "summary": {
     "messageType": "Berichttype",
@@ -427,7 +429,7 @@
   },
   "seo": {
     "homeTitle": "HL7 Viewer – HL7 v2- en EDIFACT-berichten online ontleden en valideren",
-    "homeDescription": "Gratis HL7 v2 viewer en validator: plak een bericht en zie elk segment, veld en subveld met uitleg, fouten en tabelwaarden. Ook EDIFACT (MEDLAB, MEDRAD, MEDSPE). Alles blijft in je browser.",
+    "homeDescription": "Gratis HL7 v2 viewer en validator: plak een bericht en zie elk segment, veld en subveld met uitleg, fouten en tabelwaarden. Ook EDIFACT (MEDLAB, MEDRAD, MEDSPE). Je bericht blijft in je browser.",
     "refTitle": "HL7 v2 naslag: berichten, segmenten, datatypes en tabellen | HL7 Viewer",
     "refDescription": "Naslag van de HL7 v2-standaard, versie 2.1 tot en met 2.9: alle berichtstructuren, segmenten, velden, datatypes en tabelwaarden, met de Nederlandse Z-segmenten.",
     "kindTitle": {

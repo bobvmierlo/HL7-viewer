@@ -32,6 +32,8 @@ import {
 } from '@hl7-viewer/edifact';
 import { LANGUAGES, setLanguage, type Language } from './i18n';
 import { getTheme, setTheme, THEMES, type Theme } from './theme';
+import { COUNTS_VISITS } from './visit';
+import { VISITS_PAGE } from './visitPaths';
 import { NetworkIndicator } from './components/NetworkIndicator';
 import { Inspector, type ViewMode } from './components/Inspector';
 import { Hl7Editor, type HoverInfo } from './components/Hl7Editor';
@@ -895,6 +897,14 @@ export function App() {
           <p>{t('footer.disclaimer')}</p>
           <p>{t('footer.sources')}</p>
           <p>{t('footer.trademark')}</p>
+          {COUNTS_VISITS && (
+            <p data-testid="visit-notice">
+              {t('footer.visits')}{' '}
+              <a className="underline" href={VISITS_PAGE}>
+                {t('footer.visitsLink')}
+              </a>
+            </p>
+          )}
           <p data-testid="app-version">
             HL7 Viewer v{__APP_VERSION__} ·{' '}
             <a
