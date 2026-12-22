@@ -119,7 +119,7 @@ het resultaat.
   eerste bezoek van de maand is. Zo telt de server unieke browsers zonder iemand te herkennen.
 - De Worker (`worker/index.ts`) verhoogt per dag en maand één getal in een Durable Object (SQLite). De
   inhoud van een verzoek wordt niet gelezen, bots worden overgeslagen en Worker-logs staan uit.
-  `/bezoekers` toont de totalen. Al het andere blijft statisch.
+  `/bezoekers` toont de totalen, alleen met het wachtwoord van de beheerder. Al het andere blijft statisch.
 - Alleen het publieke adres (`SITE_URL`) telt; de offline versie, intranetkopieën en previews niet.
 - De netwerkindicator slaat precies deze twee adressen over; de footer benoemt dat.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { periodsFor, visitsPage } from './index';
+import worker, { isOwner, periodsFor, visitsPage } from './index';
 
 const now = new Date('2026-12-22T10:00:00Z');
 const visit = (path: string, headers: Record<string, string> = {}) =>
@@ -17,6 +17,27 @@ describe('visit counter', () => {
   it('does not count bots or requests from other sites', () => {
     expect(visit('/api/visit/day', { 'User-Agent': 'Googlebot/2.1' })).toEqual([]);
     expect(visit('/api/visit/day', { 'Sec-Fetch-Site': 'cross-site' })).toEqual([]);
+  });
+
+  it('shows the totals only with the password, and to nobody when none is set', async () => {
+    const url = 'https://hl7.example/bezoekers';
+    const login = (text: string) =>
+      new Request(url, {
+        headers: {
+          Authorization: `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode(text)))}`,
+        },
+      });
+    expect(await isOwner(login('bob:géheim:1'), 'géheim:1')).toBe(true);
+    expect(await isOwner(login('bob:fout'), 'géheim:1')).toBe(false);
+    expect(await isOwner(new Request(url), 'géheim:1')).toBe(false);
+    expect(await isOwner(login('bob:'), undefined)).toBe(false);
+    expect(await isOwner(login('bob:'), '')).toBe(false);
+
+    // The totals are not even read without the password.
+    const env = {} as Parameters<typeof worker.fetch>[1];
+    const res = await worker.fetch(new Request(url), env);
+    expect(res.status).toBe(401);
+    expect(res.headers.get('WWW-Authenticate')).toContain('Basic');
   });
 
   it('lists days and months separately', () => {

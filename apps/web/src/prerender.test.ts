@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { preloadAll, type Reference } from '@hl7-viewer/hl7v2-defs';
 import { buildPages, fileFor, fill, sitemap, translator, type Page } from './prerender';
 import { canonicalVersion, refRouteOf } from './referenceModel';
-import { VISITS_PAGE } from './visitPaths';
 import nl from './locales/nl.json';
 import en from './locales/en.json';
 
@@ -148,7 +147,6 @@ describe('prerender', () => {
     const paths = new Set(
       pages.map((p) => `/${p.file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`),
     );
-    paths.add(VISITS_PAGE); // served by the Worker
     const broken = new Set<string>();
     for (const page of pages) {
       for (const [, href] of page.html.matchAll(/href="(\/[^"#?]*)/g)) {

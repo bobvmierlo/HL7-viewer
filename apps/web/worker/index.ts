@@ -13,6 +13,8 @@ interface Fetcher {
 }
 interface Env {
   ASSETS: Fetcher;
+  /** Secret, set in the Cloudflare dashboard. Without it the totals are closed to everyone. */
+  VISITS_PASSWORD?: string;
   VISITS: { idFromName(name: string): unknown; get(id: unknown): Fetcher };
 }
 interface DurableObjectState {
@@ -42,6 +44,24 @@ export function periodsFor(request: Request, now: Date): string[] {
   if (pathname === VISIT_DAY) return [day];
   if (pathname === VISIT_MONTH) return [day, day.slice(0, 7)];
   return [];
+}
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return String(new Uint8Array(digest));
+}
+
+/** HTTP Basic authentication with any user name. Compares hashes, so timing reveals nothing. */
+export async function isOwner(request: Request, password: string | undefined): Promise<boolean> {
+  const encoded = /^Basic (.+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
+  if (!password || !encoded) return false;
+  let given: string;
+  try {
+    given = new TextDecoder().decode(Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)));
+  } catch {
+    return false;
+  }
+  return (await sha256(given.slice(given.indexOf(':') + 1))) === (await sha256(password));
 }
 
 function table(caption: string, head: string, rows: Count[]): string {
@@ -114,6 +134,16 @@ export default {
       return new Response(null, { status: 204, headers: HEADERS });
     }
     if (pathname === VISITS_PAGE) {
+      if (!(await isOwner(request, env.VISITS_PASSWORD))) {
+        return new Response('Alleen voor de beheerder. / Owner only.', {
+          status: 401,
+          headers: {
+            ...HEADERS,
+            'Content-Type': 'text/plain; charset=utf-8',
+            'WWW-Authenticate': 'Basic realm="Bezoekers", charset="UTF-8"',
+          },
+        });
+      }
       const counts = (await (await counter().fetch('https://counter/')).json()) as Count[];
       return new Response(visitsPage(counts), {
         headers: {

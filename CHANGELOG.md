@@ -8,9 +8,8 @@ Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://s
 
 - **Anonieme bezoektelling.** De site telt hoeveel browsers hem per dag en per maand openen. De
   browser onthoudt zelf of hij al is geteld en stuurt hooguit één leeg verzoek per dag, zonder
-  cookies, kenmerken of berichtinhoud; alleen totalen worden bewaard. De aantallen staan op
-  [/bezoekers](https://hl7-viewer.imagingexperts.nl/bezoekers). De offline versie en kopieën op een
-  ander adres tellen niet.
+  cookies, kenmerken of berichtinhoud; alleen totalen worden bewaard. De aantallen zijn
+  alleen voor de beheerder te zien. De offline versie en kopieën op een ander adres tellen niet.
 
 ### Gewijzigd
 

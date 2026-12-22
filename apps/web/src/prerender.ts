@@ -5,7 +5,6 @@
  * language alternates and readable content. The app bundle on each page then takes over and
  * shows the same page interactively.
  */
-import { VISITS_PAGE } from './visitPaths';
 import {
   DEFAULT_VERSION,
   preloadAll,
@@ -182,7 +181,7 @@ function layout(site: Site, route: Route, main: string, crumbs: Array<[string, s
 <main class="mx-auto max-w-7xl space-y-4 px-4 py-6">${nav}${main}</main>
 <footer class="border-t border-slate-200 dark:border-slate-800"><div class="mx-auto max-w-7xl space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">
 <p>${esc(t('footer.disclaimer'))}</p><p>${esc(t('footer.sources'))}</p><p>${esc(t('footer.trademark'))}</p>
-<p>${esc(t('footer.visits'))} <a class="underline" href="${VISITS_PAGE}">${esc(t('footer.visitsLink'))}</a></p>
+<p>${esc(t('footer.visits'))}</p>
 <p>HL7 Viewer v${esc(site.appVersion)} · <a class="underline" href="https://github.com/bobvmierlo/HL7-viewer" rel="noopener noreferrer">${esc(t('footer.source'))}</a> · <a class="underline" href="/licenses.txt">${esc(t('credits.link'))}</a></p>
 </div></footer></div>`;
 }
