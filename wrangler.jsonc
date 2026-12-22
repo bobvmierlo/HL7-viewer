@@ -1,12 +1,28 @@
-// Cloudflare Workers deployment: static assets only, no Worker script.
+// Cloudflare Workers deployment: static assets, plus a small Worker for the anonymous visit count.
 // The security headers (CSP etc.) come from apps/web/public/_headers.
 {
   "name": "hl7-viewer",
+  "main": "./apps/web/worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./apps/web/dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/visit/*", "/bezoekers"],
   },
-  // Required by `wrangler preview`, which Cloudflare runs for non-production branches.
-  "previews": {},
+  "durable_objects": {
+    "bindings": [{ "name": "VISITS", "class_name": "VisitCounter" }],
+  },
+  "exports": {
+    "VisitCounter": { "type": "durable-object", "storage": "sqlite" },
+  },
+  // No request logs: the counter keeps totals only.
+  "observability": { "enabled": false },
+  // Used by `wrangler preview`, which Cloudflare runs for non-production branches.
+  // Every preview gets its own, empty counter.
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "VISITS", "class_name": "VisitCounter" }],
+    },
+  },
 }

@@ -5,7 +5,8 @@ beschrijft de opbouw en de keuzes daarachter.
 
 ## Uitgangspunten
 
-1. **Berichtdata verlaat de browser nooit.** Er is geen backend, geen analytics en geen foutrapportage.
+1. **Berichtdata verlaat de browser nooit.** Er is geen backend voor berichten, geen analytics van derden en geen
+   foutrapportage; alleen een anonieme [bezoektelling](#bezoektelling).
    Dit is technisch afgedwongen (zie [Privacy en beveiliging](#privacy-en-beveiliging)), niet alleen
    beloofd.
 2. **Tolerant inlezen, streng rapporteren.** De parser faalt nooit; problemen zijn meldingen met een
@@ -22,6 +23,7 @@ pnpm-monorepo, TypeScript strict.
 
 ```
 apps/web/                  React-webapp (Vite), PWA, statische pagina's, offline build
+  worker/                  Cloudflare Worker: alleen de bezoektelling
 packages/
   core/                    formaatdetectie (HL7 v2, EDIFACT), gedeeld meldingenmodel
   hl7v2-parser/            tolerante parser met exacte posities, escapes, paden
@@ -110,6 +112,17 @@ het resultaat.
 - Cloudflare serveert `naslag/segment/PID.html` op `/naslag/segment/PID` (`auto-trailing-slash`);
   onbekende adressen vallen terug op de app.
 
+### Bezoektelling
+
+- De browser bewaart de datum van de laatste telling in `localStorage` (`src/visit.ts`) en stuurt
+  hooguit één keer per dag een lege `POST` naar `/api/visit/day`, of `/api/visit/month` als het ook het
+  eerste bezoek van de maand is. Zo telt de server unieke browsers zonder iemand te herkennen.
+- De Worker (`worker/index.ts`) verhoogt per dag en maand één getal in een Durable Object (SQLite). De
+  inhoud van een verzoek wordt niet gelezen, bots worden overgeslagen en Worker-logs staan uit.
+  `/bezoekers` toont de totalen, alleen met het wachtwoord van de beheerder. Al het andere blijft statisch.
+- Alleen het publieke adres (`SITE_URL`) telt; de offline versie, intranetkopieën en previews niet.
+- De netwerkindicator slaat precies deze twee adressen over; de footer benoemt dat.
+
 ### Builds
 
 - **Web** (`pnpm build`): app, statische pagina's, sitemap, service worker (Workbox, precachet alle
@@ -123,11 +136,11 @@ het resultaat.
 
 | Maatregel                                                                                                                         | Waarom                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Volledig statische site, geen server-side code                                                                                    | Er is niets dat berichten kan ontvangen                        |
+| Statische site; de enige server-side code telt bezoeken                                                                                   | Er is niets dat berichten verwerkt of bewaart                     |
 | CSP (`apps/web/public/_headers`): `default-src 'self'`, `connect-src 'self'`, `script-src 'self'`, `frame-ancestors 'none'`, enz. | Ook een bug of gecompromitteerde dependency kan niets versturen |
 | Trusted Types met één beleid dat alleen `/sw.js` toestaat                                                                         | DOM-XSS onmogelijk maken                                       |
-| Geen externe CDN's, fonts, analytics of tellers                                                                                   | Nul verzoeken naar derden                                      |
-| ESLint verbiedt `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` en `sendBeacon` in app-code                                 | Netwerkcode valt op in review                                  |
+| Geen externe CDN's, fonts, analytics of tellers van derden                                                                                   | Nul verzoeken naar derden                                      |
+| ESLint verbiedt `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` en `sendBeacon` in app-code (één uitzondering: `visit.ts`)                               | Netwerkcode valt op in review                                  |
 | `spellcheck`/`autocomplete`/`autocorrect` uit op invoervelden                                                                     | Uitgebreide spellingcontrole stuurt tekst naar de browsermaker |
 | PII-banner bij persoonsgegevens (naam, geboortedatum, adres, telefoon, geldig BSN), met knop *Anonimiseren*                                                                    | Bewustwording bij per ongeluk plakken                          |
 | Netwerkindicator: telt verzoeken die de browser verlaten na het laden                                                             | Voor gebruikers zichtbaar en controleerbaar                    |
@@ -137,7 +150,7 @@ het resultaat.
 
 - **Vitest**: unit tests per pakket, uitsluitend met synthetische berichten.
 - **Playwright** (tegen de productiebuild, met de echte headers via `scripts/serve.mjs`): kernflows,
-  geen enkel verzoek na laden en plakken, geen CSP-overtredingen, offline werking, adressen en
+  geen enkel verzoek na laden en plakken, een lege bezoektelling, geen CSP-overtredingen, offline werking, adressen en
   statische pagina's.
 - **CI** (GitHub Actions): format, lint, typecheck, unit tests, beide builds, e2e, en controle dat de
   definitie-JSON reproduceerbaar is. Dependabot voor npm en Actions.

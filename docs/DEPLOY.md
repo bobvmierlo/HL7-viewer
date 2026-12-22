@@ -1,7 +1,7 @@
 # Deployen naar Cloudflare (Workers & Pages)
 
-De site is volledig statisch en draait als Cloudflare Worker **met alleen statische assets** (geen
-Worker-script). Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
+De site draait als Cloudflare Worker met statische assets. Het Worker-script
+(`apps/web/worker/index.ts`) doet alleen de anonieme bezoektelling. Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
 deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.jsonc) in de root.
 
 ## Eenmalig instellen
@@ -27,6 +27,18 @@ deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.j
 `wrangler deploy` uploadt `apps/web/dist`. Onbekende paden krijgen `index.html`
 (`not_found_handling: single-page-application`). Source maps worden niet gepubliceerd
 (`apps/web/public/.assetsignore`).
+
+## Bezoektelling
+
+De aantallen per dag en maand staan op <https://hl7-viewer.imagingexperts.nl/bezoekers>, achter een
+wachtwoord. Stel dat eenmalig in, na de eerste deploy met het Worker-script: Workers & Pages →
+`hl7-viewer` → **Settings** → **Variables and Secrets** → **Add**, type **Secret**, naam
+`VISITS_PASSWORD`, met een lang, willekeurig wachtwoord. Een volgende deploy laat het staan. Bij het
+inloggen maakt de gebruikersnaam niet uit. Zonder dit secret is de pagina voor niemand te openen; tellen
+gaat wel door.
+
+De opslag is een Durable Object, dat `wrangler deploy` zelf aanmaakt uit `wrangler.jsonc`. Hernoem of verwijder de klasse `VisitCounter` niet zomaar: daar hangen de tellingen aan. Lokaal
+proberen: `npx wrangler dev --var VISITS_PASSWORD:test`. De app zelf telt alleen op het publieke adres.
 
 ## Beveiligingsheaders
 

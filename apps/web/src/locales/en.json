@@ -8,14 +8,14 @@
     "requests_zero": "0 outgoing requests since load",
     "requests_other": "{{count}} outgoing requests since load",
     "requests_one": "1 outgoing request since load",
-    "explanation": "Your message never leaves your computer. There is no server that receives anything, and the browser technically blocks every request to other websites. After the first visit this tool also works offline.",
-    "none": "Since loading, this page has sent nothing to a server.",
+    "explanation": "Your message never leaves your computer. There is no server that receives messages, and the browser technically blocks every request to other websites. After the first visit this tool also works offline.",
+    "none": "Since loading, this page has sent nothing to a server, apart from the anonymous visit count (see the bottom of the page).",
     "listTitle": "Requests that left the browser since loading:",
     "kind": {
       "site": "To this site, but not from this tool: most likely security or VPN software on your device (such as NordVPN Threat Protection) or a browser extension.",
       "other": "Another website. This tool never does that; most likely a browser extension or software on your device."
     },
-    "noData": "Only requests that actually leave the browser are counted. Not counted: files from the cache, this tool's own program code, downloads and anything that stays inside a browser extension. This tool never sends message content; what software on your device or an extension does is outside it. For patient data, preferably use a browser profile without extensions or the offline version.",
+    "noData": "Only requests that actually leave the browser are counted. Not counted: files from the cache, this tool's own program code, the anonymous visit count (see the bottom of the page), downloads and anything that stays inside a browser extension. This tool never sends message content; what software on your device or an extension does is outside it. For patient data, preferably use a browser profile without extensions or the offline version.",
     "initiator": "(started as: {{initiator}})"
   },
   "input": {
@@ -66,7 +66,8 @@
     "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. HL7 Viewer is not affiliated with or endorsed by HL7 International.",
     "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted.",
     "language": "Language",
-    "source": "Source code (open source)"
+    "source": "Source code (open source)",
+    "visits": "Anonymous visit count: at most once a day, your browser reports that this site was opened, without cookies, identifiers or message content. We only store totals per day and month. This request is not included in the indicator at the top."
   },
   "summary": {
     "messageType": "Message type",
@@ -427,7 +428,7 @@
   },
   "seo": {
     "homeTitle": "HL7 Viewer – parse and validate HL7 v2 and EDIFACT messages online",
-    "homeDescription": "Free online HL7 v2 viewer, parser and validator: paste a message and see every segment, field and component explained, with errors and table values. Also EDIFACT. Nothing leaves your browser.",
+    "homeDescription": "Free online HL7 v2 viewer, parser and validator: paste a message and see every segment, field and component explained, with errors and table values. Also EDIFACT. Your message stays in your browser.",
     "refTitle": "HL7 v2 reference: messages, segments, datatypes and tables | HL7 Viewer",
     "refDescription": "Reference of the HL7 v2 standard, versions 2.1 to 2.9: every message structure, segment, field, datatype and table value.",
     "kindTitle": {

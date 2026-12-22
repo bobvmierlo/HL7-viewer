@@ -150,7 +150,10 @@ export default defineConfig(({ mode }) => ({
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: 'index.html',
           // Files, not pages: never answer these with the app.
-          navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|licenses\.txt|og-image\.png)$/],
+          navigateFallbackDenylist: [
+            /^\/(sitemap\.xml|robots\.txt|licenses\.txt|og-image\.png)$/,
+            /^\/bezoekers$/,
+          ],
           // Bundle the Workbox runtime into sw.js: importScripts() would be blocked by the
           // Trusted Types policy (require-trusted-types-for 'script') that also applies to workers.
           inlineWorkboxRuntime: true,
