@@ -1,7 +1,8 @@
 # Deployen naar Cloudflare (Workers & Pages)
 
 De site draait als Cloudflare Worker met statische assets. Het Worker-script
-(`apps/web/worker/index.ts`) doet alleen de anonieme bezoektelling. Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
+(`apps/web/worker/index.ts`) doet alleen de anonieme bezoektelling en geeft een 404 voor ontbrekende
+bestanden onder `/assets/` (anders zou de browser daar `index.html` voor in de plaats bewaren). Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
 deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.jsonc) in de root.
 
 ## Eenmalig instellen
@@ -24,8 +25,8 @@ deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.j
 4. **Web Analytics / Observability-scripts niet inschakelen**: een extern script wordt door de CSP
    geblokkeerd en is in strijd met het privacyontwerp.
 
-`wrangler deploy` uploadt `apps/web/dist`. Onbekende paden krijgen `index.html`
-(`not_found_handling: single-page-application`). Source maps worden niet gepubliceerd
+`wrangler deploy` uploadt `apps/web/dist`. Onbekende paden komen bij het
+Worker-script (`not_found_handling: none`), dat de app teruggeeft, of een 404 onder `/assets/`. Source maps worden niet gepubliceerd
 (`apps/web/public/.assetsignore`).
 
 ## Bezoektelling

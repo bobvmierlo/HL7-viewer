@@ -40,6 +40,28 @@ describe('visit counter', () => {
     expect(res.headers.get('WWW-Authenticate')).toContain('Basic');
   });
 
+  it('answers a missing program file with a 404 that is not cached', async () => {
+    const env = {} as Parameters<typeof worker.fetch>[1];
+    const res = await worker.fetch(new Request('https://hl7.example/assets/index-old.js'), env);
+    expect(res.status).toBe(404);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('answers any other unknown address with the app', async () => {
+    const asked: string[] = [];
+    const env = {
+      ASSETS: {
+        fetch: async (r: Request) => {
+          asked.push(r.url);
+          return new Response('app');
+        },
+      },
+    } as unknown as Parameters<typeof worker.fetch>[1];
+    const res = await worker.fetch(new Request('https://hl7.example/onbekend?v=2.4'), env);
+    expect(await res.text()).toBe('app');
+    expect(asked).toEqual(['https://hl7.example/']);
+  });
+
   it('lists days and months separately', () => {
     const html = visitsPage([
       { period: '2026-12-22', visitors: 3 },

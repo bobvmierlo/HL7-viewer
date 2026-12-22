@@ -62,6 +62,11 @@ createServer(async (req, res) => {
       break;
     }
   }
+  // Like the Worker (worker/index.ts): a missing program file is a 404, never the SPA fallback.
+  if (url.pathname.startsWith('/assets/') && file === join(root, 'index.html')) {
+    res.writeHead(404, { 'Cache-Control': 'no-store' }).end();
+    return;
+  }
   try {
     const body = await readFile(file);
     for (const rule of rules) {

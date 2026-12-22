@@ -23,7 +23,7 @@ pnpm-monorepo, TypeScript strict.
 
 ```
 apps/web/                  React-webapp (Vite), PWA, statische pagina's, offline build
-  worker/                  Cloudflare Worker: alleen de bezoektelling
+  worker/                  Cloudflare Worker: bezoektelling en 404 voor ontbrekende assets
 packages/
   core/                    formaatdetectie (HL7 v2, EDIFACT), gedeeld meldingenmodel
   hl7v2-parser/            tolerante parser met exacte posities, escapes, paden
@@ -110,7 +110,8 @@ het resultaat.
   zonder JavaScript. Daarna neemt de app het over. Definities die alleen het Nederlandse profiel
   toevoegt, krijgen wel een pagina maar `noindex` en staan niet in de sitemap.
 - Cloudflare serveert `naslag/segment/PID.html` op `/naslag/segment/PID` (`auto-trailing-slash`);
-  onbekende adressen vallen terug op de app.
+  onbekende adressen vallen terug op de app, behalve onder `/assets/`: daar geeft de Worker een 404 die
+  niet wordt gecachet.
 
 ### Bezoektelling
 
