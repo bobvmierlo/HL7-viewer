@@ -34,9 +34,9 @@ Worker-script (`not_found_handling: none`), dat de app teruggeeft, of een 404 on
 De aantallen per dag en maand staan op <https://hl7-viewer.imagingexperts.nl/bezoekers>, achter een
 wachtwoord. Stel dat eenmalig in, na de eerste deploy met het Worker-script: Workers & Pages →
 `hl7-viewer` → **Settings** → **Variables and Secrets** → **Add**, type **Secret**, naam
-`VISITS_PASSWORD`, met een lang, willekeurig wachtwoord. Een volgende deploy laat het staan. Bij het
-inloggen maakt de gebruikersnaam niet uit. Zonder dit secret is de pagina voor niemand te openen; tellen
-gaat wel door.
+`VISITS_PASSWORD`, met een lang, willekeurig wachtwoord. Een volgende deploy laat het staan. Een
+login geldt 30 dagen; een nieuw wachtwoord beëindigt alle logins. Zonder dit secret is de pagina voor
+niemand te openen; tellen gaat wel door.
 
 De opslag is een Durable Object, dat `wrangler deploy` zelf aanmaakt uit `wrangler.jsonc`. Hernoem of verwijder de klasse `VisitCounter` niet zomaar: daar hangen de tellingen aan. Lokaal
 proberen: `npx wrangler dev --var VISITS_PASSWORD:test`. De app zelf telt alleen op het publieke adres.
