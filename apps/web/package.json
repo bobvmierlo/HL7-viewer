@@ -23,7 +23,7 @@
     "@hl7-viewer/hl7v2-profiles": "workspace:*",
     "@hl7-viewer/hl7v2-tools": "workspace:*",
     "@hl7-viewer/hl7v2-validator": "workspace:*",
-    "i18next": "^27.2.12",
+    "i18next": "^27.2.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3"
