@@ -2,6 +2,14 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.11.2] - 2026-12-23
+
+### Gewijzigd
+
+- De tekst "Over Interop Viewer" is herschreven en staat weer in de eigen, rustige stijl van de site:
+  wat je ermee kunt, wat er met je bericht gebeurt en voor wie het is. De privacyuitleg onder het
+  invoerveld is weer gewone tekst.
+
 ## [0.11.1] - 2026-12-23
 
 ### Gewijzigd
@@ -308,6 +316,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.11.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.2
 [0.11.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.1
 [0.11.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.0
 [0.10.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.1
