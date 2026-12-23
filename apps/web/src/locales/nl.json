@@ -244,9 +244,9 @@
   },
   "theme": {
     "label": "Thema",
-    "system": "Systeem",
-    "light": "Licht",
-    "dark": "Donker"
+    "system": "Thema: automatisch",
+    "light": "Thema: licht",
+    "dark": "Thema: donker"
   },
   "tools": {
     "title": "Gereedschap",

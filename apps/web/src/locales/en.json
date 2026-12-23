@@ -244,9 +244,9 @@
   },
   "theme": {
     "label": "Theme",
-    "system": "System",
-    "light": "Light",
-    "dark": "Dark"
+    "system": "Theme: automatic",
+    "light": "Theme: light",
+    "dark": "Theme: dark"
   },
   "tools": {
     "title": "Tools",

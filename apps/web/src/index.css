@@ -1,9 +1,25 @@
 @import 'tailwindcss';
 
-/* Dark mode follows the `dark` class on <html>, set from the theme choice (theme.ts). */
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Dark mode follows the `light` or `dark` class on <html>, set from the theme choice (theme.ts).
+ * Until that script has run, or without JavaScript, neither is there and the system setting counts:
+ * no white page first.
+ */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not(.light, .dark), html:not(.light, .dark) *) {
+      @slot;
+    }
+  }
+}
 
 html {
+  color-scheme: light dark;
+}
+html.light {
   color-scheme: light;
 }
 html.dark {

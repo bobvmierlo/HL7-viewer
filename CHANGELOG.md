@@ -2,6 +2,18 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.11.3] - 2026-12-23
+
+### Gewijzigd
+
+- De themakeuze bovenaan heet nu _Thema: automatisch_, _licht_ of _donker_, zodat duidelijk is wat je
+  kiest. Automatisch volgt de instelling van je browser of computer.
+
+### Hersteld
+
+- Wie zijn computer op donker heeft staan, ziet bij het openen niet eerst een witte pagina. Ook
+  zonder JavaScript volgen de pagina's nu die instelling.
+
 ## [0.11.2] - 2026-12-23
 
 ### Gewijzigd
@@ -316,6 +328,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.11.3]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.3
 [0.11.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.2
 [0.11.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.1
 [0.11.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.0
