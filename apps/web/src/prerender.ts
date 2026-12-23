@@ -59,13 +59,6 @@ export function translator(lang: Lang): Translate {
   };
 }
 
-function translations(lang: Lang, key: string): Record<string, string> {
-  const value = key
-    .split('.')
-    .reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], LOCALES[lang]);
-  return value as Record<string, string>;
-}
-
 export function esc(text: string): string {
   return text
     .replaceAll('&', '&amp;')
@@ -186,18 +179,22 @@ function layout(site: Site, route: Route, main: string, crumbs: Array<[string, s
 </div></footer></div>`;
 }
 
+const aboutFeatures = (lang: Lang) => Object.values((lang === 'en' ? en : nl).about.features);
+
 /** The about text; the React `About` component renders the same keys. */
 export function aboutHtml(lang: Lang): string {
   const t = translator(lang);
-  const features = Object.values(translations(lang, 'about.features'))
-    .map((f) => `<li>${esc(f)}</li>`)
+  const features = aboutFeatures(lang)
+    .map(
+      (f) =>
+        `<li><strong class="text-teal-800 dark:text-teal-300">${esc(f.title)}:</strong> ${esc(f.text)}</li>`,
+    )
     .join('');
-  return `<section class="space-y-3 text-sm leading-relaxed" aria-labelledby="about">
-<h2 id="about" class="text-lg font-semibold">${esc(t('about.heading'))}</h2>
+  return `<section class="space-y-4 rounded-lg bg-slate-50 p-6 leading-relaxed text-slate-700 dark:bg-slate-900 dark:text-slate-300" aria-labelledby="about">
+<h2 id="about" class="border-b border-slate-200 pb-3 text-xl font-bold text-teal-800 dark:border-slate-700 dark:text-teal-300">${esc(t('about.heading'))}</h2>
 <p>${esc(t('about.intro'))}</p>
-<h3 class="font-semibold">${esc(t('about.featuresHeading'))}</h3><ul class="list-disc space-y-1 pl-5">${features}</ul>
-<h3 class="font-semibold">${esc(t('about.privacyHeading'))}</h3><p>${esc(t('about.privacy'))}</p>
-<h3 class="font-semibold">${esc(t('about.audienceHeading'))}</h3><p>${esc(t('about.audience'))}</p>
+<h3 class="font-semibold text-teal-800 dark:text-teal-300">${esc(t('about.featuresHeading'))}</h3><ul class="list-disc space-y-2 pl-5">${features}</ul>
+<p>${esc(t('about.audience'))}</p>
 <p><a class="${link}" href="${refPath(lang)}">${esc(t('about.referenceLink'))}</a></p>
 </section>`;
 }
@@ -489,7 +486,7 @@ function appData(lang: Lang): unknown[] {
       isAccessibleForFree: true,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-      featureList: Object.values(translations(lang, 'about.features')),
+      featureList: aboutFeatures(lang).map((f) => `${f.title}: ${f.text}`),
     },
     {
       '@context': 'https://schema.org',

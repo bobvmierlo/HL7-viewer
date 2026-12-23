@@ -6,7 +6,8 @@ beschrijft de opbouw en de keuzes daarachter.
 ## Uitgangspunten
 
 1. **Berichtdata verlaat de browser nooit.** Er is geen backend voor berichten, geen analytics van derden en geen
-   foutrapportage; alleen een anonieme [bezoektelling](#bezoektelling).
+   foutrapportage; alleen een anonieme [bezoektelling](#bezoektelling)
+   en [feedback](#feedback) die de gebruiker zelf verstuurt.
    Dit is technisch afgedwongen (zie [Privacy en beveiliging](#privacy-en-beveiliging)), niet alleen
    beloofd.
 2. **Tolerant inlezen, streng rapporteren.** De parser faalt nooit; problemen zijn meldingen met een
@@ -23,7 +24,7 @@ pnpm-monorepo, TypeScript strict.
 
 ```
 apps/web/                  React-webapp (Vite), PWA, statische pagina's, offline build
-  worker/                  Cloudflare Worker: bezoektelling en 404 voor ontbrekende assets
+  worker/                  Cloudflare Worker: bezoektelling, feedback en 404 voor ontbrekende assets
 packages/
   core/                    formaatdetectie (HL7 v2, EDIFACT), gedeeld meldingenmodel
   hl7v2-parser/            tolerante parser met exacte posities, escapes, paden
@@ -131,6 +132,20 @@ het resultaat.
 - Alleen het publieke adres (`SITE_URL`) telt; de offline versie, intranetkopieën en previews niet.
 - De netwerkindicator slaat alleen deze adressen over; de footer benoemt dat.
 
+### Feedback
+
+- Het formulier (`src/components/FeedbackButton.tsx`) staat alleen op het publieke adres en stuurt bij
+  *Versturen* een `POST` met de tekst en een optioneel e-mailadres naar `/api/feedback`; verder niets.
+- `src/feedback.ts` zoekt eerst in de browser naar patiëntgegevens: stukken HL7 of EDIFACT, BSN
+  (11-proef), oude of als geboortedatum benoemde datums, adressen, telefoonnummers, e-mailadressen en
+  namen na een aanspreekvorm of "patiënt". Ook persoonsgegevens uit het geopende bericht
+  (`originals` van het anonimiseren) tellen mee. Bij een treffer gaat er niets naar buiten. Een
+  losse naam die niet in het geopende bericht staat, is niet te herkennen; het formulier zegt dat.
+- De Worker herhaalt de controle (zonder het geopende bericht, dat kent hij niet), weigert
+  verzoeken van andere sites en bewaart dag, tekst en e-mailadres in hetzelfde Durable Object, met een
+  maximum per dag en in totaal. De beheerder leest en verwijdert ze op `/bezoekers`.
+- De netwerkindicator slaat alleen dit ene adres over.
+
 ### Builds
 
 - **Web** (`pnpm build`): app, statische pagina's, sitemap, service worker (Workbox, precachet alle
@@ -144,11 +159,11 @@ het resultaat.
 
 | Maatregel                                                                                                                         | Waarom                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Statische site; de enige server-side code telt bezoeken                                                                                   | Er is niets dat berichten verwerkt of bewaart                     |
+| Statische site; de enige server-side code telt bezoeken en bewaart feedback                                                                              | Er is niets dat berichten verwerkt of bewaart                     |
 | CSP (`apps/web/public/_headers`): `default-src 'self'`, `connect-src 'self'`, `script-src 'self'`, `frame-ancestors 'none'`, enz. | Ook een bug of gecompromitteerde dependency kan niets versturen |
 | Trusted Types met één beleid dat alleen `/sw.js` toestaat                                                                         | DOM-XSS onmogelijk maken                                       |
 | Geen externe CDN's, fonts, analytics of tellers van derden                                                                                   | Nul verzoeken naar derden                                      |
-| ESLint verbiedt `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` en `sendBeacon` in app-code (één uitzondering: `visit.ts`)                               | Netwerkcode valt op in review                                  |
+| ESLint verbiedt `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` en `sendBeacon` in app-code (uitzonderingen: `visit.ts` en `feedback.ts`)                               | Netwerkcode valt op in review                                  |
 | `spellcheck`/`autocomplete`/`autocorrect` uit op invoervelden                                                                     | Uitgebreide spellingcontrole stuurt tekst naar de browsermaker |
 | PII-banner bij persoonsgegevens (naam, geboortedatum, adres, telefoon, geldig BSN), met knop *Anonimiseren*                                                                    | Bewustwording bij per ongeluk plakken                          |
 | Netwerkindicator: telt verzoeken die de browser verlaten na het laden                                                             | Voor gebruikers zichtbaar en controleerbaar                    |
@@ -158,7 +173,7 @@ het resultaat.
 
 - **Vitest**: unit tests per pakket, uitsluitend met synthetische berichten.
 - **Playwright** (tegen de productiebuild, met de echte headers via `scripts/serve.mjs`): kernflows,
-  geen enkel verzoek na laden en plakken, een lege bezoektelling, geen CSP-overtredingen, offline werking, adressen en
+  geen enkel verzoek na laden en plakken, een lege bezoektelling, tegenhouden van feedback met patiëntgegevens, geen CSP-overtredingen, offline werking, adressen en
   statische pagina's.
 - **CI** (GitHub Actions): format, lint, typecheck, unit tests, beide builds, e2e, en controle dat de
   definitie-JSON reproduceerbaar is. Dependabot voor npm en Actions.

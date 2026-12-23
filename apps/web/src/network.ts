@@ -1,3 +1,4 @@
+import { FEEDBACK_PATH } from './feedback';
 import { parseVisit } from './visitPaths';
 
 /**
@@ -47,7 +48,8 @@ const CAN_SEND = new Set(['fetch', 'xmlhttprequest', 'beacon']);
  * - responses from the browser's cache or the service worker, which never reach a server;
  * - the tool's own program files on this site (no query string, not sent with fetch or a beacon);
  * - the anonymous visit count (visit.ts), named in the footer: only addresses made of words from a
- *   fixed list, which have no room for data.
+ *   fixed list, which have no room for data;
+ * - feedback the user sends with the form (feedback.ts), after a check for patient data.
  */
 export function classifyRequest(entry: ResourceEntry, origin: string): SeenRequest | undefined {
   let url: URL;
@@ -65,6 +67,7 @@ export function classifyRequest(entry: ResourceEntry, origin: string): SeenReque
   const initiator = entry.initiatorType;
   if (url.origin !== origin) return { url: short, kind: 'other', initiator };
   if (!url.search && isAppFile(url.pathname) && !CAN_SEND.has(initiator)) return undefined;
-  if (entry.name === short && parseVisit(url.pathname)) return undefined;
+  const own = parseVisit(url.pathname) || (url.pathname === FEEDBACK_PATH && initiator === 'fetch');
+  if (entry.name === short && own) return undefined;
   return { url: short, kind: 'site', initiator };
 }
