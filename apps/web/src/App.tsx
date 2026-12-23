@@ -43,6 +43,7 @@ import { parseRoute, routePath, type Lang, type RefRoute, type Route } from './r
 import { pageMeta } from './seo';
 import { About } from './components/About';
 import { Credits } from './components/Credits';
+import { FeedbackButton } from './components/FeedbackButton';
 import { OutputPanel, smallButton } from './components/OutputPanel';
 import { PiiBanner } from './components/PiiBanner';
 import {
@@ -99,6 +100,16 @@ function navFromRoute(ref: RefRoute, reference: Reference | null): RefNav {
       ? canonicalVersion(reference.versions, reference.tables, kind, ref.id, DEFAULT_VERSION)
       : DEFAULT_VERSION);
   return { version, kind, ...(ref.id ? { id: ref.id } : {}) };
+}
+
+/** Names, numbers and other personal values in a message; an example has only fictitious ones. */
+function personalValues(input: string): string[] {
+  if (translateExample(input, 'nl') !== undefined) return [];
+  const format = detectFormat(input);
+  if (format === 'hl7v2') return anonymise(input, parseHl7v2(input)).originals;
+  if (format !== 'edifact') return [];
+  const parsed = parseEdifact(input);
+  return anonymiseEdifact(input, parsed, validateEdifact(parsed)).originals;
 }
 
 const ACK_CODES: AckCode[] = ['AA', 'AE', 'AR', 'CA', 'CE', 'CR'];
@@ -499,6 +510,12 @@ export function App() {
               onImport={importProfile}
               onRemove={removeProfile}
             />
+            {COUNTS_VISITS && (
+              <FeedbackButton
+                className={`text-sm ${buttonClass}`}
+                known={() => [input, compareInput].flatMap(personalValues)}
+              />
+            )}
             <label className="text-sm">
               <span className="sr-only">{t('theme.label')}</span>
               <select
@@ -676,8 +693,15 @@ export function App() {
                   </span>
                 </p>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                {t('privacy.explanation')}
+              <p className="flex items-start gap-2 rounded border-l-4 border-teal-600 bg-slate-50 px-3 py-2 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-400">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className="mt-0.5 h-4 w-4 shrink-0 fill-teal-700 dark:fill-teal-400"
+                >
+                  <path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5H6V4.5a2 2 0 1 1 4 0V6Z" />
+                </svg>
+                <span>{t('privacy.explanation')}</span>
               </p>
             </section>
 

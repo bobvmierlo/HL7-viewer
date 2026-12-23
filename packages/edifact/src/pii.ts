@@ -280,6 +280,8 @@ export interface EdiAnonymiseResult {
   output: string;
   /** Number of values replaced. */
   replaced: number;
+  /** The personal values that were found, as they were. */
+  originals: string[];
   /** Paths of free-text segments that were left unchanged, for the user to check. */
   freeText: string[];
 }
@@ -311,5 +313,10 @@ export function anonymiseEdifact(
     freeText,
   );
   const changed = edits.filter((e) => input.slice(e.start, e.end) !== e.text);
-  return { output: applyEdits(input, changed), replaced: changed.length, freeText };
+  return {
+    output: applyEdits(input, changed),
+    replaced: changed.length,
+    originals: edits.map((e) => input.slice(e.start, e.end)),
+    freeText,
+  };
 }

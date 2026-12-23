@@ -9,13 +9,13 @@
     "requests_other": "{{count}} outgoing requests since load",
     "requests_one": "1 outgoing request since load",
     "explanation": "Your message never leaves your computer. There is no server that receives messages, and the browser technically blocks every request to other websites. After the first visit this tool also works offline.",
-    "none": "Since loading, this page has sent nothing to a server, apart from the anonymous visit count (see the bottom of the page).",
+    "none": "Since loading, this page has sent nothing to a server, apart from the anonymous visit count (see the bottom of the page) and feedback you send yourself.",
     "listTitle": "Requests that left the browser since loading:",
     "kind": {
       "site": "To this site, but not from this tool: most likely security or VPN software on your device (such as NordVPN Threat Protection) or a browser extension.",
       "other": "Another website. This tool never does that; most likely a browser extension or software on your device."
     },
-    "noData": "Only requests that actually leave the browser are counted. Not counted: files from the cache, this tool's own program code, the anonymous visit count (see the bottom of the page), downloads and anything that stays inside a browser extension. This tool never sends message content; what software on your device or an extension does is outside it. For patient data, preferably use a browser profile without extensions or the offline version.",
+    "noData": "Only requests that actually leave the browser are counted. Not counted: files from the cache, this tool's own program code, the anonymous visit count (see the bottom of the page), feedback you send yourself, downloads and anything that stays inside a browser extension. This tool never sends message content; what software on your device or an extension does is outside it. For patient data, preferably use a browser profile without extensions or the offline version.",
     "initiator": "(started as: {{initiator}})"
   },
   "input": {
@@ -477,22 +477,40 @@
   },
   "about": {
     "heading": "About HL7 Viewer",
-    "intro": "HL7 Viewer is a free online tool to read, understand and check HL7 v2 messages and EDIFACT healthcare messages. Paste a message and you immediately see every segment, field, component and subcomponent with its name from the standard, its table value and any errors.",
-    "featuresHeading": "What can it do?",
+    "intro": "HL7 Viewer is a free online tool to read, understand and check HL7 v2 messages (such as ADT, ORM, ORU, OML, SIU and MDM) and Dutch EDIFACT healthcare messages.",
+    "featuresHeading": "Why HL7 Viewer?",
     "features": {
-      "parse": "Parse HL7 v2 messages (versions 2.1 to 2.9) into a tree, table or grid, with an explanation of every field.",
-      "validate": "Validate against the standard: required fields, lengths, datatypes, table values and the message structure.",
-      "nl": "Dutch profiles: BSN check, AGB, UZOVI, postcode, name assembly and the Z-segments ZCO and ZDB of the HL7 Netherlands guide; IHE PAM; and your own profiles.",
-      "edifact": "Parse and check EDIFACT healthcare messages such as MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC and 3i messages.",
-      "tools": "Tools: anonymize messages, compare two messages, create an ACK and export to JSON or XML.",
-      "reference": "A complete reference of the standard: every message, segment, datatype and table per HL7 version."
+      "private": {
+        "title": "100% private",
+        "text": "Everything happens in your own browser; there is no server that receives messages."
+      },
+      "secure": {
+        "title": "Secure",
+        "text": "The site technically blocks every request to other websites. Also works offline, or as a single HTML file on an intranet."
+      },
+      "detailed": {
+        "title": "Detailed",
+        "text": "Descriptions and table values for every segment, field and component, for HL7 v2.1 to v2.9."
+      },
+      "validate": {
+        "title": "Validation",
+        "text": "Checks against the standard, with Dutch profiles (BSN, AGB, UZOVI, ZCO, ZDB), IHE PAM and your own profiles."
+      },
+      "edifact": {
+        "title": "EDIFACT",
+        "text": "MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC and 3i messages."
+      },
+      "tools": {
+        "title": "Handy",
+        "text": "Anonymize and compare messages, create an ACK and export to JSON or XML."
+      },
+      "free": {
+        "title": "Free",
+        "text": "No registration, no login, no cost. Open source."
+      }
     },
-    "privacyHeading": "Safe for patient data",
-    "privacy": "Everything happens in your own browser. There is no server that receives messages: the security settings of the site technically block every request to other websites, and after the first visit the tool also works offline. There is also an offline version as a single HTML file, for use without internet or on an intranet.",
-    "audienceHeading": "Who is it for?",
-    "audience": "For integration specialists, application managers, developers and testers in healthcare who work with interfaces between EHR/HIS, RIS, PACS, LIS and other systems, through engines such as Cloverleaf, Mirth/NextGen Connect or Rhapsody.",
-    "referenceLink": "Go to the HL7 v2 reference",
-    "source": "Open source (Apache 2.0)"
+    "audience": "For integration specialists, application managers, developers and testers in healthcare who work with interfaces between EHR/HIS, RIS, PACS and LIS, through engines such as Cloverleaf, Mirth/NextGen Connect or Rhapsody.",
+    "referenceLink": "Go to the HL7 v2 reference"
   },
   "credits": {
     "link": "Sources and licences",
@@ -518,6 +536,32 @@
     "software": {
       "title": "Software",
       "text": "HL7 Viewer is open source under the Apache License 2.0 and built with open-source packages such as React, CodeMirror and i18next. The full list with licence texts is below."
+    }
+  },
+  "feedback": {
+    "link": "Feedback",
+    "title": "Give feedback",
+    "close": "Close",
+    "intro": "Found a bug, or have an idea or a question? Let us know.",
+    "message": "Your message",
+    "contact": "Your e-mail address (optional, only for a reply)",
+    "privacy": "Do not include patient data or message content; refer to a field by its path, such as PID-5. Your text is first checked for this in your browser, but not every name can be recognised. Only what you enter here is sent to the owner of this site.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Thank you! Your feedback has been sent.",
+    "problem": {
+      "personal": "Not sent: this seems to contain patient data or message content. Remove it and try again.",
+      "full": "Not sent: too much feedback has come in at the moment. Please try again later.",
+      "failed": "Not sent: something went wrong. Check your connection and try again; your text is kept."
+    },
+    "kinds": {
+      "name": "Name",
+      "birthdate": "Date (of birth)",
+      "bsn": "BSN",
+      "address": "Address",
+      "phone": "Phone number",
+      "email": "E-mail address",
+      "message": "From a message"
     }
   }
 }

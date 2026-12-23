@@ -9,13 +9,13 @@
     "requests_other": "{{count}} verzoeken naar buiten sinds laden",
     "requests_one": "1 verzoek naar buiten sinds laden",
     "explanation": "Je bericht verlaat je computer niet. Er is geen server die berichten ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline.",
-    "none": "Sinds het laden heeft deze pagina niets naar een server verstuurd, op de anonieme bezoektelling na (zie onderaan de pagina).",
+    "none": "Sinds het laden heeft deze pagina niets naar een server verstuurd, op de anonieme bezoektelling (zie onderaan de pagina) en feedback die je zelf verstuurt na.",
     "listTitle": "Verzoeken die de browser verlieten sinds het laden:",
     "kind": {
       "site": "Naar deze site, maar niet van deze tool: waarschijnlijk beveiligings- of VPN-software op je apparaat (zoals NordVPN Threat Protection) of een browserextensie.",
       "other": "Een andere website. Deze tool doet dat nooit; waarschijnlijk een browserextensie of software op je apparaat."
     },
-    "noData": "Alleen verzoeken die echt de browser verlaten tellen mee. Niet meegeteld: bestanden uit de cache, de eigen programmacode van deze tool, de anonieme bezoektelling (zie onderaan de pagina), downloads en wat binnen een browserextensie blijft. Deze tool verstuurt nooit berichtinhoud; wat software op je apparaat of een extensie doet, valt erbuiten. Gebruik bij patiëntgegevens bij voorkeur een profiel zonder extensies of de offline versie.",
+    "noData": "Alleen verzoeken die echt de browser verlaten tellen mee. Niet meegeteld: bestanden uit de cache, de eigen programmacode van deze tool, de anonieme bezoektelling (zie onderaan de pagina), feedback die je zelf verstuurt, downloads en wat binnen een browserextensie blijft. Deze tool verstuurt nooit berichtinhoud; wat software op je apparaat of een extensie doet, valt erbuiten. Gebruik bij patiëntgegevens bij voorkeur een profiel zonder extensies of de offline versie.",
     "initiator": "(gestart als: {{initiator}})"
   },
   "input": {
@@ -477,22 +477,40 @@
   },
   "about": {
     "heading": "Over HL7 Viewer",
-    "intro": "HL7 Viewer is een gratis online tool om HL7 v2-berichten en Nederlandse EDIFACT-zorgberichten te lezen, te begrijpen en te controleren. Plak een bericht en je ziet direct elk segment, veld, subveld en subsubveld met de naam uit de standaard, de tabelwaarde en eventuele fouten.",
-    "featuresHeading": "Wat kun je ermee?",
+    "intro": "HL7 Viewer is een gratis online tool om HL7 v2-berichten (zoals ADT, ORM, ORU, OML, SIU en MDM) en Nederlandse EDIFACT-zorgberichten te lezen, te begrijpen en te controleren.",
+    "featuresHeading": "Waarom HL7 Viewer?",
     "features": {
-      "parse": "HL7 v2-berichten ontleden (versie 2.1 tot en met 2.9) in een boom, tabel of raster, met uitleg per veld.",
-      "validate": "Valideren tegen de standaard: verplichte velden, lengtes, datatypes, tabelwaarden en de berichtstructuur.",
-      "nl": "Nederlandse profielen: BSN-controle (11-proef), AGB, UZOVI, postcode, naamopbouw en de Z-segmenten ZCO en ZDB uit de HL7 NL-gids; daarnaast IHE PAM en je eigen profielen.",
-      "edifact": "EDIFACT-zorgberichten zoals MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC en 3i-berichten ontleden en controleren.",
-      "tools": "Gereedschap: berichten anonimiseren, twee berichten vergelijken, een ACK maken en exporteren naar JSON of XML.",
-      "reference": "Een volledige naslag van de standaard: alle berichten, segmenten, datatypes en tabellen per HL7-versie."
+      "private": {
+        "title": "100% privé",
+        "text": "Alles gebeurt in je eigen browser; er is geen server die berichten ontvangt."
+      },
+      "secure": {
+        "title": "Veilig",
+        "text": "De site blokkeert technisch elk verzoek naar andere websites. Werkt ook offline, of als los HTML-bestand op een intranet."
+      },
+      "detailed": {
+        "title": "Gedetailleerd",
+        "text": "Uitleg en tabelwaarden bij elk segment, veld en subveld, voor HL7 v2.1 tot en met v2.9."
+      },
+      "validate": {
+        "title": "Controle",
+        "text": "Validatie tegen de standaard, met Nederlandse profielen (BSN, AGB, UZOVI, ZCO, ZDB), IHE PAM en je eigen profielen."
+      },
+      "edifact": {
+        "title": "EDIFACT",
+        "text": "MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC en 3i-berichten."
+      },
+      "tools": {
+        "title": "Handig",
+        "text": "Berichten anonimiseren, vergelijken, een ACK maken en exporteren naar JSON of XML."
+      },
+      "free": {
+        "title": "Gratis",
+        "text": "Geen registratie, geen login, geen kosten. Open source."
+      }
     },
-    "privacyHeading": "Veilig voor patiëntgegevens",
-    "privacy": "Alles gebeurt in je eigen browser. Er is geen server die berichten ontvangt: de beveiligingsinstellingen van de site blokkeren technisch elk verzoek naar andere websites, en na het eerste bezoek werkt de tool ook offline. Er is ook een offline versie als één HTML-bestand, voor gebruik zonder internet of op een intranet.",
-    "audienceHeading": "Voor wie?",
-    "audience": "Voor integratiespecialisten, applicatiebeheerders, ontwikkelaars en testers in de zorg die met koppelingen werken: tussen ZIS/EPD, RIS, PACS, LIS en andere systemen, via interfaces als Cloverleaf, Mirth/NextGen Connect of Rhapsody.",
-    "referenceLink": "Naar de HL7 v2-naslag",
-    "source": "Open source (Apache 2.0)"
+    "audience": "Voor integratiespecialisten, applicatiebeheerders, ontwikkelaars en testers in de zorg die werken met koppelingen tussen ZIS/EPD, RIS, PACS en LIS, via bijvoorbeeld Cloverleaf, Mirth/NextGen Connect of Rhapsody.",
+    "referenceLink": "Naar de HL7 v2-naslag"
   },
   "credits": {
     "link": "Bronnen en licenties",
@@ -518,6 +536,32 @@
     "software": {
       "title": "Software",
       "text": "HL7 Viewer is open source onder de Apache License 2.0 en gebouwd met open-sourcepakketten zoals React, CodeMirror en i18next. De volledige lijst met licentieteksten staat hieronder."
+    }
+  },
+  "feedback": {
+    "link": "Feedback",
+    "title": "Feedback geven",
+    "close": "Sluiten",
+    "intro": "Een fout gevonden, een idee of een vraag? Laat het weten.",
+    "message": "Je bericht",
+    "contact": "Je e-mailadres (niet verplicht, alleen voor een antwoord)",
+    "privacy": "Zet hier geen patiëntgegevens of berichtinhoud in; noem een veld bij zijn pad, zoals PID-5. Je tekst wordt daar eerst in je browser op gecontroleerd, maar niet elke naam is te herkennen. Alleen wat je hier invult gaat naar de beheerder van deze site.",
+    "send": "Versturen",
+    "sending": "Bezig met versturen…",
+    "sent": "Bedankt! Je feedback is verstuurd.",
+    "problem": {
+      "personal": "Niet verstuurd: hier lijken patiëntgegevens of berichtinhoud in te staan. Haal dit weg en probeer het opnieuw.",
+      "full": "Niet verstuurd: er is op dit moment te veel feedback binnengekomen. Probeer het later opnieuw.",
+      "failed": "Niet verstuurd: dat is niet gelukt. Controleer je verbinding en probeer het opnieuw; je tekst blijft staan."
+    },
+    "kinds": {
+      "name": "Naam",
+      "birthdate": "(Geboorte)datum",
+      "bsn": "BSN",
+      "address": "Adres",
+      "phone": "Telefoonnummer",
+      "email": "E-mailadres",
+      "message": "Uit een bericht"
     }
   }
 }

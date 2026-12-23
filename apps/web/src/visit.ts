@@ -5,7 +5,7 @@ import { FEATURES, visitPath, type Feature, type Trait, type Visit } from './vis
 const VISIT_KEY = 'hl7viewer.lastVisit';
 const USAGE_KEY = 'hl7viewer.usage';
 
-/** Only the public site counts: not the offline file, a copy on an intranet, or a preview. */
+/** Only the public site counts (and takes feedback): not the offline file, a copy on an intranet, or a preview. */
 export const COUNTS_VISITS = !__OFFLINE__ && window.location.origin === SITE_URL;
 
 /** Functions used in this browser: still to be told, and already told this month. */
@@ -77,8 +77,8 @@ export function trackUse(feature: Feature): void {
 
 /**
  * Count this visit, at most once per day per browser. The address holds only words from the fixed
- * lists in visitPaths.ts; there is no body, query string, cookie or identifier. This is the only
- * network request in the app.
+ * lists in visitPaths.ts; there is no body, query string, cookie or identifier. Together
+ * with feedback the user sends (feedback.ts) this is the only network request in the app.
  */
 export async function countVisit(): Promise<void> {
   if (!COUNTS_VISITS || !navigator.onLine) return;
@@ -91,7 +91,7 @@ export async function countVisit(): Promise<void> {
     ];
     const visit = visitFor(localStorage.getItem(VISIT_KEY), day, traits, used);
     if (!visit) return;
-    // eslint-disable-next-line no-restricted-globals -- the one exception, see above
+    // eslint-disable-next-line no-restricted-globals -- anonymous count, see above
     const res = await fetch(visitPath(visit), {
       method: 'POST',
       credentials: 'omit',
