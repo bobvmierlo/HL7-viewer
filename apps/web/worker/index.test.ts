@@ -1,23 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import worker, { periodsFor } from './index';
+import worker, { countFor } from './index';
 import { axis, lastPeriods, visitsPage } from './pages';
 
 const now = new Date('2026-12-22T10:00:00Z');
 const visit = (path: string, headers: Record<string, string> = {}) =>
-  periodsFor(new Request(`https://hl7.example${path}`, { method: 'POST', headers }), now);
+  countFor(new Request(`https://hl7.example${path}`, { method: 'POST', headers }), now);
 
 describe('visit counter', () => {
   it('counts the day, and the month for the first visit of the month', () => {
-    expect(visit('/api/visit/day')).toEqual(['2026-12-22']);
-    expect(visit('/api/visit/month', { 'Sec-Fetch-Site': 'same-origin' })).toEqual([
-      '2026-12-22',
-      '2026-12',
-    ]);
+    expect(visit('/api/visit/day')).toEqual({
+      periods: ['2026-12-22'],
+      month: '2026-12',
+      tags: [],
+    });
+    expect(visit('/api/visit/month/new.computer.nl', { 'Sec-Fetch-Site': 'same-origin' })).toEqual({
+      periods: ['2026-12-22', '2026-12'],
+      month: '2026-12',
+      tags: ['new', 'computer', 'nl'],
+    });
   });
 
-  it('does not count bots or requests from other sites', () => {
-    expect(visit('/api/visit/day', { 'User-Agent': 'Googlebot/2.1' })).toEqual([]);
-    expect(visit('/api/visit/day', { 'Sec-Fetch-Site': 'cross-site' })).toEqual([]);
+  it('adds the country once a month, when known', () => {
+    const from = (path: string, country: string) =>
+      countFor(Object.assign(new Request(`https://hl7.example${path}`), { cf: { country } }), now)
+        ?.tags;
+    expect(from('/api/visit/month', 'BE')).toEqual(['country-BE']);
+    expect(from('/api/visit/month', 'XX')).toEqual([]);
+    expect(from('/api/visit/month', 'T1')).toEqual([]);
+    expect(from('/api/visit/day/ack', 'BE')).toEqual(['ack']);
+  });
+
+  it('does not count bots, requests from other sites or unknown words', async () => {
+    expect(visit('/api/visit/day', { 'User-Agent': 'Googlebot/2.1' })).toBeUndefined();
+    expect(visit('/api/visit/day', { 'Sec-Fetch-Site': 'cross-site' })).toBeUndefined();
+    expect(visit('/api/visit/day/jansen')).toBeUndefined();
+    const env = {} as Parameters<typeof worker.fetch>[1];
+    const url = 'https://hl7.example/api/visit/day/jansen';
+    expect((await worker.fetch(new Request(url, { method: 'POST' }), env)).status).toBe(404);
   });
 
   describe('owner page', () => {
@@ -27,7 +46,10 @@ describe('visit counter', () => {
         VISITS_PASSWORD: password,
         VISITS: {
           idFromName: () => 'id',
-          get: () => ({ fetch: async () => Response.json([{ period: '2026-12', visitors: 41 }]) }),
+          get: () => ({
+            fetch: async () =>
+              Response.json({ counts: [{ period: '2026-12', visitors: 41 }], tags: [] }),
+          }),
         },
       }) as unknown as Parameters<typeof worker.fetch>[1];
     const post = (fields: Record<string, string>, password = 'géheim') =>
@@ -99,12 +121,16 @@ describe('visit counter', () => {
 
   it('shows days without visits as zero, and days before the first count as unknown', () => {
     const html = visitsPage(
-      [
-        { period: '2026-12-22', visitors: 3 },
-        { period: '2026-12-19', visitors: 6 },
-        { period: '2026-12', visitors: 8 },
-      ],
+      {
+        counts: [
+          { period: '2026-12-22', visitors: 3 },
+          { period: '2026-12-19', visitors: 6 },
+          { period: '2026-12', visitors: 8 },
+        ],
+        tags: [],
+      },
       now,
+      null,
     );
     expect(html).toContain('zaterdag 19 december 2026: 6 bezoekers');
     expect(html).toContain('zondag 20 december 2026: 0 bezoekers');
@@ -114,7 +140,30 @@ describe('visit counter', () => {
   });
 
   it('works without any count yet', () => {
-    expect(visitsPage([], now)).toContain('Vanaf morgen bekend');
+    expect(visitsPage({ counts: [], tags: [] }, now, null)).toContain('Vanaf morgen bekend');
+  });
+
+  it('shows the details of the chosen month', () => {
+    const totals = {
+      counts: [
+        { period: '2026-12', visitors: 8 },
+        { period: '2026-11', visitors: 4 },
+      ],
+      tags: [
+        { month: '2026-12', tag: 'ack', visitors: 2 },
+        { month: '2026-11', tag: 'country-NL', visitors: 3 },
+        { month: '2026-11', tag: 'country-BE', visitors: 1 },
+      ],
+    };
+    const december = visitsPage(totals, now, null);
+    expect(december).toContain('ACK maken</span><span><b>2</b>');
+    expect(december).toContain('?maand=2026-11');
+    expect(december).not.toContain('België');
+    const november = visitsPage(totals, now, '2026-11');
+    expect(november).toContain('Nederland</span><span><b>3</b> (75%)');
+    expect(november).toContain('Bekend van 4 van de 4 bezoekers');
+    expect(november).not.toContain('ACK maken');
+    expect(visitsPage(totals, now, '"><script>')).toBe(december);
   });
 
   it('builds the periods and the axis', () => {

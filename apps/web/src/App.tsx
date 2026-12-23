@@ -32,7 +32,7 @@ import {
 } from '@hl7-viewer/edifact';
 import { LANGUAGES, setLanguage, type Language } from './i18n';
 import { getTheme, setTheme, THEMES, type Theme } from './theme';
-import { COUNTS_VISITS } from './visit';
+import { COUNTS_VISITS, trackUse } from './visit';
 import { NetworkIndicator } from './components/NetworkIndicator';
 import { Inspector, type ViewMode } from './components/Inspector';
 import { Hl7Editor, type HoverInfo } from './components/Hl7Editor';
@@ -267,7 +267,16 @@ export function App() {
     [message, activeIds],
   );
 
+  // Which functions are used, for the anonymous count (visit.ts); nothing is sent at this point.
+  useEffect(() => {
+    if (appMode !== 'inspect') trackUse(appMode);
+  }, [appMode]);
+  useEffect(() => {
+    if (output) trackUse(output.kind);
+  }, [output]);
+
   const toggleProfile = (id: string, on: boolean) => {
+    trackUse('profile');
     const next = on
       ? [...activeIds.filter((x) => x !== id), id]
       : activeIds.filter((x) => x !== id);
@@ -314,6 +323,19 @@ export function App() {
       setNotice(null);
       setOutput(null);
     }
+  };
+
+  /** Typed or pasted by the user, unlike an example. */
+  const enterInput = (value: string) => {
+    changeInput(value);
+    const entered = detectFormat(value);
+    if (entered === 'hl7v2') trackUse('hl7');
+    if (entered === 'edifact') trackUse('edifact');
+  };
+
+  const search = (value: string) => {
+    if (value) trackUse('search');
+    setQuery(value);
   };
 
   const loadExample = (text: string) => {
@@ -391,6 +413,7 @@ export function App() {
         ? escapeValue(value, message.encoding)
         : undefined;
     if (text === undefined) return;
+    trackUse('edit');
     setInput(input.slice(0, node.start) + text + input.slice(node.end));
     setSelection({ path: node.path, source: 'inspector' });
   };
@@ -402,6 +425,7 @@ export function App() {
         ? anonymise(input, result)
         : undefined;
     if (!r) return;
+    trackUse('anonymise');
     setInput(r.output);
     setSelection(undefined);
     setPiiDismissed(true);
@@ -565,7 +589,10 @@ export function App() {
                 <div className="flex flex-wrap gap-2 text-sm">
                   <button
                     type="button"
-                    onClick={() => loadExample(exampleText(EXAMPLES[0]!, lang))}
+                    onClick={() => {
+                      trackUse('example');
+                      loadExample(exampleText(EXAMPLES[0]!, lang));
+                    }}
                     className={buttonClass}
                   >
                     {t('input.example')}
@@ -576,7 +603,9 @@ export function App() {
                       const ex = [...EXAMPLES, ...EDI_EXAMPLES].find(
                         (x) => x.id === e.target.value,
                       );
-                      if (ex) loadExample(exampleText(ex, lang));
+                      if (!ex) return;
+                      trackUse('example');
+                      loadExample(exampleText(ex, lang));
                     }}
                     className={selectClass}
                     data-testid="examples"
@@ -614,7 +643,7 @@ export function App() {
               )}
               <Hl7Editor
                 value={input}
-                onChange={changeInput}
+                onChange={enterInput}
                 result={result ?? edi?.parsed ?? null}
                 diagnostics={edi ? ediDiagnostics : allDiagnostics}
                 highlight={
@@ -837,7 +866,7 @@ export function App() {
                 showEmpty={showEmpty}
                 onShowEmpty={setShowEmpty}
                 query={query}
-                onQuery={setQuery}
+                onQuery={search}
               />
             )}
 
@@ -879,9 +908,12 @@ export function App() {
                 showEmpty={showEmpty}
                 onShowEmpty={setShowEmpty}
                 mode={mode}
-                onMode={setMode}
+                onMode={(m) => {
+                  if (m === 'grid') trackUse('grid');
+                  setMode(m);
+                }}
                 query={query}
-                onQuery={setQuery}
+                onQuery={search}
                 onReference={openReference}
               />
             )}
