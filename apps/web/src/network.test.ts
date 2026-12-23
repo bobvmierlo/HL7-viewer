@@ -42,6 +42,13 @@ describe('classifyRequest', () => {
     expect(net('https://elders.example/api/visit/day', 'fetch')?.kind).toBe('other');
   });
 
+  it('does not count feedback the user sends', () => {
+    expect(net(`${O}/api/feedback`, 'fetch')).toBeUndefined();
+    expect(net(`${O}/api/feedback?x=1`, 'fetch')?.kind).toBe('site');
+    expect(net(`${O}/api/feedback/x`, 'fetch')?.kind).toBe('site');
+    expect(net('https://elders.example/api/feedback', 'fetch')?.kind).toBe('other');
+  });
+
   it('counts injected requests to this site and requests to other sites', () => {
     // As NordVPN Threat Protection does: a random same-origin path.
     expect(net(`${O}/9uY2NRE0nyaz14E4BBgRllcFvx`, 'fetch')?.kind).toBe('site');

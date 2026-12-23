@@ -1,7 +1,7 @@
 # Deployen naar Cloudflare (Workers & Pages)
 
 De site draait als Cloudflare Worker met statische assets. Het Worker-script
-(`apps/web/worker/index.ts`) doet alleen de anonieme bezoektelling en geeft een 404 voor ontbrekende
+(`apps/web/worker/index.ts`) doet alleen de anonieme bezoektelling, bewaart feedback en geeft een 404 voor ontbrekende
 bestanden onder `/assets/` (anders zou de browser daar `index.html` voor in de plaats bewaren). Cloudflare bouwt hem rechtstreeks uit GitHub; er zijn geen API-tokens of secrets in
 deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.jsonc) in de root.
 
@@ -40,6 +40,13 @@ niemand te openen; tellen gaat wel door.
 
 De opslag is een Durable Object, dat `wrangler deploy` zelf aanmaakt uit `wrangler.jsonc`. Hernoem of verwijder de klasse `VisitCounter` niet zomaar: daar hangen de tellingen aan. Lokaal
 proberen: `npx wrangler dev --var VISITS_PASSWORD:test`. De app zelf telt alleen op het publieke adres.
+
+## Feedback
+
+Feedback uit het formulier staat op dezelfde pagina (`/bezoekers`) en blijft bewaard tot je haar daar
+verwijdert. Er is niets extra's voor nodig; er gaat geen e-mail uit. Maximaal 50 berichten per dag en
+1000 in totaal; daarna krijgt de afzender een melding. Een e-mailadres van een afzender is een
+persoonsgegeven: verwijder het bericht als je het hebt afgehandeld.
 
 ## Beveiligingsheaders
 

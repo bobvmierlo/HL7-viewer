@@ -1,5 +1,5 @@
-// Cloudflare Workers deployment: static assets, plus a small Worker for the anonymous visit count
-// and for addresses without a file.
+// Cloudflare Workers deployment: static assets, plus a small Worker for the anonymous visit count,
+// the feedback form and for addresses without a file.
 // The security headers (CSP etc.) come from apps/web/public/_headers.
 {
   "name": "hl7-viewer",
@@ -10,7 +10,7 @@
     "binding": "ASSETS",
     // Addresses without a file go to the Worker, which serves the app or a 404 (missing /assets/).
     "not_found_handling": "none",
-    "run_worker_first": ["/api/visit/*", "/bezoekers"],
+    "run_worker_first": ["/api/visit/*", "/api/feedback", "/bezoekers"],
   },
   "durable_objects": {
     "bindings": [{ "name": "VISITS", "class_name": "VisitCounter" }],
@@ -18,7 +18,7 @@
   "exports": {
     "VisitCounter": { "type": "durable-object", "storage": "sqlite" },
   },
-  // No request logs: the counter keeps totals only.
+  // No request logs: only totals and sent feedback are kept.
   "observability": { "enabled": false },
   // Used by `wrangler preview`, which Cloudflare runs for non-production branches.
   // Every preview gets its own, empty counter.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import worker, { countFor } from './index';
+import worker, { countFor, VisitCounter } from './index';
 import { axis, lastPeriods, visitsPage } from './pages';
 
 const now = new Date('2026-12-22T10:00:00Z');
@@ -48,7 +48,11 @@ describe('visit counter', () => {
           idFromName: () => 'id',
           get: () => ({
             fetch: async () =>
-              Response.json({ counts: [{ period: '2026-12', visitors: 41 }], tags: [] }),
+              Response.json({
+                counts: [{ period: '2026-12', visitors: 41 }],
+                tags: [],
+                feedback: [],
+              }),
           }),
         },
       }) as unknown as Parameters<typeof worker.fetch>[1];
@@ -97,6 +101,92 @@ describe('visit counter', () => {
     });
   });
 
+  describe('feedback', () => {
+    // The real storage class, on an array instead of SQLite.
+    const setup = () => {
+      const rows: Array<Record<string, unknown>> = [];
+      const exec = (query: string, ...args: unknown[]) => {
+        let out: Array<Record<string, unknown>> = [];
+        if (query.startsWith('INSERT INTO feedback')) {
+          rows.unshift({ id: rows.length + 1, day: args[0], message: args[1], contact: args[2] });
+        } else if (query.startsWith('DELETE FROM feedback')) {
+          const at = rows.findIndex((r) => r['id'] === args[0]);
+          if (at >= 0) rows.splice(at, 1);
+        } else if (query.startsWith('SELECT COUNT')) {
+          out = [{ stored: rows.length, today: rows.filter((r) => r['day'] === args[0]).length }];
+        } else if (query.includes('FROM feedback')) out = rows;
+        return { toArray: () => out };
+      };
+      const counter = new VisitCounter({ storage: { sql: { exec } } });
+      const env = {
+        VISITS_PASSWORD: 'géheim',
+        VISITS: {
+          idFromName: () => 'id',
+          get: () => ({
+            fetch: (url: string, init?: RequestInit) => counter.fetch(new Request(url, init)),
+          }),
+        },
+      } as unknown as Parameters<typeof worker.fetch>[1];
+      const send = async (body: unknown, headers: Record<string, string> = {}) => {
+        const text = JSON.stringify(body);
+        const request = new Request('https://hl7.example/api/feedback', {
+          method: 'POST',
+          body: text,
+          headers: {
+            'Sec-Fetch-Site': 'same-origin',
+            'Content-Length': String(text.length),
+            ...headers,
+          },
+        });
+        return (await worker.fetch(request, env)).status;
+      };
+      const owner = (fields?: Record<string, string>, cookie = '') =>
+        worker.fetch(
+          new Request('https://hl7.example/bezoekers', {
+            headers: { Cookie: cookie },
+            ...(fields ? { method: 'POST', body: new URLSearchParams(fields) } : {}),
+          }),
+          env,
+        );
+      return { rows, send, owner };
+    };
+
+    it('stores feedback, which only the owner can read and delete', async () => {
+      const { rows, send, owner } = setup();
+      expect(await send({ message: '<b>Mooi</b>', contact: 'a@example.org' })).toBe(204);
+      expect(rows).toHaveLength(1);
+      expect(await (await owner()).text()).not.toContain('Mooi');
+      expect((await owner({ delete: '1' })).status).toBe(401);
+      expect(rows).toHaveLength(1);
+
+      const login = await owner({ password: 'géheim' });
+      const cookie = login.headers.get('Set-Cookie')!.split(';')[0]!;
+      const text = await (await owner(undefined, cookie)).text();
+      expect(text).toContain('&#60;b&#62;Mooi');
+      expect(text).not.toContain('<b>Mooi');
+      expect(text).toContain('href="mailto:a%40example.org"');
+      expect((await owner({ delete: '1' }, cookie)).status).toBe(303);
+      expect(rows).toHaveLength(0);
+    });
+
+    it('refuses patient data, other sites and anything that is not feedback', async () => {
+      const { rows, send } = setup();
+      const ok = { message: 'Mooi', contact: '' };
+      expect(await send({ ...ok, message: 'BSN 123456782' })).toBe(422);
+      expect(await send(ok, { 'Sec-Fetch-Site': 'cross-site' })).toBe(403);
+      expect(await send(ok, { 'Content-Length': '99999' })).toBe(413);
+      expect(await send({ message: '' })).toBe(400);
+      expect(rows).toHaveLength(0);
+    });
+
+    it('stops after a number of messages per day', async () => {
+      const { rows, send } = setup();
+      for (let i = 0; i < 50; i++) await send({ message: 'Mooi', contact: '' });
+      expect(await send({ message: 'Mooi', contact: '' })).toBe(429);
+      expect(rows).toHaveLength(50);
+    });
+  });
+
   it('answers a missing program file with a 404 that is not cached', async () => {
     const env = {} as Parameters<typeof worker.fetch>[1];
     const res = await worker.fetch(new Request('https://hl7.example/assets/index-old.js'), env);
@@ -128,6 +218,7 @@ describe('visit counter', () => {
           { period: '2026-12', visitors: 8 },
         ],
         tags: [],
+        feedback: [],
       },
       now,
       null,
@@ -140,7 +231,9 @@ describe('visit counter', () => {
   });
 
   it('works without any count yet', () => {
-    expect(visitsPage({ counts: [], tags: [] }, now, null)).toContain('Vanaf morgen bekend');
+    expect(visitsPage({ counts: [], tags: [], feedback: [] }, now, null)).toContain(
+      'Vanaf morgen bekend',
+    );
   });
 
   it('shows the details of the chosen month', () => {
@@ -154,6 +247,7 @@ describe('visit counter', () => {
         { month: '2026-11', tag: 'country-NL', visitors: 3 },
         { month: '2026-11', tag: 'country-BE', visitors: 1 },
       ],
+      feedback: [],
     };
     const december = visitsPage(totals, now, null);
     expect(december).toContain('ACK maken</span><span><b>2</b>');

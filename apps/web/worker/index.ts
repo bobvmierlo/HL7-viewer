@@ -1,14 +1,16 @@
 /**
- * The only server-side code of the site: an anonymous visit counter, and the answer to addresses
- * without a file (the app, or a 404 for a missing program file). Everything else is served as
+ * The only server-side code of the site: an anonymous visit counter, the feedback form, and the
+ * answer to addresses without a file (the app, or a 404 for a missing program file). Everything else is served as
  * static assets (see `run_worker_first` in wrangler.jsonc).
  *
  * It stores one number per day and per month, and separate monthly numbers per trait, country and
- * function: never which of those belong together, so nothing about a visit or visitor. Only the owner's
- * login form has a body that is read, and Worker logs are switched off in wrangler.jsonc.
+ * function: never which of those belong together, so nothing about a visit or visitor. Of feedback it
+ * stores the day and the two texts of the form, until the owner deletes them. Only the feedback form
+ * and the owner's page have a body that is read, and Worker logs are switched off in wrangler.jsonc.
  */
+import { FEEDBACK_PATH, findPersonalText, readFeedback } from '../src/feedback';
 import { parseVisit, VISITS_PAGE } from '../src/visitPaths';
-import { loginPage, visitsPage, type Totals } from './pages';
+import { loginPage, visitsPage, type StoredFeedback, type Totals } from './pages';
 import { isLoggedIn, isPassword, loginCookie, logoutCookie } from './session';
 
 // The few Cloudflare types used here; @cloudflare/workers-types clashes with the DOM types.
@@ -79,16 +81,49 @@ function html(body: string, status = 200): Response {
   });
 }
 
-/** Login form, or the totals once logged in. The form posts to the same address. */
+/** Limits against abuse: the form is open to everyone, and senders are not told apart. */
+const FEEDBACK_PER_DAY = 50;
+const FEEDBACK_STORED = 1000;
+const MAX_BODY = 32_000;
+
+/** Checks feedback again (the app already did) and stores it. */
+async function takeFeedback(request: Request, counter: Fetcher): Promise<Response> {
+  const answer = (status: number) => new Response(null, { status, headers: HEADERS });
+  if (request.method !== 'POST') return answer(405);
+  // Only from the form on this site.
+  if (request.headers.get('Sec-Fetch-Site') !== 'same-origin') return answer(403);
+  if (Number(request.headers.get('Content-Length') ?? Infinity) > MAX_BODY) return answer(413);
+  const feedback = readFeedback(await request.json().catch(() => undefined));
+  if (!feedback) return answer(400);
+  const now = new Date();
+  if (findPersonalText(feedback.message, now).length) return answer(422);
+  const stored = await counter.fetch('https://counter/feedback', {
+    method: 'POST',
+    body: JSON.stringify({ day: now.toISOString().slice(0, 10), ...feedback }),
+  });
+  return answer(stored.status);
+}
+
+/** Login form, or the totals once logged in. The forms post to the same address. */
 async function ownerPage(
   request: Request,
   password: string | undefined,
-  totals: () => Promise<Totals>,
+  counter: () => Fetcher,
 ): Promise<Response> {
   if (!password) return html(loginPage('unset'), 503);
   const now = new Date();
   if (request.method === 'POST') {
     const form = await request.formData().catch(() => new FormData());
+    const remove = form.get('delete');
+    if (remove !== null) {
+      if (!(await isLoggedIn(request, password, now))) return html(loginPage(), 401);
+      const query = new URLSearchParams({ id: String(remove) });
+      await counter().fetch(`https://counter/feedback?${query}`, { method: 'DELETE' });
+      return new Response(null, {
+        status: 303,
+        headers: { ...HEADERS, Location: `${VISITS_PAGE}#feedback` },
+      });
+    }
     let cookie: string;
     if (form.has('logout')) cookie = logoutCookie(VISITS_PAGE);
     else if (await isPassword(String(form.get('password') ?? ''), password)) {
@@ -101,10 +136,11 @@ async function ownerPage(
     });
   }
   if (!(await isLoggedIn(request, password, now))) return html(loginPage(), 401);
-  return html(visitsPage(await totals(), now, new URL(request.url).searchParams.get('maand')));
+  const totals = (await (await counter().fetch('https://counter/')).json()) as Totals;
+  return html(visitsPage(totals, now, new URL(request.url).searchParams.get('maand')));
 }
 
-/** Holds the totals. One instance, so counting is atomic. */
+/** Holds the totals and the feedback. One instance, so counting is atomic. */
 export class VisitCounter {
   private readonly sql: DurableObjectState['storage']['sql'];
 
@@ -116,10 +152,39 @@ export class VisitCounter {
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS tags (month TEXT, tag TEXT, visitors INTEGER NOT NULL, PRIMARY KEY (month, tag))',
     );
+    this.sql.exec(
+      'CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, message TEXT NOT NULL, contact TEXT NOT NULL)',
+    );
   }
 
-  /** Only reachable from the Worker below: POST adds one to each number, GET lists them all. */
+  private async feedback(request: Request): Promise<Response> {
+    if (request.method === 'DELETE') {
+      const id = Number(new URL(request.url).searchParams.get('id'));
+      this.sql.exec('DELETE FROM feedback WHERE id = ?', id);
+      return new Response(null, { status: 204 });
+    }
+    const { day, message, contact } = (await request.json()) as StoredFeedback;
+    const [n] = this.sql
+      .exec('SELECT COUNT(*) AS stored, COALESCE(SUM(day = ?), 0) AS today FROM feedback', day)
+      .toArray();
+    if (Number(n!['stored']) >= FEEDBACK_STORED || Number(n!['today']) >= FEEDBACK_PER_DAY) {
+      return new Response(null, { status: 429 });
+    }
+    this.sql.exec(
+      'INSERT INTO feedback (day, message, contact) VALUES (?, ?, ?)',
+      day,
+      message,
+      contact,
+    );
+    return new Response(null, { status: 204 });
+  }
+
+  /**
+   * Only reachable from the Worker below: POST adds one to each number, GET lists everything;
+   * `/feedback` stores (POST) or deletes (DELETE) feedback.
+   */
   async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === '/feedback') return this.feedback(request);
     if (request.method === 'POST') {
       const { searchParams } = new URL(request.url);
       for (const period of searchParams.getAll('period')) {
@@ -140,6 +205,9 @@ export class VisitCounter {
     return Response.json({
       counts: this.sql.exec('SELECT period, visitors FROM visits ORDER BY period DESC').toArray(),
       tags: this.sql.exec('SELECT month, tag, visitors FROM tags').toArray(),
+      feedback: this.sql
+        .exec('SELECT id, day, message, contact FROM feedback ORDER BY id DESC')
+        .toArray(),
     });
   }
 }
@@ -164,11 +232,8 @@ export default {
       }
       return new Response(null, { status: 204, headers: HEADERS });
     }
-    if (pathname === VISITS_PAGE) {
-      return ownerPage(request, env.VISITS_PASSWORD, async () => {
-        return (await (await counter().fetch('https://counter/')).json()) as Totals;
-      });
-    }
+    if (pathname === FEEDBACK_PATH) return takeFeedback(request, counter());
+    if (pathname === VISITS_PAGE) return ownerPage(request, env.VISITS_PASSWORD, counter);
     // Existing files never get here. A missing program file (a deploy in progress, an old page) must
     // not fall back to index.html: with the caching rule for /assets/ the browser would keep that
     // HTML under the name of the script for a year, and the app would not start any more.

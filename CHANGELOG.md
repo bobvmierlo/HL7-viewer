@@ -2,7 +2,7 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
-## [0.11.0] - 2026-12-23
+## [0.11.1] - 2026-12-23
 
 ### Gewijzigd
 
@@ -11,6 +11,23 @@ Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://s
 - Voorkeuren en eigen profielen staan per adres in de browser en gaan niet mee; importeer eigen
   profielen op het nieuwe adres opnieuw.
 - De bestanden bij een release heten `interop-viewer-…`.
+
+## [0.11.0] - 2026-12-23
+
+### Toegevoegd
+
+- **Feedbackformulier.** Met de knop _Feedback_ bovenaan stuur je een bericht naar de beheerder, met
+  een e-mailadres als je antwoord wilt. De browser controleert de tekst eerst op patiëntgegevens en
+  berichtinhoud, ook op namen en nummers uit het geopende bericht. Vindt hij iets, dan wordt er niets
+  verstuurd en zie je wat eruit moet. De beheerder leest en verwijdert feedback op de
+  bezoekerspagina.
+
+### Gewijzigd
+
+- De tekst "Over HL7 Viewer" is korter en overzichtelijker, en de privacyuitleg onder het
+  invoerveld valt meer op.
+- De melding bovenaan laat zelf verstuurde feedback buiten beschouwing; de uitleg bij de melding
+  benoemt dat.
 
 ## [0.10.1] - 2026-12-23
 
@@ -291,6 +308,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.11.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.1
 [0.11.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.0
 [0.10.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.1
 [0.10.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.0

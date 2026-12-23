@@ -7,10 +7,21 @@ export interface Count {
   visitors: number;
 }
 
+export interface StoredFeedback {
+  id: number;
+  /** `YYYY-MM-DD` */
+  day: string;
+  message: string;
+  /** E-mail address, or empty. */
+  contact: string;
+}
+
 export interface Totals {
   counts: Count[];
   /** Per month (`YYYY-MM`): a trait or function from visitPaths.ts, or `country-NL`. */
   tags: Array<{ month: string; tag: string; visitors: number }>;
+  /** Newest first. */
+  feedback: StoredFeedback[];
 }
 
 const FEATURE_NAMES: Record<Feature, string> = {
@@ -73,6 +84,9 @@ header{display:flex;align-items:center;gap:.75rem}header div{flex:1}
 .rows li{display:grid;grid-template-columns:1fr auto;gap:.125rem .75rem;font-size:.875rem}
 .rows b{font-weight:600;font-variant-numeric:tabular-nums}
 .rows i{grid-column:1/-1;height:8px;min-width:4px;background:var(--bar);border-radius:0 4px 4px 0}
+#feedback,.notes{display:grid;gap:1rem}.notes{margin:0;padding:0;list-style:none}
+.notes li{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:start;border-top:1px solid var(--line);padding-top:1rem}
+.notes .text{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere}.notes .soft{overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:600}
 .tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:2rem;margin-top:1rem;align-items:start}
 table{border-collapse:collapse;width:100%;font-size:.875rem}
@@ -172,6 +186,22 @@ function table(caption: string, rows: Array<[string, number]>): string {
   return `<table><caption>${caption}</caption><thead><tr><th scope="col">Periode</th><th scope="col">Bezoekers</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
+/** Text written by visitors: never as HTML. */
+const esc = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function feedbackList(feedback: StoredFeedback[]): string {
+  const items = feedback.map((f) => {
+    const from = f.contact
+      ? ` · <a href="mailto:${esc(encodeURIComponent(f.contact))}">${esc(f.contact)}</a>`
+      : '';
+    return `<li><p class="soft">${dayLong(f.day)}${from}</p><form method="post" action="${VISITS_PAGE}"><button name="delete" value="${f.id}">Verwijderen</button></form><p class="text">${esc(f.message)}</p></li>`;
+  });
+  const list = items.length
+    ? `<ul class="notes">${items.join('')}</ul>`
+    : '<p class="soft">Nog geen feedback.</p>';
+  return `<section class="card" id="feedback"><h2>Feedback${items.length ? ` (${items.length})` : ''}</h2>${list}</section>`;
+}
+
 const countries = new Intl.DisplayNames('nl', { type: 'region' });
 
 /** Bars from high to low, each with its number; with `whole` also the share of it. */
@@ -216,7 +246,11 @@ function monthDetails(tags: Totals['tags'], month: string, months: string[], tot
 }
 
 /** `chosen`: the month to show details of, from the address; the current month by default. */
-export function visitsPage({ counts, tags }: Totals, now: Date, chosen: string | null): string {
+export function visitsPage(
+  { counts, tags, feedback }: Totals,
+  now: Date,
+  chosen: string | null,
+): string {
   const byPeriod = new Map(counts.map((c) => [c.period, c.visitors]));
   const first = counts
     .map((c) => c.period)
@@ -260,6 +294,7 @@ export function visitsPage({ counts, tags }: Totals, now: Date, chosen: string |
     'Bezoekers',
     `<main class="stats"><header>${icon(40)}<div><h1>Bezoekers</h1><p class="soft">Unieke browsers op <a href="/">Interop Viewer</a></p></div><form method="post" action="${VISITS_PAGE}"><button name="logout" value="1">Uitloggen</button></form></header>
 <div class="tiles">${tile('Vandaag', nl.format(value(today) ?? 0), `Gisteren: ${known(yesterday)}`)}${tile('Deze maand', nl.format(value(month) ?? 0), `Vorige maand: ${known(lastMonth)}`)}${tile('Gemiddeld per dag', average, full.length ? over : 'Vanaf morgen bekend')}</div>
+${feedbackList(feedback)}
 ${chart(
   'Per dag',
   'Laatste 31 dagen; vandaag loopt nog',
