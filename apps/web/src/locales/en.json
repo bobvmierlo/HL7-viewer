@@ -477,39 +477,18 @@
   },
   "about": {
     "heading": "About Interop Viewer",
-    "intro": "Interop Viewer is a free online tool to read, understand and check HL7 v2 messages (such as ADT, ORM, ORU, OML, SIU and MDM) and Dutch EDIFACT healthcare messages.",
-    "featuresHeading": "Why Interop Viewer?",
+    "intro": "Interop Viewer makes HL7 v2 and Dutch EDIFACT healthcare messages readable. Paste a message and see for each segment, field and component what it says, what it means and what is wrong with it.",
+    "featuresHeading": "What can you do with it?",
     "features": {
-      "private": {
-        "title": "100% private",
-        "text": "Everything happens in your own browser; there is no server that receives messages."
-      },
-      "secure": {
-        "title": "Secure",
-        "text": "The site technically blocks every request to other websites. Also works offline, or as a single HTML file on an intranet."
-      },
-      "detailed": {
-        "title": "Detailed",
-        "text": "Descriptions and table values for every segment, field and component, for HL7 v2.1 to v2.9."
-      },
-      "validate": {
-        "title": "Validation",
-        "text": "Checks against the standard, with Dutch profiles (BSN, AGB, UZOVI, ZCO, ZDB), IHE PAM and your own profiles."
-      },
-      "edifact": {
-        "title": "EDIFACT",
-        "text": "MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC and 3i messages."
-      },
-      "tools": {
-        "title": "Handy",
-        "text": "Anonymize and compare messages, create an ACK and export to JSON or XML."
-      },
-      "free": {
-        "title": "Free",
-        "text": "No registration, no login, no cost. Open source."
-      }
+      "parse": "Parse HL7 v2.1 to v2.9, from ADT and ORM to ORU and SIU.",
+      "edifact": "Read EDIFACT: MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC and 3i messages.",
+      "validate": "Check against the standard, Dutch profiles, IHE PAM or your own profile.",
+      "tools": "Anonymize, compare, create an ACK and export to JSON or XML."
     },
-    "audience": "For integration specialists, application managers, developers and testers in healthcare who work with interfaces between EHR/HIS, RIS, PACS and LIS, through engines such as Cloverleaf, Mirth/NextGen Connect or Rhapsody.",
+    "privacyHeading": "Safe for patient data",
+    "privacy": "Parsing and checking happen on your own computer; your message goes nowhere. After the first visit the site also works without internet. For a closed network there is an offline version in a single HTML file.",
+    "audienceHeading": "Who is it for?",
+    "audience": "For everyone who builds, manages or tests healthcare interfaces, with engines such as Cloverleaf, Mirth/NextGen Connect or Rhapsody. Free and open source, without an account.",
     "referenceLink": "Go to the HL7 v2 reference"
   },
   "credits": {

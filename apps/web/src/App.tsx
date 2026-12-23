@@ -693,15 +693,8 @@ export function App() {
                   </span>
                 </p>
               </div>
-              <p className="flex items-start gap-2 rounded border-l-4 border-teal-600 bg-slate-50 px-3 py-2 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-400">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="mt-0.5 h-4 w-4 shrink-0 fill-teal-700 dark:fill-teal-400"
-                >
-                  <path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5H6V4.5a2 2 0 1 1 4 0V6Z" />
-                </svg>
-                <span>{t('privacy.explanation')}</span>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {t('privacy.explanation')}
               </p>
             </section>
 

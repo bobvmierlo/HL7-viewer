@@ -477,39 +477,18 @@
   },
   "about": {
     "heading": "Over Interop Viewer",
-    "intro": "Interop Viewer is een gratis online tool om HL7 v2-berichten (zoals ADT, ORM, ORU, OML, SIU en MDM) en Nederlandse EDIFACT-zorgberichten te lezen, te begrijpen en te controleren.",
-    "featuresHeading": "Waarom Interop Viewer?",
+    "intro": "Interop Viewer maakt HL7 v2- en Nederlandse EDIFACT-zorgberichten leesbaar. Plak een bericht en je ziet per segment, veld en subveld wat er staat, wat het betekent en wat er niet klopt.",
+    "featuresHeading": "Wat kun je ermee?",
     "features": {
-      "private": {
-        "title": "100% privé",
-        "text": "Alles gebeurt in je eigen browser; er is geen server die berichten ontvangt."
-      },
-      "secure": {
-        "title": "Veilig",
-        "text": "De site blokkeert technisch elk verzoek naar andere websites. Werkt ook offline, of als los HTML-bestand op een intranet."
-      },
-      "detailed": {
-        "title": "Gedetailleerd",
-        "text": "Uitleg en tabelwaarden bij elk segment, veld en subveld, voor HL7 v2.1 tot en met v2.9."
-      },
-      "validate": {
-        "title": "Controle",
-        "text": "Validatie tegen de standaard, met Nederlandse profielen (BSN, AGB, UZOVI, ZCO, ZDB), IHE PAM en je eigen profielen."
-      },
-      "edifact": {
-        "title": "EDIFACT",
-        "text": "MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC en 3i-berichten."
-      },
-      "tools": {
-        "title": "Handig",
-        "text": "Berichten anonimiseren, vergelijken, een ACK maken en exporteren naar JSON of XML."
-      },
-      "free": {
-        "title": "Gratis",
-        "text": "Geen registratie, geen login, geen kosten. Open source."
-      }
+      "parse": "HL7 v2.1 tot en met v2.9 ontleden, van ADT en ORM tot ORU en SIU.",
+      "edifact": "EDIFACT lezen: MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC en 3i-berichten.",
+      "validate": "Controleren tegen de standaard, Nederlandse profielen, IHE PAM of je eigen profiel.",
+      "tools": "Anonimiseren, vergelijken, een ACK maken en exporteren naar JSON of XML."
     },
-    "audience": "Voor integratiespecialisten, applicatiebeheerders, ontwikkelaars en testers in de zorg die werken met koppelingen tussen ZIS/EPD, RIS, PACS en LIS, via bijvoorbeeld Cloverleaf, Mirth/NextGen Connect of Rhapsody.",
+    "privacyHeading": "Veilig voor patiëntgegevens",
+    "privacy": "Ontleden en controleren gebeurt op je eigen computer; je bericht gaat nergens heen. Na het eerste bezoek werkt de site ook zonder internet. Voor een afgesloten netwerk is er een offline versie in één HTML-bestand.",
+    "audienceHeading": "Voor wie?",
+    "audience": "Voor iedereen die in de zorg koppelingen bouwt, beheert of test, met bijvoorbeeld Cloverleaf, Mirth/NextGen Connect of Rhapsody. Gratis en open source, zonder account.",
     "referenceLink": "Naar de HL7 v2-naslag"
   },
   "credits": {
