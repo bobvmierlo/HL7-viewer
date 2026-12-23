@@ -1,6 +1,6 @@
 # Beveiliging / Security
 
-HL7 Viewer verwerkt berichten met patiëntgegevens volledig in de browser. Een kwetsbaarheid waarmee
+Interop Viewer verwerkt berichten met patiëntgegevens volledig in de browser. Een kwetsbaarheid waarmee
 gegevens de browser kunnen verlaten, of waarmee code van buiten in de pagina kan komen, nemen we
 serieus.
 

@@ -1,17 +1,17 @@
-# HL7 Viewer
+# Interop Viewer
 
 [![CI](https://github.com/bobvmierlo/HL7-viewer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bobvmierlo/HL7-viewer/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/bobvmierlo/HL7-viewer)](https://github.com/bobvmierlo/HL7-viewer/releases/latest)
 [![License](https://img.shields.io/github/license/bobvmierlo/HL7-viewer)](LICENSE)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fhl7-viewer.imagingexperts.nl&label=site)](https://hl7-viewer.imagingexperts.nl/en/)
-[![Privacy](https://img.shields.io/badge/privacy-100%25%20in%20the%20browser-brightgreen)](#hl7-viewer)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Finteropviewer.nl&label=site)](https://interopviewer.nl/en/)
+[![Privacy](https://img.shields.io/badge/privacy-100%25%20in%20the%20browser-brightgreen)](#interop-viewer)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/bobvmierlo)
 
 [Nederlands](README.md) · English
 
-**Online: <https://hl7-viewer.imagingexperts.nl/en/>** · [HL7 v2 reference](https://hl7-viewer.imagingexperts.nl/en/reference)
+**Online: <https://interopviewer.nl/en/>** · [HL7 v2 reference](https://interopviewer.nl/en/reference)
 
 Parse and validate HL7 v2 and EDIFACT messages (Dutch healthcare messages such as MEDLAB, MEDRAD and
 MEDSPE), **entirely in the browser**. No server ever receives your messages: the Content Security
@@ -73,5 +73,5 @@ Found a security issue? See [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-Apache 2.0. HL7® and FHIR® are registered trademarks of Health Level Seven International. HL7 Viewer
+Apache 2.0. HL7® and FHIR® are registered trademarks of Health Level Seven International. Interop Viewer
 is not affiliated with or endorsed by HL7 International.

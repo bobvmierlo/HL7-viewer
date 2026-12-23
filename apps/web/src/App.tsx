@@ -930,7 +930,7 @@ export function App() {
           <p>{t('footer.trademark')}</p>
           {COUNTS_VISITS && <p data-testid="visit-notice">{t('footer.visits')}</p>}
           <p data-testid="app-version">
-            HL7 Viewer v{__APP_VERSION__} ·{' '}
+            Interop Viewer v{__APP_VERSION__} ·{' '}
             <a
               className="underline"
               href="https://github.com/bobvmierlo/HL7-viewer"

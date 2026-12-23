@@ -1,7 +1,7 @@
 {
   "app": {
-    "title": "HL7 Viewer",
-    "tagline": "Parse and validate HL7 v2 and EDIFACT messages, entirely in your browser."
+    "title": "Interop Viewer",
+    "tagline": "For HL7 v2 and EDIFACT messages: parse and validate, entirely in your browser."
   },
   "privacy": {
     "badge": "100% local",
@@ -63,7 +63,7 @@
   },
   "footer": {
     "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
-    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. HL7 Viewer is not affiliated with or endorsed by HL7 International.",
+    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. Interop Viewer is not affiliated with or endorsed by HL7 International.",
     "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted.",
     "language": "Language",
     "source": "Source code (open source)",
@@ -427,15 +427,15 @@
     "changedBy": "Changed by profile {{profile}}"
   },
   "seo": {
-    "homeTitle": "HL7 Viewer – parse and validate HL7 v2 and EDIFACT messages online",
+    "homeTitle": "Interop Viewer – parse and validate HL7 v2 and EDIFACT messages online",
     "homeDescription": "Free online HL7 v2 viewer, parser and validator: paste a message and see every segment, field and component explained, with errors and table values. Also EDIFACT. Your message stays in your browser.",
-    "refTitle": "HL7 v2 reference: messages, segments, datatypes and tables | HL7 Viewer",
+    "refTitle": "HL7 v2 reference: messages, segments, datatypes and tables | Interop Viewer",
     "refDescription": "Reference of the HL7 v2 standard, versions 2.1 to 2.9: every message structure, segment, field, datatype and table value.",
     "kindTitle": {
-      "message": "HL7 v2 messages and trigger events: overview | HL7 Viewer",
-      "segment": "HL7 v2 segments: list of all segments | HL7 Viewer",
-      "datatype": "HL7 v2 datatypes: overview | HL7 Viewer",
-      "table": "HL7 v2 tables: list of all tables | HL7 Viewer"
+      "message": "HL7 v2 messages and trigger events: overview | Interop Viewer",
+      "segment": "HL7 v2 segments: list of all segments | Interop Viewer",
+      "datatype": "HL7 v2 datatypes: overview | Interop Viewer",
+      "table": "HL7 v2 tables: list of all tables | Interop Viewer"
     },
     "kindDescription": {
       "message": "All {{count}} HL7 v2 message structures and trigger events (ADT, ORM, ORU, SIU, …) with their segments, groups and cardinality.",
@@ -444,11 +444,11 @@
       "table": "All {{count}} HL7 v2 tables with their values, such as 0001 (administrative sex), 0003 (event type) and 0203 (identifier type)."
     },
     "itemTitle": {
-      "message": "{{id}}: {{desc}} – HL7 v2 message | HL7 Viewer",
-      "event": "{{id}}: {{desc}} – HL7 v2 trigger event | HL7 Viewer",
-      "segment": "HL7 {{id}} segment: {{desc}} – fields and datatypes | HL7 Viewer",
-      "datatype": "HL7 {{id}} datatype: {{desc}} – components | HL7 Viewer",
-      "table": "HL7 table {{id}}: {{desc}} – all values | HL7 Viewer"
+      "message": "{{id}}: {{desc}} – HL7 v2 message | Interop Viewer",
+      "event": "{{id}}: {{desc}} – HL7 v2 trigger event | Interop Viewer",
+      "segment": "HL7 {{id}} segment: {{desc}} – fields and datatypes | Interop Viewer",
+      "datatype": "HL7 {{id}} datatype: {{desc}} – components | Interop Viewer",
+      "table": "HL7 table {{id}}: {{desc}} – all values | Interop Viewer"
     },
     "itemDescription": {
       "message": "Structure of HL7 v2 message {{id}} ({{desc}}): every segment and group with cardinality. HL7 v{{version}}; other versions available.",
@@ -466,7 +466,7 @@
     "components": "Components",
     "values": "Values",
     "structure": "Structure",
-    "openInViewer": "Browse interactively and parse your own message in HL7 Viewer",
+    "openInViewer": "Browse interactively and parse your own message in Interop Viewer",
     "intro": {
       "message": "Message structure {{id}} of the HL7 v2 standard: which segments and groups the message contains, in which order and how often.",
       "event": "Trigger event {{id}} uses the message structure {{alias}}.",
@@ -476,8 +476,8 @@
     }
   },
   "about": {
-    "heading": "About HL7 Viewer",
-    "intro": "HL7 Viewer is a free online tool to read, understand and check HL7 v2 messages and EDIFACT healthcare messages. Paste a message and you immediately see every segment, field, component and subcomponent with its name from the standard, its table value and any errors.",
+    "heading": "About Interop Viewer",
+    "intro": "Interop Viewer is a free online tool to read, understand and check HL7 v2 messages and EDIFACT healthcare messages. Paste a message and you immediately see every segment, field, component and subcomponent with its name from the standard, its table value and any errors.",
     "featuresHeading": "What can it do?",
     "features": {
       "parse": "Parse HL7 v2 messages (versions 2.1 to 2.9) into a tree, table or grid, with an explanation of every field.",
@@ -517,7 +517,7 @@
     },
     "software": {
       "title": "Software",
-      "text": "HL7 Viewer is open source under the Apache License 2.0 and built with open-source packages such as React, CodeMirror and i18next. The full list with licence texts is below."
+      "text": "Interop Viewer is open source under the Apache License 2.0 and built with open-source packages such as React, CodeMirror and i18next. The full list with licence texts is below."
     }
   }
 }

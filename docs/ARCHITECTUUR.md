@@ -1,6 +1,6 @@
 # Architectuur
 
-HL7 Viewer ontleedt en valideert HL7 v2- en EDIFACT-zorgberichten volledig in de browser. Dit document
+Interop Viewer ontleedt en valideert HL7 v2- en EDIFACT-zorgberichten volledig in de browser. Dit document
 beschrijft de opbouw en de keuzes daarachter.
 
 ## Uitgangspunten

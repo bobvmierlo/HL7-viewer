@@ -31,7 +31,7 @@ Worker-script (`not_found_handling: none`), dat de app teruggeeft, of een 404 on
 
 ## Bezoektelling
 
-De aantallen per dag en maand staan op <https://hl7-viewer.imagingexperts.nl/bezoekers>, achter een
+De aantallen per dag en maand staan op <https://interopviewer.nl/bezoekers>, achter een
 wachtwoord. Stel dat eenmalig in, na de eerste deploy met het Worker-script: Workers & Pages →
 `hl7-viewer` → **Settings** → **Variables and Secrets** → **Add**, type **Secret**, naam
 `VISITS_PASSWORD`, met een lang, willekeurig wachtwoord. Een volgende deploy laat het staan. Een
@@ -79,10 +79,16 @@ Het versienummer staat onderaan de site, zodat je kunt zien welke versie live st
 
 ## Eigen domein
 
-De site draait op **https://hl7-viewer.imagingexperts.nl** (Workers & Pages → project → **Settings** →
+De site draait op **https://interopviewer.nl** (Workers & Pages → project → **Settings** →
 **Domains & Routes** → *Custom domain*). Dat adres staat ook in `SITE_URL` in
 [`apps/web/src/routes.ts`](../apps/web/src/routes.ts) en in `apps/web/public/robots.txt`: canonical-links,
 `hreflang`, Open Graph en de sitemap gebruiken het. Verandert het domein, pas dan die twee plekken aan.
+
+Een *Custom domain* vereist dat het domein als zone in hetzelfde Cloudflare-account staat (nameservers
+van Cloudflare instellen bij de registrar). Het oude adres `hl7-viewer.imagingexperts.nl` blijft als
+tweede *Custom domain* aan de Worker gekoppeld: de app stuurt bezoekers daar zelf door
+(`apps/web/src/moved.ts`). Zet er geen redirect-regel voor in de plaats; browsers met een eerdere versie
+in de cache kunnen die dan niet meer bijwerken.
 
 Zet het `workers.dev`-adres uit (zelfde instelling), zodat zoekmachines de site maar op één adres
 vinden. De canonical-links wijzen weliswaar naar het eigen domein, maar één adres is duidelijker.
@@ -94,7 +100,7 @@ vinden. De canonical-links wijzen weliswaar naar het eigen domein, maar één ad
 
 | Adres | Pagina |
 |---|---|
-| `/`, `/en/` | De viewer, met de tekst "Over HL7 Viewer" |
+| `/`, `/en/` | De viewer, met de tekst "Over Interop Viewer" |
 | `/naslag`, `/en/reference` | Overzicht van de naslag |
 | `/naslag/segment`, `/en/reference/segment` (ook `bericht`/`message`, `datatype`, `tabel`/`table`) | Lijst per soort |
 | `/naslag/segment/PID`, `/en/reference/segment/PID`, … | Eén definitie (± 1.270 per taal) |

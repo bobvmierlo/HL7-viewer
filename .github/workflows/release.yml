@@ -35,11 +35,11 @@ jobs:
       - name: Package static site (for self-hosting on an intranet)
         run: |
           cd apps/web/dist
-          zip -r "../../../hl7-viewer-${GITHUB_REF_NAME}.zip" . -x '*.map'
+          zip -r "../../../interop-viewer-${GITHUB_REF_NAME}.zip" . -x '*.map'
       - name: Offline single-file build (one HTML file, opens from disk)
         run: |
           pnpm --filter @hl7-viewer/web build:offline
-          cp apps/web/dist-offline/hl7-viewer-offline.html "hl7-viewer-offline-${GITHUB_REF_NAME}.html"
+          cp apps/web/dist-offline/interop-viewer-offline.html "interop-viewer-offline-${GITHUB_REF_NAME}.html"
       - name: Release notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -55,11 +55,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          assets=("hl7-viewer-${GITHUB_REF_NAME}.zip" "hl7-viewer-offline-${GITHUB_REF_NAME}.html")
+          assets=("interop-viewer-${GITHUB_REF_NAME}.zip" "interop-viewer-offline-${GITHUB_REF_NAME}.html")
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "HL7 Viewer $GITHUB_REF_NAME" --notes-file notes.md
+            gh release edit "$GITHUB_REF_NAME" --title "Interop Viewer $GITHUB_REF_NAME" --notes-file notes.md
           else
             gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
-              --title "HL7 Viewer $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+              --title "Interop Viewer $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
           fi

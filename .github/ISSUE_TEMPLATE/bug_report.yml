@@ -36,4 +36,4 @@ body:
     attributes:
       label: Browser en versie van de viewer / Browser and viewer version
       description: Het versienummer staat onderaan de pagina. / The version number is at the bottom of the page.
-      placeholder: bv. / e.g. Firefox 140, HL7 Viewer v0.6.1, online / offline
+      placeholder: bv. / e.g. Firefox 140, Interop Viewer v0.6.1, online / offline
