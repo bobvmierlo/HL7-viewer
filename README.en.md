@@ -13,14 +13,15 @@
 
 **Online: <https://interopviewer.nl/en/>** · [HL7 v2 reference](https://interopviewer.nl/en/reference)
 
-Parse and validate HL7 v2 and EDIFACT messages (Dutch healthcare messages such as MEDLAB, MEDRAD and
-MEDSPE), **entirely in the browser**. No server ever receives your messages: the Content Security
+View and check HL7 v2, FHIR R4, CDA/HL7 v3, EDIFACT (Dutch healthcare messages such as MEDLAB, MEDRAD
+and MEDSPE) and DICOM headers, **entirely in the browser**. No server ever receives your messages: the Content Security
 Policy technically blocks every request to other websites, and after the first visit the tool works
 offline.
 
 Features: viewer down to sub-subcomponent level, validation against the standard (HL7 v2.1 to v2.9),
 a reference of the standard per version, Dutch profiles (BSN, ZCO consents, custom profiles), EDIFACT
-(3i messages, MEDSPE, MEDMUT, MEDREC) and tools (anonymise, compare, ACK, export). An offline version
+(3i messages, MEDSPE, MEDMUT, MEDREC), FHIR R4 (checked against the base standard, not against
+profiles), CDA/HL7 v3 and DICOM headers (view) and tools (anonymise, compare, ACK, export). An offline version
 as a single HTML file is attached to every [release](https://github.com/bobvmierlo/HL7-viewer/releases).
 Changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -42,6 +43,8 @@ pnpm --filter @hl7-viewer/web build:offline   # single HTML file in apps/web/dis
 
 ```sh
 pnpm defs   # writes packages/hl7v2-defs/data/*.json from hl7v2-dictionary
+pnpm defs:fhir   # packages/fhir/data from the FHIR R4 definitions
+pnpm defs:dicom  # packages/dicom/data from DICOM PS3.6
 ```
 
 ## Structure
@@ -56,7 +59,11 @@ pnpm defs   # writes packages/hl7v2-defs/data/*.json from hl7v2-dictionary
 | `packages/hl7v2-tools`     | Anonymise, ACK, JSON/XML export, compare, paths           |
 | `packages/hl7v2-profiles`  | Profiles: Dutch base profile (BSN, ZCO, …), IHE PAM       |
 | `packages/edifact`         | EDIFACT parser, validation, anonymisation, Dutch messages |
-| `scripts/defs-gen`         | Generator for the HL7 v2 definitions (hl7v2-dictionary)   |
+| `packages/markup`          | JSON and XML parser with exact positions                  |
+| `packages/fhir`            | FHIR R4: read, check, anonymise                           |
+| `packages/hl7v3`           | CDA and HL7 v3: read, summarise, anonymise                |
+| `packages/dicom`           | Read DICOM headers                                        |
+| `scripts/defs-gen`         | Generators for the definitions (HL7 v2, FHIR, DICOM)      |
 
 More, in Dutch: [architecture](docs/ARCHITECTUUR.md), [deployment and releases](docs/DEPLOY.md),
 sources of the [Dutch profile](docs/NL-BRONNEN.md) and of [EDIFACT](docs/EDIFACT-BRONNEN.md).
@@ -66,7 +73,8 @@ sources of the [Dutch profile](docs/NL-BRONNEN.md) and of [EDIFACT](docs/EDIFACT
 The HL7 v2 definitions are derived from the HL7 Version 2 standard (© Health Level Seven
 International) via [hl7v2-dictionary](https://github.com/panates/node-hl7v2) (BSD-3-Clause). The
 Dutch profile is based on the implementation guides of [Stichting HL7 Nederland](https://www.hl7.nl),
-the EDIFACT definitions on specifications by [Nictiz](https://www.nictiz.nl) (CC BY 4.0). All sources
+the EDIFACT definitions on specifications by [Nictiz](https://www.nictiz.nl) (CC BY 4.0), FHIR on
+[FHIR R4](https://hl7.org/fhir/R4/) (CC0) and DICOM on [PS3.6](https://www.dicomstandard.org) (© NEMA). All sources
 and licences: [THIRD_PARTY.md](THIRD_PARTY.md), and in the app under _Sources and licences_.
 
 Found a security issue? See [SECURITY.md](SECURITY.md).

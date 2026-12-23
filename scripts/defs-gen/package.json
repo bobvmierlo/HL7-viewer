@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "node generate.mjs"
+    "generate": "node generate.mjs",
+    "fhir": "node fhir.mjs",
+    "dicom": "node dicom.mjs"
   },
   "devDependencies": {
     "hl7v2-dictionary": "2.3.6"

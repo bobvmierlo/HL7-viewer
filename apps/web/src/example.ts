@@ -7,6 +7,9 @@ import {
   EXAMPLE_MEDSPE,
   EXAMPLE_MEDVRI,
 } from '@hl7-viewer/edifact';
+import { exampleDicom, loadDicomDictionary, parseDicom } from '@hl7-viewer/dicom';
+import { EXAMPLE_FHIR_BUNDLE, EXAMPLE_FHIR_PATIENT, EXAMPLE_FHIR_XML } from '@hl7-viewer/fhir';
+import { EXAMPLE_CDA, EXAMPLE_V3 } from '@hl7-viewer/hl7v3';
 
 const lines = (...l: string[]) => l.join('\r');
 
@@ -322,4 +325,29 @@ export function translateExample(input: string, lang: string): string | undefine
     }
   }
   return undefined;
+}
+
+/** FHIR, CDA and HL7 v3. */
+export const DOC_EXAMPLES: Example[] = [
+  { id: 'fhirPatient', text: EXAMPLE_FHIR_PATIENT },
+  { id: 'fhirBundle', text: EXAMPLE_FHIR_BUNDLE },
+  { id: 'fhirXml', text: EXAMPLE_FHIR_XML },
+  { id: 'cda', text: EXAMPLE_CDA },
+  { id: 'v3', text: EXAMPLE_V3 },
+];
+
+export const exampleDicomFile = {
+  name: 'voorbeeld-ct.dcm',
+  async load() {
+    const bytes = exampleDicom();
+    const result = await parseDicom(bytes, await loadDicomDictionary());
+    return { kind: 'dicom' as const, name: this.name, size: bytes.length, result };
+  },
+};
+
+/** Is this an unchanged example, so with fictitious data only? */
+export function isExample(input: string): boolean {
+  return (
+    translateExample(input, 'nl') !== undefined || DOC_EXAMPLES.some((ex) => ex.text === input)
+  );
 }

@@ -13,6 +13,14 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('main')).toContainText('Female');
   });
 
+  test('the pages follow a dark system setting', async ({ page }) => {
+    const root = page.locator('#root > div');
+    await page.goto('/naslag/segment/PID');
+    await expect(root).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(root).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  });
+
   test('the home pages carry the about text in their language', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'nl');

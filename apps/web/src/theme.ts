@@ -12,6 +12,7 @@ export function getTheme(): Theme {
 function apply(theme: Theme) {
   const dark = theme === 'dark' || (theme === 'system' && media.matches);
   document.documentElement.classList.toggle('dark', dark);
+  document.documentElement.classList.toggle('light', !dark);
 }
 
 export function setTheme(theme: Theme): void {

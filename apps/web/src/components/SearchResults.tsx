@@ -31,7 +31,7 @@ export function SearchResults({ results, severities, selected, onSelect }: Props
             <span className="shrink-0 font-mono text-slate-500">{n.path}</span>
             <span className="shrink-0">{n.name}</span>
             <span className="min-w-0 truncate font-mono">
-              {n.kind === 'segment' ? '' : n.value}
+              {n.kind === 'segment' ? n.doc?.summary : n.value}
             </span>
             {n.meaning && (
               <span className="shrink-0 rounded bg-sky-100 px-1.5 text-xs text-sky-900 dark:bg-sky-900/40 dark:text-sky-200">

@@ -90,6 +90,21 @@ test('theme switch toggles dark mode', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 });
 
+test('automatic theme follows the system setting', async ({ page }) => {
+  const html = page.locator('html');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveClass(/dark/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html).not.toHaveClass(/dark/);
+
+  // An explicit choice wins over the system.
+  await page.getByTestId('theme').selectOption('light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  await expect(html).toHaveClass(/light/);
+  await expect(page.locator('#root > div')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
 test('selecting low in the tree keeps the page where it is', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 });
   // A long message, so the editor scrolls internally and the tree is far below it.

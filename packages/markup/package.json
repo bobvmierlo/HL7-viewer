@@ -1,0 +1,15 @@
+{
+  "name": "@hl7-viewer/markup",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hl7-viewer/core": "workspace:*"
+  }
+}

@@ -1,3 +1,4 @@
+import { cryptoRandom } from './faker.js';
 import type { Component, Message, ParseResult, Repetition } from '@hl7-viewer/hl7v2-parser';
 import { applyEdits, type TextEdit } from './edit.js';
 import { escapeValue } from './escape.js';
@@ -250,12 +251,6 @@ function anonymiseMessage(message: Message, f: Faker, edits: TextEdit[], freeTex
       }
     }
   }
-}
-
-function cryptoRandom(): number {
-  const a = new Uint32Array(1);
-  crypto.getRandomValues(a);
-  return a[0]! / 2 ** 32;
 }
 
 /**

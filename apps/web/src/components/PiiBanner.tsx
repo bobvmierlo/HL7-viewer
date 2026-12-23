@@ -8,7 +8,8 @@ export function PiiBanner({
   onDismiss,
 }: {
   kinds: PiiKind[];
-  onAnonymise: () => void;
+  /** Undefined when the input cannot be changed (DICOM). */
+  onAnonymise: (() => void) | undefined;
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
@@ -20,16 +21,20 @@ export function PiiBanner({
     >
       <p>
         <span className="font-semibold">{t('pii.title')}. </span>
-        {t('pii.text', { kinds: kinds.map((k) => t(`pii.kinds.${k}`)).join(', ') })}
+        {t(onAnonymise ? 'pii.text' : 'pii.textView', {
+          kinds: kinds.map((k) => t(`pii.kinds.${k}`)).join(', '),
+        })}
       </p>
       <div className="flex gap-2">
-        <button
-          type="button"
-          className="rounded bg-amber-600 px-2 py-0.5 text-sm text-white hover:bg-amber-700"
-          onClick={onAnonymise}
-        >
-          {t('pii.anonymise')}
-        </button>
+        {onAnonymise && (
+          <button
+            type="button"
+            className="rounded bg-amber-600 px-2 py-0.5 text-sm text-white hover:bg-amber-700"
+            onClick={onAnonymise}
+          >
+            {t('pii.anonymise')}
+          </button>
+        )}
         <button type="button" className={smallButton} onClick={onDismiss}>
           {t('pii.dismiss')}
         </button>

@@ -16,7 +16,19 @@ interface Props {
 }
 
 // Static class names (Tailwind) instead of inline styles, for the CSP.
-const INDENT = ['pl-1', 'pl-5', 'pl-9', 'pl-13', 'pl-17', 'pl-21'];
+const INDENT = [
+  'pl-1',
+  'pl-5',
+  'pl-9',
+  'pl-13',
+  'pl-17',
+  'pl-21',
+  'pl-25',
+  'pl-29',
+  'pl-33',
+  'pl-37',
+  'pl-41',
+];
 
 export function Tree(props: Props) {
   return (
@@ -49,7 +61,7 @@ function TreeItem({
   const hasChildren = node.children.length > 0 && !isEmpty;
   const isSelected = selected === node.path;
   const indent = INDENT[Math.min(depth, INDENT.length - 1)];
-  const isZ = node.kind === 'segment' && node.label.startsWith('Z');
+  const isZ = !node.display && node.kind === 'segment' && node.label.startsWith('Z');
 
   return (
     <li role="treeitem" aria-expanded={hasChildren ? open : undefined} aria-selected={isSelected}>
@@ -88,11 +100,16 @@ function TreeItem({
         <span
           className={`shrink-0 ${node.kind === 'segment' ? 'font-bold text-teal-800 dark:text-teal-300' : 'text-slate-500'}`}
         >
-          {node.kind === 'segment' ? node.path : node.path.slice(node.path.indexOf('-'))}
+          {node.display ??
+            (node.kind === 'segment' ? node.path : node.path.slice(node.path.indexOf('-')))}
         </span>
         <span className="shrink-0 font-sans text-slate-700 dark:text-slate-300">
           {node.name ||
-            (isZ ? t('tree.zSegment') : node.kind === 'segment' ? t('tree.unknown') : '')}
+            (isZ
+              ? t('tree.zSegment')
+              : node.kind === 'segment' && !node.display
+                ? t('tree.unknown')
+                : '')}
           {node.undefinedInStandard && (
             <span className="ml-1 text-xs text-amber-700 dark:text-amber-400">
               ({t('tree.notInStandard')})
@@ -107,6 +124,9 @@ function TreeItem({
             </span>
           )}
         </span>
+        {node.doc?.summary && (
+          <span className="min-w-0 truncate text-slate-500">{node.doc.summary}</span>
+        )}
         {node.kind !== 'segment' && (
           <span className="min-w-0 truncate">
             {isEmpty ? (

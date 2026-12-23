@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Interop Viewer",
-    "tagline": "Voor HL7 v2- en EDIFACT-berichten: ontleden en valideren, volledig in je browser."
+    "tagline": "Voor HL7 v2, FHIR, CDA, EDIFACT en DICOM: ontleden en controleren, volledig in je browser."
   },
   "privacy": {
     "badge": "100% lokaal",
@@ -20,7 +20,7 @@
   },
   "input": {
     "label": "Bericht",
-    "placeholder": "Plak hier een HL7 v2-bericht (begint met MSH|^~\\&|...) of een EDIFACT-bericht (UNA, UNB of UNH)",
+    "placeholder": "Plak hier een bericht: HL7 v2 (MSH|^~\\&|...), EDIFACT (UNA, UNB of UNH), FHIR R4 (JSON of XML), CDA of HL7 v3. Of open een bestand, ook DICOM; slepen kan ook.",
     "clear": "Wissen",
     "example": "Voorbeeld laden",
     "examples": "Meer voorbeelden…",
@@ -45,26 +45,33 @@
       "medspe": "EDIFACT MEDSPE 3.1 – specialistenbrief",
       "medehb": "EDIFACT MEDEHB – SEH-bericht (3i)",
       "medvri": "EDIFACT MEDVRI – vrij bericht (3i)",
-      "medmut": "EDIFACT MEDMUT 3.1 – opnamebericht"
+      "medmut": "EDIFACT MEDMUT 3.1 – opnamebericht",
+      "fhirPatient": "FHIR Patient (JSON)",
+      "fhirBundle": "FHIR Bundle – labuitslag (JSON)",
+      "fhirXml": "FHIR (XML)",
+      "cda": "CDA – specialistenbrief",
+      "v3": "HL7 v3 – zoekvraag patiënt (SOAP)",
+      "dicom": "DICOM – CT (header)"
     }
   },
   "status": {
     "loading": "Definities laden…",
-    "ready": "Klaar: definities voor HL7 v{{first}} t/m v{{last}} geladen",
+    "ready": "Klaar: definities voor HL7 v{{first}} t/m v{{last}}, FHIR R4 en DICOM geladen",
     "empty": "Nog geen invoer.",
     "format": "Formaat",
     "formats": {
       "hl7v2": "HL7 v2",
-      "fhir-json": "FHIR (JSON) — ondersteuning volgt later",
-      "fhir-xml": "FHIR (XML) — ondersteuning volgt later",
+      "fhir-json": "FHIR R4 (JSON)",
+      "fhir-xml": "FHIR R4 (XML)",
       "unknown": "Onbekend formaat",
-      "edifact": "EDIFACT"
+      "edifact": "EDIFACT",
+      "hl7v3": "CDA / HL7 v3"
     }
   },
   "footer": {
     "disclaimer": "Ontwikkelaarstool, geen medisch hulpmiddel. Aan de validatie kunnen geen rechten worden ontleend.",
-    "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. Interop Viewer is niet verbonden aan of goedgekeurd door HL7 International.",
-    "sources": "Definities: HL7 v2-standaard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Nederlands profiel: implementatiegidsen van Stichting HL7 Nederland. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), aangepast.",
+    "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International; DICOM® van de National Electrical Manufacturers Association. Interop Viewer is niet verbonden aan of goedgekeurd door deze organisaties.",
+    "sources": "Definities: HL7 v2-standaard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Nederlands profiel: implementatiegidsen van Stichting HL7 Nederland. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), aangepast. FHIR R4: HL7 International (CC0). DICOM: gegevenswoordenboek uit PS3.6 (© NEMA).",
     "language": "Taal",
     "source": "Broncode (open source)",
     "visits": "We houden algemene, anonieme statistieken bij over het gebruik van deze site, zonder inhoud uit je berichten."
@@ -222,6 +229,74 @@
       "tooLong": "{{name}}: {{length}} tekens, maximaal {{max}} ({{format}})",
       "tooShort": "{{name}}: {{length}} tekens, minimaal {{min}} ({{format}})",
       "unknownCode": "{{name}}: code “{{value}}” niet in de lijst ({{codes}})"
+    },
+    "markup": {
+      "jsonEnd": "De JSON houdt halverwege op",
+      "jsonExpected": "{{expected}} verwacht, maar {{found}} gevonden",
+      "jsonString": "Tekst zonder afsluitend aanhalingsteken, of met een regeleinde erin",
+      "jsonEscape": "Ongeldige escape-reeks {{sequence}}",
+      "jsonTrailing": "Er staat nog tekst na het einde van de JSON",
+      "jsonDuplicate": "“{{key}}” komt twee keer voor in hetzelfde object",
+      "tooDeep": "Te diep genest om te lezen",
+      "xmlEntity": "Onbekende entiteit &{{entity}};",
+      "xmlOutside": "Tekst buiten het hoofdelement",
+      "xmlUnclosed": "Element <{{tag}}> is niet afgesloten",
+      "xmlUnopened": "</{{tag}}> sluit een element dat niet open staat",
+      "xmlLt": "Een los <-teken moet als &lt; worden geschreven",
+      "xmlTag": "Tag <{{tag}}> is niet goed geschreven",
+      "xmlQuote": "De waarde van attribuut {{attribute}} staat niet tussen aanhalingstekens",
+      "xmlDuplicate": "Attribuut {{attribute}} komt twee keer voor",
+      "xmlPrefix": "Voor prefix {{prefix}} is geen namespace opgegeven",
+      "xmlRoots": "Meer dan één hoofdelement",
+      "xmlEmpty": "Geen element gevonden",
+      "xmlDoctype": "DOCTYPE wordt overgeslagen: verwijzingen naar buiten worden nooit opgehaald"
+    },
+    "fhir": {
+      "unknownResource": "{{type}} is geen resource in FHIR R4",
+      "noResource": "Geen FHIR-resource gevonden (resourceType ontbreekt)",
+      "unknownElement": "{{name}} bestaat niet in {{type}} (FHIR R4)",
+      "missing": "Verplicht element {{name}} ontbreekt in {{type}}",
+      "tooMany": "{{name}} komt {{count}} keer voor, maximaal {{max}}",
+      "isArray": "{{name}} mag maar één keer voorkomen en hoort geen lijst te zijn",
+      "notArray": "{{name}} mag vaker voorkomen en hoort in een lijst te staan: [ … ]",
+      "json": {
+        "boolean": "{{name}} hoort true of false te zijn, zonder aanhalingstekens",
+        "number": "{{name}} hoort een getal te zijn, zonder aanhalingstekens",
+        "string": "{{name}} hoort tekst te zijn, tussen aanhalingstekens"
+      },
+      "notObject": "{{name}} hoort een object te zijn ({{type}})",
+      "invalid": "“{{value}}” is geen geldige waarde voor {{name}} ({{type}})",
+      "empty": "{{name}} is leeg; laat het element dan weg",
+      "null": "{{name}} mag niet null zijn; laat het element dan weg",
+      "text": "Losse tekst in {{name}}; een waarde hoort in het attribuut value",
+      "code": "Code “{{value}}” is niet toegestaan voor {{name}} ({{codes}})",
+      "choice": "{{first}} en {{second}} mogen niet samen: kies één vorm van {{name}}",
+      "order": "{{name}} staat niet op de plek die de standaard voorschrijft",
+      "reference": "{{reference}} staat niet in dit bericht",
+      "version": "{{count}} elementen of codes kent FHIR R4 niet; misschien is dit een andere FHIR-versie",
+      "bsn": "BSN {{value}} is ongeldig (11-proef)"
+    },
+    "v3": {
+      "bsn": "BSN {{value}} is ongeldig (11-proef)"
+    },
+    "dicom": {
+      "badElement": "Bij {{tag}} staan geen geldige gegevens; de rest is niet gelezen",
+      "badItem": "Sequence {{tag}} is beschadigd",
+      "tooDeep": "Te diep genest om te lezen",
+      "truncated": "Het bestand houdt op midden in {{tag}}",
+      "trailing": "{{count}} bytes aan het einde zijn niet te lezen",
+      "inflate": "De gecomprimeerde gegevens zijn beschadigd",
+      "oddLength": "Oneven lengte ({{length}}); DICOM schrijft een even lengte voor",
+      "tooLong": "Waarde is {{length}} tekens lang, maximaal {{max}} voor {{vr}}",
+      "invalid": "“{{value}}” is geen geldige waarde voor {{vr}}",
+      "otherVr": "Datatype {{vr}}, volgens de standaard {{expected}}",
+      "charset": "Tekenset {{value}} is onbekend; letters met accenten kunnen verkeerd staan",
+      "noPreamble": "Geen DICOM-bestandsheader (DICM); gelezen als losse dataset",
+      "transferSyntax": "Transfer syntax {{uid}} is niet bekend in de standaard",
+      "otherSyntax": "De gegevens zijn anders gecodeerd dan de transfer syntax zegt",
+      "noTransferSyntax": "Transfer syntax (0002,0010) ontbreekt",
+      "missing": "{{name}} {{tag}} ontbreekt",
+      "differs": "{{name}} in de bestandsheader wijkt af van die in de gegevens"
     }
   },
   "grid": {
@@ -244,9 +319,9 @@
   },
   "theme": {
     "label": "Thema",
-    "system": "Systeem",
-    "light": "Licht",
-    "dark": "Donker"
+    "system": "Thema: automatisch",
+    "light": "Thema: licht",
+    "dark": "Thema: donker"
   },
   "tools": {
     "title": "Gereedschap",
@@ -276,7 +351,8 @@
     "anonymised": "{{count}} waarden vervangen door fictieve gegevens (consistent binnen deze invoer). Ongedaan maken: Ctrl+Z in de editor.",
     "nothingReplaced": "Geen persoonsgegevens gevonden in de bekende velden.",
     "freeText": "Vrije tekst is niet aangepast en kan nog persoonsgegevens bevatten: {{paths}}. Controleer dit zelf.",
-    "anonymiseHelp": "Vervangt namen, BSN, ID's, geboortedatum, adres, telefoon en e-mail in PID, NK1, GT1, IN1, MRG en PV1."
+    "anonymiseHelp": "Vervangt namen, BSN, ID's, geboortedatum, adres, telefoon en e-mail in PID, NK1, GT1, IN1, MRG en PV1.",
+    "anonymiseDocHelp": "Vervangt naam, BSN, andere nummers, geboortedatum, adres, telefoon en e-mail van de patiënt en naasten."
   },
   "pii": {
     "title": "Dit lijkt op echte persoonsgegevens",
@@ -289,7 +365,8 @@
       "phone": "telefoonnummer"
     },
     "anonymise": "Nu anonimiseren",
-    "dismiss": "Verbergen"
+    "dismiss": "Verbergen",
+    "textView": "Gevonden: {{kinds}}. Alles blijft lokaal in je browser, maar wees voorzichtig met schermafbeeldingen en met het delen van het bestand."
   },
   "edit": {
     "title": "Waarde bewerken",
@@ -427,8 +504,8 @@
     "changedBy": "Aangepast door profiel {{profile}}"
   },
   "seo": {
-    "homeTitle": "Interop Viewer – HL7 v2- en EDIFACT-berichten online ontleden en valideren",
-    "homeDescription": "Gratis HL7 v2 viewer en validator: plak een bericht en zie elk segment, veld en subveld met uitleg, fouten en tabelwaarden. Ook EDIFACT (MEDLAB, MEDRAD, MEDSPE). Je bericht blijft in je browser.",
+    "homeTitle": "Interop Viewer – HL7 v2, FHIR, CDA, EDIFACT en DICOM online bekijken",
+    "homeDescription": "Gratis viewer en validator voor HL7 v2 en FHIR R4: elk veld met uitleg en fouten. Ook CDA, EDIFACT (MEDLAB, MEDSPE) en DICOM-headers. Je bericht blijft in je browser.",
     "refTitle": "HL7 v2 naslag: berichten, segmenten, datatypes en tabellen | Interop Viewer",
     "refDescription": "Naslag van de HL7 v2-standaard, versie 2.1 tot en met 2.9: alle berichtstructuren, segmenten, velden, datatypes en tabelwaarden, met de Nederlandse Z-segmenten.",
     "kindTitle": {
@@ -477,11 +554,14 @@
   },
   "about": {
     "heading": "Over Interop Viewer",
-    "intro": "Interop Viewer maakt HL7 v2- en Nederlandse EDIFACT-zorgberichten leesbaar. Plak een bericht en je ziet per segment, veld en subveld wat er staat, wat het betekent en wat er niet klopt.",
+    "intro": "Interop Viewer maakt zorgberichten leesbaar: HL7 v2, FHIR R4, CDA, Nederlandse EDIFACT-berichten en de gegevens in DICOM-bestanden. Plak een bericht of open een bestand en je ziet per onderdeel wat er staat, wat het betekent en wat er niet klopt.",
     "featuresHeading": "Wat kun je ermee?",
     "features": {
       "parse": "HL7 v2.1 tot en met v2.9 ontleden, van ADT en ORM tot ORU en SIU.",
       "edifact": "EDIFACT lezen: MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC en 3i-berichten.",
+      "fhir": "FHIR R4 lezen en controleren (JSON en XML), met verwijzingen binnen een Bundle.",
+      "cda": "CDA-documenten en HL7 v3-berichten bekijken, met de leesbare tekst erbij.",
+      "dicom": "DICOM-bestanden openen en elke tag met naam en waarde opzoeken (geen beelden).",
       "validate": "Controleren tegen de standaard, Nederlandse profielen, IHE PAM of je eigen profiel.",
       "tools": "Anonimiseren, vergelijken, een ACK maken en exporteren naar JSON of XML."
     },
@@ -515,6 +595,14 @@
     "software": {
       "title": "Software",
       "text": "Interop Viewer is open source onder de Apache License 2.0 en gebouwd met open-sourcepakketten zoals React, CodeMirror en i18next. De volledige lijst met licentieteksten staat hieronder."
+    },
+    "fhir": {
+      "title": "FHIR R4",
+      "text": "Resources, datatypes, korte omschrijvingen en verplichte codelijsten uit de definities van FHIR R4 (4.0.1) van HL7 International, vrijgegeven onder CC0."
+    },
+    "dicom": {
+      "title": "DICOM",
+      "text": "Tags, datatypes en namen van UID’s uit het gegevenswoordenboek van de DICOM-standaard, deel PS3.6 (© NEMA)."
     }
   },
   "feedback": {
@@ -541,6 +629,83 @@
       "phone": "Telefoonnummer",
       "email": "E-mailadres",
       "message": "Uit een bericht"
+    }
+  },
+  "file": {
+    "open": "Bestand openen…",
+    "help": "Een berichtbestand of DICOM-bestand. Het wordt in je browser gelezen en nergens naartoe gestuurd.",
+    "close": "Bestand sluiten",
+    "unsupported": "{{name}} is geen tekstbestand en geen DICOM-bestand, dus niet te tonen.",
+    "unreadable": "{{name}} kon niet worden gelezen."
+  },
+  "doc": {
+    "hint": "Klik op een regel in de boom voor de uitleg en de waarde.",
+    "goTo": "Ga naar de resource",
+    "entries": "Resources in dit bericht",
+    "readable": "Leesbare tekst",
+    "search": {
+      "fhir": "Zoek op element, uitleg of waarde",
+      "hl7v3": "Zoek op element, uitleg of waarde",
+      "dicom": "Zoek op tag (0010,0010), naam of waarde"
+    },
+    "note": {
+      "fhir": "Gecontroleerd tegen de basis van FHIR R4: elementen, datatypes, verplichte velden en vaste codelijsten. Niet tegen profielen, zoals de Nederlandse zibs.",
+      "hl7v3": "Alleen om te bekijken: gecontroleerd is of de XML klopt en of een BSN geldig is, niet of het bericht aan de standaard voldoet.",
+      "dicom": "Alleen de gegevens uit de header, niet het beeld zelf. Ook in het beeld kunnen patiëntgegevens staan."
+    },
+    "none": {
+      "fhir": "Geen meldingen: elementen, waarden en verplichte velden kloppen volgens FHIR R4.",
+      "hl7v3": "Geen meldingen: de XML is goed gevormd.",
+      "dicom": "Geen meldingen: het bestand is volledig gelezen."
+    },
+    "row": {
+      "about": "Samengevat",
+      "value": "Waarde",
+      "datatype": "Datatype",
+      "cardinality": "Aantal",
+      "namespace": "Namespace",
+      "vr": "Datatype (VR)",
+      "vm": "Aantal waarden (VM)",
+      "length": "Lengte",
+      "creator": "Eigen tag van",
+      "note": "Let op"
+    },
+    "item": {
+      "id": "ID",
+      "bundleType": "Soort bundle",
+      "status": "Status",
+      "resources": "Resources",
+      "profile": "Profiel",
+      "standard": "Standaard",
+      "type": "Soort document",
+      "time": "Tijdstip",
+      "patient": "Patiënt",
+      "patientId": "Patiëntnummer",
+      "birthDate": "Geboortedatum",
+      "gender": "Geslacht",
+      "bsn": "BSN",
+      "author": "Auteur",
+      "custodian": "Beheerder",
+      "interaction": "Interactie",
+      "sender": "Verzender",
+      "receiver": "Ontvanger",
+      "modality": "Modaliteit",
+      "studyDate": "Onderzoek op",
+      "accession": "Accession number",
+      "institution": "Instelling",
+      "device": "Apparaat",
+      "sopClass": "Soort object",
+      "image": "Beeldgrootte",
+      "transferSyntax": "Codering"
+    },
+    "dicom": {
+      "binary": "binaire gegevens, {{size}}",
+      "fragments_one": "{{count}} fragment",
+      "fragments_other": "{{count}} fragmenten",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "personal": "gegeven van de patiënt",
+      "retired": "vervallen in de huidige standaard"
     }
   }
 }

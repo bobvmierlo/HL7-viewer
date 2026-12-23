@@ -58,6 +58,15 @@ const PATTERNS: ReadonlyArray<readonly [FindingKind, RegExp]> = [
   ['message', new RegExp(`${START}(?:UNB|UNH|PNA|NAD|PID|PAD|ANO|ADR|DTM)\\+[^\\n]*`, 'gu')],
   // The tool's own export to XML.
   ['message', /<[A-Z][A-Z\d]{2}\.\d+[^\n]*/g],
+  // "family": "Jansen" and <family value="Jansen"/> or <family>Jansen</family> from FHIR or CDA.
+  ['message', /"[A-Za-z_]\w*"\s*:\s*(?:"[^"\n]*"|[[{\d])[^\n]*/g],
+  ['message', /<(?:\w+:)?[A-Za-z]\w*(?:\s+[\w:]+="[^"\n]*")+\s*\/?>[^\n]*/g],
+  [
+    'message',
+    /<((?:\w+:)?(?:family|given|name|city|streetName|postalCode|streetAddressLine))>[^<\n]+<\//g,
+  ],
+  // (0010,0010) PN [Jansen^Jan]: a DICOM tag with its value, unlike a tag on its own.
+  ['message', /\(?\b[\dA-Fa-f]{4},[\dA-Fa-f]{4}\)?[^\n]*(?:\^|\[[^\]\n]+\])[^\n]*/g],
   ['email', EMAIL],
   [
     'phone',

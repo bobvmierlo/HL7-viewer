@@ -17,6 +17,11 @@ describe('findPersonalText', () => {
     ['message', "NAD+PAT+42'"],
     ['message', 'PNA+PAT+42'],
     ['message', '<PID.5><FN.1>x</FN.1></PID.5>'],
+    ['message', 'Hier: "family": "Testpersoon"'],
+    ['message', '"birthDate" : "x", "id": "y"'],
+    ['message', '<family value="Testpersoon"/> klopt niet'],
+    ['message', '<family>Testpersoon</family>'],
+    ['message', '(0010,0010) PN [Testpersoon^Uniek]'],
     ['bsn', 'nummer 123456782 is fout'],
     ['bsn', 'nummer 1234.56.782 is fout'],
     ['bsn', 'nummer 123 456 782.'],
@@ -53,6 +58,8 @@ describe('findPersonalText', () => {
     'Het bestand is 2048 KB en telt 1500 berichten.',
     'Testnummer 999999990 geeft een melding.',
     'ADT|ORM als filter, 100% goed & snel + gratis',
+    'Tag (0010,0010) toont geen naam, en Patient.name in FHIR ook niet',
+    'Bij <family> en "birthDate" ontbreekt uitleg',
     'The patient list is empty when I open the message in Firefox 140.',
   ])('allows "%s"', (text) => {
     expect(findPersonalText(text, now)).toEqual([]);
