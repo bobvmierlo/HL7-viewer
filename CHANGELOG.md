@@ -2,6 +2,14 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.10.1] - 2026-12-23
+
+### Hersteld
+
+- De voorbeeldberichten zijn ingevuld volgens de Nederlandse HL7-gids: de volledige achternaam en het
+  huisnummer staan ook in het eerste deel van naam en adres. De samenvatting toont ze daardoor
+  volledig, zoals "Jan de Vries" en "Dorpsstraat 12 A".
+
 ## [0.10.0] - 2026-12-23
 
 ### Toegevoegd
@@ -273,6 +281,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.10.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.1
 [0.10.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.0
 [0.9.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.9.0
 [0.8.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.8.1

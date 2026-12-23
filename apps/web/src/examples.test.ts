@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { preloadAll } from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2 } from '@hl7-viewer/hl7v2-parser';
-import { NL_BASE, validateWithProfiles } from '@hl7-viewer/hl7v2-profiles';
+import { NL_BASE, nlPatient, validateWithProfiles } from '@hl7-viewer/hl7v2-profiles';
 import { parseEdifact, validateEdifact } from '@hl7-viewer/edifact';
 import { EDI_EXAMPLES, EXAMPLES, exampleText, translateExample } from './example';
 
@@ -19,6 +19,21 @@ describe('examples (with the default NL profile)', () => {
       else expect(errors).toEqual([]);
     });
   }
+});
+
+describe('patient in the summary', () => {
+  it('has the full surname and house number, as in the Dutch guide', () => {
+    expect(nlPatient(parseHl7v2(EXAMPLES[0]!.text).messages[0]!)).toMatchObject({
+      name: 'Jan de Vries',
+      address: 'Dorpsstraat 12 A, 1234 AB Ergens',
+    });
+    for (const ex of EXAMPLES) {
+      for (const message of parseHl7v2(ex.text).messages) {
+        const address = nlPatient(message)?.address;
+        if (address) expect(address, ex.id).toMatch(/^\D+ \d+( [A-Z])?, /);
+      }
+    }
+  });
 });
 
 describe('EDIFACT examples', () => {
