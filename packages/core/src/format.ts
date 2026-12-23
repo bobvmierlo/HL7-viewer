@@ -1,4 +1,4 @@
-export type InputFormat = 'hl7v2' | 'edifact' | 'fhir-json' | 'fhir-xml' | 'unknown';
+export type InputFormat = 'hl7v2' | 'edifact' | 'fhir-json' | 'fhir-xml' | 'hl7v3' | 'unknown';
 
 const MLLP_START = '\u000b';
 
@@ -19,12 +19,15 @@ export function detectFormat(input: string): InputFormat {
   if (/^UNA.{6}/s.test(text) || /^UN[BH]\W/.test(text)) return 'edifact';
 
   if (text.startsWith('{')) {
-    return /"resourceType"\s*:/.test(text.slice(0, 2000)) ? 'fhir-json' : 'unknown';
+    // The property may stand anywhere, also after the content.
+    return /"resourceType"\s*:/.test(text) ? 'fhir-json' : 'unknown';
   }
   if (text.startsWith('<')) {
-    return /xmlns\s*=\s*["']http:\/\/hl7\.org\/fhir["']/.test(text.slice(0, 2000))
-      ? 'fhir-xml'
-      : 'unknown';
+    // The first of these namespaces decides; it may be inside a SOAP envelope.
+    const ns = /xmlns(?::[\w.-]+)?\s*=\s*["'](?:(http:\/\/hl7\.org\/fhir)|urn:hl7-org:v3)["']/.exec(
+      text.slice(0, 50_000),
+    );
+    return ns ? (ns[1] ? 'fhir-xml' : 'hl7v3') : 'unknown';
   }
 
   // Log lines often prefix the message with a timestamp or channel name.

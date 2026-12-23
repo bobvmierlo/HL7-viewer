@@ -2,7 +2,20 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
-## [0.11.3] - 2026-12-23
+## [0.12.0] - 2026-12-23
+
+### Toegevoegd
+
+- **FHIR R4** (JSON en XML): boom met uitleg per element, samenvatting, lijst van resources in een
+  Bundle en doorklikken op verwijzingen. Gecontroleerd worden elementen, datatypes, verplichte velden en
+  vaste codelijsten; niet de FHIR-profielen, zoals de zibs. Waarden bewerken en anonimiseren kan ook.
+- **CDA en HL7 v3**: boom, samenvatting en de leesbare tekst van een document, ook binnen een
+  SOAP-envelop. Alleen om te bekijken: de XML en BSN's worden gecontroleerd, de standaard zelf niet.
+- **DICOM**: open een bestand en zie elke tag met naam, waarde en betekenis, met zoeken op tag, naam of
+  waarde. Alleen de header, geen beelden.
+- **Bestand openen** met de knop _Bestand openen…_ of door het op de pagina te slepen, voor alle
+  formaten. Het bestand wordt in je browser gelezen en nergens naartoe gestuurd.
+- Voorbeelden van deze formaten. Het feedbackformulier herkent er ook patiëntgegevens uit.
 
 ### Gewijzigd
 
@@ -13,6 +26,9 @@ Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://s
 
 - Wie zijn computer op donker heeft staan, ziet bij het openen niet eerst een witte pagina. Ook
   zonder JavaScript volgen de pagina's nu die instelling.
+- Na het bewerken van een waarde blijft die geselecteerd in de boom.
+- **Offline versie**: het HTML-bestand bij de releases v0.9.0 tot en met v0.11.2 startte niet, omdat de
+  browser het eigen script weigerde. Download deze versie als je dat bestand gebruikt.
 
 ## [0.11.2] - 2026-12-23
 
@@ -328,7 +344,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
-[0.11.3]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.3
+[0.12.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.12.0
 [0.11.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.2
 [0.11.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.1
 [0.11.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.0

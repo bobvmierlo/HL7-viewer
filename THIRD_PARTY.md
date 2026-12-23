@@ -71,7 +71,20 @@ Changes: only the elements the messages use are included, code meanings and note
 summaries, and a few evident misprints are corrected. The service segments (UNB, UNH, UNT, UNZ, UNG,
 UNE) follow ISO 9735.
 
+## FHIR R4
+
+`packages/fhir/data` is derived from the definitions of HL7 FHIR R4 (4.0.1, https://hl7.org/fhir/R4/),
+published by Health Level Seven International under Creative Commons "No Rights Reserved" (CC0):
+resources, datatypes, short descriptions, cardinalities and the code lists with a required binding.
+
+## DICOM
+
+`packages/dicom/data` holds the tags, value representations, multiplicities and names, and the names
+of unique identifiers, from the data dictionary of the DICOM Standard, part PS3.6 (© National
+Electrical Manufacturers Association, https://www.dicomstandard.org).
+
 ## Trademarks
 
-HL7® and FHIR® are registered trademarks of Health Level Seven International. Interop Viewer is not
-affiliated with or endorsed by Health Level Seven International.
+HL7® and FHIR® are registered trademarks of Health Level Seven International. DICOM® is the registered
+trademark of the National Electrical Manufacturers Association. Interop Viewer is not
+affiliated with or endorsed by these organisations.

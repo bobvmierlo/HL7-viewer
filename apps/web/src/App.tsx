@@ -30,6 +30,14 @@ import {
   parseEdifact,
   validateEdifact,
 } from '@hl7-viewer/edifact';
+import { dicomPersonalValues, loadDicomDictionary, type DicomDictionary } from '@hl7-viewer/dicom';
+import {
+  anonymiseFhir,
+  loadFhirDefinitions,
+  parseFhir,
+  type FhirDefinitions,
+} from '@hl7-viewer/fhir';
+import { anonymiseV3, parseV3 } from '@hl7-viewer/hl7v3';
 import { LANGUAGES, setLanguage, type Language } from './i18n';
 import { getTheme, setTheme, THEMES, type Theme } from './theme';
 import { COUNTS_VISITS, trackUse } from './visit';
@@ -55,7 +63,25 @@ import {
   type MessageView,
   type TreeNode,
 } from './model';
-import { EDI_EXAMPLES, EXAMPLES, exampleText, translateExample } from './example';
+import {
+  DOC_EXAMPLES,
+  EDI_EXAMPLES,
+  EXAMPLES,
+  exampleDicomFile,
+  exampleText,
+  isExample,
+  translateExample,
+} from './example';
+import {
+  buildDicomDoc,
+  buildFhirDoc,
+  buildV3Doc,
+  expandable,
+  fileSize,
+  type DocView,
+} from './docModel';
+import { openFile, type OpenedFile } from './openFile';
+import { DocInspector } from './components/DocInspector';
 import { buildEdiViews, ediMessageAt } from './ediModel';
 import { EdiInspector } from './components/EdiInspector';
 import { diagnosticText } from './diagnostics';
@@ -81,7 +107,17 @@ interface Selection {
   path: string;
   /** Where the selection was made; decides which side scrolls to it (a finding: both). */
   source: 'editor' | 'inspector' | 'finding';
+  /** Text to mark in the editor when it is not the whole node, e.g. where the syntax is wrong. */
+  range?: { start: number; end: number };
 }
+
+/** Definitions of FHIR and DICOM. */
+interface DocDefinitions {
+  fhir: FhirDefinitions;
+  dicom: DicomDictionary;
+}
+
+type DicomFile = Extract<OpenedFile, { kind: 'dicom' }>;
 
 type Output = { kind: 'ack' } | { kind: 'json' } | { kind: 'xml' };
 type AppMode = 'inspect' | 'compare' | 'reference';
@@ -103,10 +139,15 @@ function navFromRoute(ref: RefRoute, reference: Reference | null): RefNav {
 }
 
 /** Names, numbers and other personal values in a message; an example has only fictitious ones. */
-function personalValues(input: string): string[] {
-  if (translateExample(input, 'nl') !== undefined) return [];
+function personalValues(input: string, defs: DocDefinitions | null): string[] {
+  if (isExample(input)) return [];
   const format = detectFormat(input);
   if (format === 'hl7v2') return anonymise(input, parseHl7v2(input)).originals;
+  if ((format === 'fhir-json' || format === 'fhir-xml') && defs) {
+    const parsed = parseFhir(input, format === 'fhir-json' ? 'json' : 'xml', defs.fhir);
+    return anonymiseFhir(input, parsed).originals;
+  }
+  if (format === 'hl7v3') return anonymiseV3(input, parseV3(input)).originals;
   if (format !== 'edifact') return [];
   const parsed = parseEdifact(input);
   return anonymiseEdifact(input, parsed, validateEdifact(parsed)).originals;
@@ -118,6 +159,10 @@ export function App() {
   const { t, i18n } = useTranslation();
   const [input, setInput] = useState('');
   const [baseReference, setReference] = useState<Reference | null>(null);
+  const [docDefs, setDocDefs] = useState<DocDefinitions | null>(null);
+  /** An opened DICOM file; it takes the place of the text in the editor. */
+  const [dicomFile, setDicomFile] = useState<DicomFile | null>(null);
+  const [fileError, setFileError] = useState<{ name: string; kind: string } | null>(null);
   const [ownProfiles, setOwnProfiles] = useState(loadOwnProfiles);
   const [activeIds, setActiveIds] = useState(loadActive);
   const profiles = useMemo(() => allProfiles(ownProfiles), [ownProfiles]);
@@ -153,8 +198,10 @@ export function App() {
   // All definitions are loaded up front, so that working with a message never needs the network.
   useEffect(() => {
     let cancelled = false;
-    void preloadAll().then((ref) => {
+    const all = [preloadAll(), loadFhirDefinitions(), loadDicomDictionary()] as const;
+    void Promise.all(all).then(([ref, fhir, dicom]) => {
       if (cancelled) return;
+      setDocDefs({ fhir, dicom });
       setReference(ref);
       // A reference URL without a version shows the version that has the definition, which is
       // only known now.
@@ -241,14 +288,37 @@ export function App() {
     () => (edi ? [...edi.parsed.diagnostics, ...edi.validation.diagnostics] : []),
     [edi],
   );
+  const doc = useMemo((): DocView | null => {
+    if (!docDefs) return null;
+    if (dicomFile) {
+      return buildDicomDoc(
+        dicomFile.result,
+        docDefs.dicom,
+        {
+          binary: (size) => t('doc.dicom.binary', { size }),
+          fragments: (count) => t('doc.dicom.fragments', { count }),
+          items: (count) => t('doc.dicom.items', { count }),
+          personal: t('doc.dicom.personal'),
+          retired: t('doc.dicom.retired'),
+        },
+        lang,
+      );
+    }
+    if (format === 'fhir-json') return buildFhirDoc(input, 'json', docDefs.fhir);
+    if (format === 'fhir-xml') return buildFhirDoc(input, 'xml', docDefs.fhir);
+    if (format === 'hl7v3') return buildV3Doc(input, lang);
+    return null;
+  }, [docDefs, dicomFile, format, input, lang, t]);
   const personalData = useMemo(
     () =>
-      result
-        ? detectPersonalData(result.messages)
-        : edi
-          ? detectEdiPersonalData(edi.parsed, edi.validation)
-          : [],
-    [result, edi],
+      doc
+        ? doc.personalData
+        : result
+          ? detectPersonalData(result.messages)
+          : edi
+            ? detectEdiPersonalData(edi.parsed, edi.validation)
+            : [],
+    [doc, result, edi],
   );
 
   const viewOf = useCallback(
@@ -265,11 +335,13 @@ export function App() {
   const message = result?.messages[index];
   /** Tree of message `i`, HL7 or EDIFACT. */
   const segmentsOf = useCallback(
-    (i: number): TreeNode[] | undefined => (edi ? edi.views[i]?.segments : viewOf(i)?.segments),
-    [edi, viewOf],
+    (i: number): TreeNode[] | undefined =>
+      doc ? doc.nodes : edi ? edi.views[i]?.segments : viewOf(i)?.segments,
+    [doc, edi, viewOf],
   );
   const currentSegments = segmentsOf(index);
-  const expandedSet = expanded ?? new Set(currentSegments?.map((s) => s.path) ?? []);
+  const expandedSet =
+    expanded ?? new Set(doc?.kind === 'dicom' ? [] : (currentSegments?.map((s) => s.path) ?? []));
   const selectedNode =
     currentSegments && selection ? findNode(currentSegments, selection.path) : undefined;
 
@@ -317,15 +389,19 @@ export function App() {
 
   const messageAt = useCallback(
     (pos: number) =>
-      edi
-        ? ediMessageAt(edi.views, pos)
-        : (result?.messages.findIndex((m) => pos >= m.start && pos <= m.end) ?? -1),
-    [result, edi],
+      doc
+        ? 0
+        : edi
+          ? ediMessageAt(edi.views, pos)
+          : (result?.messages.findIndex((m) => pos >= m.start && pos <= m.end) ?? -1),
+    [doc, result, edi],
   );
 
   /** New input (paste, typing, example): start afresh. */
   const changeInput = (value: string) => {
     setInput(value);
+    setDicomFile(null);
+    setFileError(null);
     setSelection(undefined);
     setExpanded(null);
     setMessageIndex(0);
@@ -342,7 +418,60 @@ export function App() {
     const entered = detectFormat(value);
     if (entered === 'hl7v2') trackUse('hl7');
     if (entered === 'edifact') trackUse('edifact');
+    if (entered === 'fhir-json' || entered === 'fhir-xml') trackUse('fhir');
+    if (entered === 'hl7v3') trackUse('hl7v3');
   };
+
+  const showDicom = (file: DicomFile) => {
+    changeInput('');
+    setDicomFile(file);
+  };
+
+  /** Open a file from disk: it is read here, in the browser. */
+  const open = async (file: File) => {
+    try {
+      const opened = await openFile(file);
+      setQuery('');
+      if (opened.kind === 'unsupported') {
+        setFileError({ name: file.name, kind: 'unsupported' });
+      } else if (opened.kind === 'dicom') {
+        trackUse('dicom');
+        showDicom(opened);
+      } else {
+        // As when pasting into an empty editor, with the line endings the editor uses.
+        changeInput('');
+        enterInput(opened.text.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n'));
+      }
+    } catch {
+      setFileError({ name: file.name, kind: 'unreadable' });
+    }
+  };
+
+  // A file dropped anywhere on the page. Before the editor sees it: that would insert the bytes.
+  const latestOpen = useRef(open);
+  useEffect(() => {
+    latestOpen.current = open;
+  });
+  useEffect(() => {
+    if (appMode !== 'inspect') return;
+    const hasFile = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+    const onOver = (e: DragEvent) => {
+      if (hasFile(e)) e.preventDefault();
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const file = e.dataTransfer?.files[0];
+      if (file) void latestOpen.current(file);
+    };
+    addEventListener('dragover', onOver, true);
+    addEventListener('drop', onDrop, true);
+    return () => {
+      removeEventListener('dragover', onOver, true);
+      removeEventListener('drop', onDrop, true);
+    };
+  }, [appMode]);
 
   const search = (value: string) => {
     if (value) trackUse('search');
@@ -379,9 +508,11 @@ export function App() {
     const segs = i >= 0 ? segmentsOf(i) : undefined;
     const node = segs ? nodeAt(segs, pos) : undefined;
     if (!node) return undefined;
-    const candidates = edi
-      ? ediDiagnostics.filter((d) => d.messageIndex === undefined || d.messageIndex === i)
-      : (validation?.messages[i]?.diagnostics ?? []);
+    const candidates = doc
+      ? doc.diagnostics
+      : edi
+        ? ediDiagnostics.filter((d) => d.messageIndex === undefined || d.messageIndex === i)
+        : (validation?.messages[i]?.diagnostics ?? []);
     const problems = candidates
       .filter((d) => d.start !== undefined && d.end !== undefined && pos >= d.start && pos <= d.end)
       .map((d) => ({ severity: d.severity, text: diagnosticText(t, d) }));
@@ -396,6 +527,22 @@ export function App() {
 
   /** Show a finding: select its node (or the segment it points at) and scroll the editor to it. */
   const onJump = (d: Diagnostic) => {
+    if (doc) {
+      const node =
+        (d.path ? findNode(doc.nodes, d.path) : undefined) ??
+        (d.start !== undefined ? nodeAt(doc.nodes, d.start) : undefined);
+      if (!node) return;
+      setQuery('');
+      setExpanded(new Set([...expandedSet, ...ancestorsOf(doc.nodes, node.path)]));
+      setSelection({
+        path: node.path,
+        source: 'finding',
+        ...(d.start !== undefined && d.end !== undefined
+          ? { range: { start: d.start, end: d.end } }
+          : {}),
+      });
+      return;
+    }
     const i = d.messageIndex ?? (d.start !== undefined ? messageAt(d.start) : -1);
     const segs = i >= 0 ? segmentsOf(i) : undefined;
     if (!segs) return;
@@ -416,8 +563,24 @@ export function App() {
 
   const onSelect = (node: TreeNode) => setSelection({ path: node.path, source: 'inspector' });
 
+  /** Go to a node of a document by its path: a reference, an entry of a bundle, a section. */
+  const onGoTo = (path: string) => {
+    if (!doc) return;
+    setQuery('');
+    setExpanded(new Set([...expandedSet, ...ancestorsOf(doc.nodes, path), path]));
+    setSelection({ path, source: 'finding' });
+  };
+
   /** Replace a leaf value; selection and expanded nodes stay, so the result is visible. */
   const onEdit = (node: TreeNode, value: string) => {
+    if (doc) {
+      const edit = doc.edit?.(node.path, value);
+      if (!edit) return;
+      trackUse('edit');
+      setInput(input.slice(0, edit.start) + edit.text + input.slice(edit.end));
+      setSelection({ path: node.path, source: 'inspector' });
+      return;
+    }
     const text = edi
       ? escapeEdi(value, edi.parsed.delimiters)
       : message
@@ -430,11 +593,13 @@ export function App() {
   };
 
   const runAnonymise = () => {
-    const r = edi
-      ? anonymiseEdifact(input, edi.parsed, edi.validation)
-      : result
-        ? anonymise(input, result)
-        : undefined;
+    const r = doc
+      ? doc.anonymise?.()
+      : edi
+        ? anonymiseEdifact(input, edi.parsed, edi.validation)
+        : result
+          ? anonymise(input, result)
+          : undefined;
     if (!r) return;
     trackUse('anonymise');
     setInput(r.output);
@@ -513,7 +678,12 @@ export function App() {
             {COUNTS_VISITS && (
               <FeedbackButton
                 className={`text-sm ${buttonClass}`}
-                known={() => [input, compareInput].flatMap(personalValues)}
+                known={() => [
+                  ...[input, compareInput].flatMap((text) => personalValues(text, docDefs)),
+                  ...(dicomFile && dicomFile.name !== exampleDicomFile.name
+                    ? dicomPersonalValues(dicomFile.result.elements)
+                    : []),
+                ]}
               />
             )}
             <label className="text-sm">
@@ -604,6 +774,23 @@ export function App() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{t('input.label')}</h2>
                 <div className="flex flex-wrap gap-2 text-sm">
+                  <label
+                    className={`cursor-pointer focus-within:outline-2 focus-within:outline-teal-600 ${buttonClass}`}
+                    title={t('file.help')}
+                  >
+                    {t('file.open')}
+                    <input
+                      type="file"
+                      className="sr-only"
+                      data-testid="open-file"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        // Choosing the same file again has to work too.
+                        e.target.value = '';
+                        if (file) void open(file);
+                      }}
+                    />
+                  </label>
                   <button
                     type="button"
                     onClick={() => {
@@ -617,8 +804,18 @@ export function App() {
                   <select
                     value=""
                     onChange={(e) => {
-                      const ex = [...EXAMPLES, ...EDI_EXAMPLES].find(
-                        (x) => x.id === e.target.value,
+                      const id = e.target.value;
+                      if (id === 'dicom') {
+                        trackUse('example');
+                        void exampleDicomFile.load().then((file) => {
+                          showDicom(file);
+                          setPiiDismissed(true);
+                          setNotice(null);
+                        });
+                        return;
+                      }
+                      const ex = [...EXAMPLES, ...EDI_EXAMPLES, ...DOC_EXAMPLES].find(
+                        (x) => x.id === id,
                       );
                       if (!ex) return;
                       trackUse('example');
@@ -645,6 +842,14 @@ export function App() {
                         ))}
                       </optgroup>
                     )}
+                    <optgroup label="FHIR, CDA, DICOM">
+                      {DOC_EXAMPLES.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {t(`input.exampleNames.${ex.id}`)}
+                        </option>
+                      ))}
+                      <option value="dicom">{t('input.exampleNames.dicom')}</option>
+                    </optgroup>
                   </select>
                   <button type="button" onClick={() => changeInput('')} className={buttonClass}>
                     {t('input.clear')}
@@ -654,29 +859,55 @@ export function App() {
               {personalData.length > 0 && !piiDismissed && (
                 <PiiBanner
                   kinds={personalData}
-                  onAnonymise={runAnonymise}
+                  onAnonymise={doc && !doc.anonymise ? undefined : runAnonymise}
                   onDismiss={() => setPiiDismissed(true)}
                 />
               )}
-              <Hl7Editor
-                value={input}
-                onChange={enterInput}
-                result={result ?? edi?.parsed ?? null}
-                diagnostics={edi ? ediDiagnostics : allDiagnostics}
-                highlight={
-                  selectedNode
-                    ? {
-                        start: selectedNode.start,
-                        end: selectedNode.end,
-                        scroll: selection?.source !== 'editor',
-                      }
-                    : undefined
-                }
-                onCursor={onCursor}
-                hoverAt={hoverAt}
-                placeholder={t('input.placeholder')}
-                label={t('input.label')}
-              />
+              {fileError && (
+                <p
+                  role="alert"
+                  className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm dark:border-red-800 dark:bg-red-950"
+                  data-testid="file-error"
+                >
+                  {t(`file.${fileError.kind}`, { name: fileError.name })}
+                </p>
+              )}
+              {dicomFile ? (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-300 bg-slate-50 px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  data-testid="file-bar"
+                >
+                  <p className="min-w-0 break-all">
+                    <span className="font-semibold">{dicomFile.name}</span>{' '}
+                    <span className="text-slate-600 dark:text-slate-400">
+                      ({fileSize(dicomFile.size, lang)})
+                    </span>
+                  </p>
+                  <button type="button" className={smallButton} onClick={() => changeInput('')}>
+                    {t('file.close')}
+                  </button>
+                </div>
+              ) : (
+                <Hl7Editor
+                  value={input}
+                  onChange={enterInput}
+                  result={result ?? edi?.parsed ?? doc?.syntax ?? null}
+                  diagnostics={doc ? doc.diagnostics : edi ? ediDiagnostics : allDiagnostics}
+                  highlight={
+                    selectedNode
+                      ? {
+                          start: selection?.range?.start ?? selectedNode.start,
+                          end: selection?.range?.end ?? selectedNode.end,
+                          scroll: selection?.source !== 'editor',
+                        }
+                      : undefined
+                  }
+                  onCursor={onCursor}
+                  hoverAt={hoverAt}
+                  placeholder={t('input.placeholder')}
+                  label={t('input.label')}
+                />
+              )}
               <div className="flex flex-wrap justify-between gap-2 text-sm text-slate-600 dark:text-slate-400">
                 <p data-testid="status">
                   {reference
@@ -689,7 +920,11 @@ export function App() {
                 <p>
                   <span className="font-medium">{t('status.format')}: </span>
                   <span data-testid="format">
-                    {input.trim() ? t(`status.formats.${format}`) : t('status.empty')}
+                    {dicomFile
+                      ? 'DICOM'
+                      : input.trim()
+                        ? t(`status.formats.${format}`)
+                        : t('status.empty')}
                   </span>
                 </p>
               </div>
@@ -747,7 +982,7 @@ export function App() {
               </section>
             )}
 
-            {edi && edi.parsed.messages.length > 0 && (
+            {(doc?.anonymise || (edi && edi.parsed.messages.length > 0)) && (
               <section
                 className="flex flex-wrap items-center gap-2 text-sm"
                 aria-label={t('tools.title')}
@@ -758,7 +993,7 @@ export function App() {
                   type="button"
                   className={smallButton}
                   onClick={runAnonymise}
-                  title={t('tools.anonymiseHelp')}
+                  title={doc ? t('tools.anonymiseDocHelp') : t('tools.anonymiseHelp')}
                   data-testid="tool-anonymise"
                 >
                   {t('tools.anonymise')}
@@ -844,6 +1079,31 @@ export function App() {
                     }
                   : { note: t('tools.exportNote') })}
                 onClose={() => setOutput(null)}
+              />
+            )}
+
+            {doc && (
+              <DocInspector
+                doc={doc}
+                onJump={onJump}
+                onGoTo={onGoTo}
+                onEdit={onEdit}
+                selected={selection?.path}
+                revealSelected={selection?.source !== 'inspector'}
+                onSelect={onSelect}
+                expanded={expandedSet}
+                onToggle={(path) => {
+                  const next = new Set(expandedSet);
+                  if (next.has(path)) next.delete(path);
+                  else next.add(path);
+                  setExpanded(next);
+                }}
+                onExpandAll={() => setExpanded(new Set(expandable(doc.nodes)))}
+                onCollapseAll={() => setExpanded(new Set())}
+                showEmpty={showEmpty}
+                onShowEmpty={setShowEmpty}
+                query={query}
+                onQuery={search}
               />
             )}
 

@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Interop Viewer",
-    "tagline": "For HL7 v2 and EDIFACT messages: parse and validate, entirely in your browser."
+    "tagline": "For HL7 v2, FHIR, CDA, EDIFACT and DICOM: parse and check, entirely in your browser."
   },
   "privacy": {
     "badge": "100% local",
@@ -20,7 +20,7 @@
   },
   "input": {
     "label": "Message",
-    "placeholder": "Paste an HL7 v2 message here (starts with MSH|^~\\&|...) or an EDIFACT message (UNA, UNB or UNH)",
+    "placeholder": "Paste a message here: HL7 v2 (MSH|^~\\&|...), EDIFACT (UNA, UNB or UNH), FHIR R4 (JSON or XML), CDA or HL7 v3. Or open a file, DICOM included; dragging works too.",
     "clear": "Clear",
     "example": "Load example",
     "examples": "More examples…",
@@ -45,26 +45,33 @@
       "medspe": "EDIFACT MEDSPE 3.1 – specialist's letter",
       "medehb": "EDIFACT MEDEHB – emergency department report (3i)",
       "medvri": "EDIFACT MEDVRI – free text message (3i)",
-      "medmut": "EDIFACT MEDMUT 3.1 – admission message"
+      "medmut": "EDIFACT MEDMUT 3.1 – admission message",
+      "fhirPatient": "FHIR Patient (JSON)",
+      "fhirBundle": "FHIR Bundle – lab result (JSON)",
+      "fhirXml": "FHIR (XML)",
+      "cda": "CDA – specialist letter (Dutch)",
+      "v3": "HL7 v3 – patient query (SOAP)",
+      "dicom": "DICOM – CT (header)"
     }
   },
   "status": {
     "loading": "Loading definitions…",
-    "ready": "Ready: definitions for HL7 v{{first}} to v{{last}} loaded",
+    "ready": "Ready: definitions for HL7 v{{first}} to v{{last}}, FHIR R4 and DICOM loaded",
     "empty": "No input yet.",
     "format": "Format",
     "formats": {
       "hl7v2": "HL7 v2",
-      "fhir-json": "FHIR (JSON) — support coming later",
-      "fhir-xml": "FHIR (XML) — support coming later",
+      "fhir-json": "FHIR R4 (JSON)",
+      "fhir-xml": "FHIR R4 (XML)",
       "unknown": "Unknown format",
-      "edifact": "EDIFACT"
+      "edifact": "EDIFACT",
+      "hl7v3": "CDA / HL7 v3"
     }
   },
   "footer": {
     "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
-    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International. Interop Viewer is not affiliated with or endorsed by HL7 International.",
-    "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted.",
+    "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International; DICOM® of the National Electrical Manufacturers Association. Interop Viewer is not affiliated with or endorsed by these organisations.",
+    "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted. FHIR R4: HL7 International (CC0). DICOM: data dictionary from PS3.6 (© NEMA).",
     "language": "Language",
     "source": "Source code (open source)",
     "visits": "We keep general, anonymous statistics about the use of this site, without any content from your messages."
@@ -222,6 +229,74 @@
       "tooLong": "{{name}}: {{length}} characters, at most {{max}} ({{format}})",
       "tooShort": "{{name}}: {{length}} characters, at least {{min}} ({{format}})",
       "unknownCode": "{{name}}: code “{{value}}” not in the list ({{codes}})"
+    },
+    "markup": {
+      "jsonEnd": "The JSON ends halfway",
+      "jsonExpected": "Expected {{expected}} but found {{found}}",
+      "jsonString": "String without a closing quote, or with a line break in it",
+      "jsonEscape": "Invalid escape sequence {{sequence}}",
+      "jsonTrailing": "There is more text after the end of the JSON",
+      "jsonDuplicate": "“{{key}}” occurs twice in the same object",
+      "tooDeep": "Nested too deeply to read",
+      "xmlEntity": "Unknown entity &{{entity}};",
+      "xmlOutside": "Text outside the root element",
+      "xmlUnclosed": "Element <{{tag}}> is not closed",
+      "xmlUnopened": "</{{tag}}> closes an element that is not open",
+      "xmlLt": "A bare < has to be written as &lt;",
+      "xmlTag": "Tag <{{tag}}> is malformed",
+      "xmlQuote": "The value of attribute {{attribute}} is not quoted",
+      "xmlDuplicate": "Attribute {{attribute}} occurs twice",
+      "xmlPrefix": "No namespace is declared for prefix {{prefix}}",
+      "xmlRoots": "More than one root element",
+      "xmlEmpty": "No element found",
+      "xmlDoctype": "DOCTYPE is skipped: external references are never fetched"
+    },
+    "fhir": {
+      "unknownResource": "{{type}} is not a resource in FHIR R4",
+      "noResource": "No FHIR resource found (resourceType is missing)",
+      "unknownElement": "{{name}} does not exist in {{type}} (FHIR R4)",
+      "missing": "Required element {{name}} is missing in {{type}}",
+      "tooMany": "{{name}} occurs {{count}} times, at most {{max}}",
+      "isArray": "{{name}} can occur only once and must not be an array",
+      "notArray": "{{name}} can repeat and must be an array: [ … ]",
+      "json": {
+        "boolean": "{{name}} must be true or false, without quotes",
+        "number": "{{name}} must be a number, without quotes",
+        "string": "{{name}} must be a string, in quotes"
+      },
+      "notObject": "{{name}} must be an object ({{type}})",
+      "invalid": "“{{value}}” is not a valid value for {{name}} ({{type}})",
+      "empty": "{{name}} is empty; leave the element out instead",
+      "null": "{{name}} must not be null; leave the element out instead",
+      "text": "Loose text in {{name}}; a value belongs in the value attribute",
+      "code": "Code “{{value}}” is not allowed for {{name}} ({{codes}})",
+      "choice": "{{first}} and {{second}} cannot be combined: use one form of {{name}}",
+      "order": "{{name}} is not in the position the standard prescribes",
+      "reference": "{{reference}} is not in this message",
+      "version": "{{count}} elements or codes are unknown in FHIR R4; this may be another FHIR version",
+      "bsn": "BSN {{value}} is invalid (check digit)"
+    },
+    "v3": {
+      "bsn": "BSN {{value}} is invalid (check digit)"
+    },
+    "dicom": {
+      "badElement": "No valid data at {{tag}}; the rest was not read",
+      "badItem": "Sequence {{tag}} is damaged",
+      "tooDeep": "Nested too deeply to read",
+      "truncated": "The file ends in the middle of {{tag}}",
+      "trailing": "{{count}} bytes at the end cannot be read",
+      "inflate": "The compressed data is damaged",
+      "oddLength": "Odd length ({{length}}); DICOM requires an even length",
+      "tooLong": "Value is {{length}} characters long, at most {{max}} for {{vr}}",
+      "invalid": "“{{value}}” is not a valid value for {{vr}}",
+      "otherVr": "Datatype {{vr}}, {{expected}} according to the standard",
+      "charset": "Character set {{value}} is unknown; accented letters may be wrong",
+      "noPreamble": "No DICOM file header (DICM); read as a bare data set",
+      "transferSyntax": "Transfer syntax {{uid}} is not known in the standard",
+      "otherSyntax": "The data is encoded differently from what the transfer syntax says",
+      "noTransferSyntax": "Transfer syntax (0002,0010) is missing",
+      "missing": "{{name}} {{tag}} is missing",
+      "differs": "{{name}} in the file header differs from the one in the data"
     }
   },
   "grid": {
@@ -276,7 +351,8 @@
     "anonymised": "{{count}} values replaced with fictitious data (consistent within this input). Undo: Ctrl+Z in the editor.",
     "nothingReplaced": "No personal data found in the known fields.",
     "freeText": "Free text was not changed and may still contain personal data: {{paths}}. Please check it yourself.",
-    "anonymiseHelp": "Replaces names, BSN, IDs, birth date, address, phone and e-mail in PID, NK1, GT1, IN1, MRG and PV1."
+    "anonymiseHelp": "Replaces names, BSN, IDs, birth date, address, phone and e-mail in PID, NK1, GT1, IN1, MRG and PV1.",
+    "anonymiseDocHelp": "Replaces the name, BSN, other identifiers, date of birth, address, phone and e-mail of the patient and relatives."
   },
   "pii": {
     "title": "This looks like real personal data",
@@ -289,7 +365,8 @@
       "phone": "phone number"
     },
     "anonymise": "Anonymise now",
-    "dismiss": "Hide"
+    "dismiss": "Hide",
+    "textView": "Found: {{kinds}}. Everything stays local in your browser, but be careful with screenshots and with sharing the file."
   },
   "edit": {
     "title": "Edit value",
@@ -427,8 +504,8 @@
     "changedBy": "Changed by profile {{profile}}"
   },
   "seo": {
-    "homeTitle": "Interop Viewer – parse and validate HL7 v2 and EDIFACT messages online",
-    "homeDescription": "Free online HL7 v2 viewer, parser and validator: paste a message and see every segment, field and component explained, with errors and table values. Also EDIFACT. Your message stays in your browser.",
+    "homeTitle": "Interop Viewer – view HL7 v2, FHIR, CDA, EDIFACT and DICOM online",
+    "homeDescription": "Free viewer and validator for HL7 v2 and FHIR R4: every field explained, with errors. Also CDA, Dutch EDIFACT and DICOM headers. Your message stays in your browser.",
     "refTitle": "HL7 v2 reference: messages, segments, datatypes and tables | Interop Viewer",
     "refDescription": "Reference of the HL7 v2 standard, versions 2.1 to 2.9: every message structure, segment, field, datatype and table value.",
     "kindTitle": {
@@ -477,11 +554,14 @@
   },
   "about": {
     "heading": "About Interop Viewer",
-    "intro": "Interop Viewer makes HL7 v2 and Dutch EDIFACT healthcare messages readable. Paste a message and see for each segment, field and component what it says, what it means and what is wrong with it.",
+    "intro": "Interop Viewer makes healthcare messages readable: HL7 v2, FHIR R4, CDA, Dutch EDIFACT messages and the data in DICOM files. Paste a message or open a file and see for every part what it holds, what it means and what is wrong with it.",
     "featuresHeading": "What can you do with it?",
     "features": {
       "parse": "Parse HL7 v2.1 to v2.9, from ADT and ORM to ORU and SIU.",
       "edifact": "Read EDIFACT: MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC and 3i messages.",
+      "fhir": "Read and check FHIR R4 (JSON and XML), with references inside a Bundle.",
+      "cda": "View CDA documents and HL7 v3 messages, with their readable text.",
+      "dicom": "Open DICOM files and look up every tag with its name and value (no images).",
       "validate": "Check against the standard, Dutch profiles, IHE PAM or your own profile.",
       "tools": "Anonymize, compare, create an ACK and export to JSON or XML."
     },
@@ -515,6 +595,14 @@
     "software": {
       "title": "Software",
       "text": "Interop Viewer is open source under the Apache License 2.0 and built with open-source packages such as React, CodeMirror and i18next. The full list with licence texts is below."
+    },
+    "fhir": {
+      "title": "FHIR R4",
+      "text": "Resources, datatypes, short descriptions and required code lists from the FHIR R4 (4.0.1) definitions of HL7 International, released under CC0."
+    },
+    "dicom": {
+      "title": "DICOM",
+      "text": "Tags, datatypes and UID names from the data dictionary of the DICOM standard, part PS3.6 (© NEMA)."
     }
   },
   "feedback": {
@@ -541,6 +629,83 @@
       "phone": "Phone number",
       "email": "E-mail address",
       "message": "From a message"
+    }
+  },
+  "file": {
+    "open": "Open file…",
+    "help": "A message file or DICOM file. It is read in your browser and sent nowhere.",
+    "close": "Close file",
+    "unsupported": "{{name}} is neither a text file nor a DICOM file, so it cannot be shown.",
+    "unreadable": "{{name}} could not be read."
+  },
+  "doc": {
+    "hint": "Click a line in the tree for its definition and value.",
+    "goTo": "Go to the resource",
+    "entries": "Resources in this message",
+    "readable": "Readable text",
+    "search": {
+      "fhir": "Search by element, description or value",
+      "hl7v3": "Search by element, description or value",
+      "dicom": "Search by tag (0010,0010), name or value"
+    },
+    "note": {
+      "fhir": "Checked against base FHIR R4: elements, datatypes, required fields and fixed code lists. Not against profiles, such as the Dutch zibs.",
+      "hl7v3": "For viewing only: checked are whether the XML is well-formed and a BSN is valid, not whether the message conforms to the standard.",
+      "dicom": "Only the data in the header, not the image itself. The image may contain patient data as well."
+    },
+    "none": {
+      "fhir": "No findings: elements, values and required fields are correct according to FHIR R4.",
+      "hl7v3": "No findings: the XML is well-formed.",
+      "dicom": "No findings: the file was read completely."
+    },
+    "row": {
+      "about": "In short",
+      "value": "Value",
+      "datatype": "Datatype",
+      "cardinality": "Cardinality",
+      "namespace": "Namespace",
+      "vr": "Datatype (VR)",
+      "vm": "Number of values (VM)",
+      "length": "Length",
+      "creator": "Private tag of",
+      "note": "Note"
+    },
+    "item": {
+      "id": "ID",
+      "bundleType": "Bundle type",
+      "status": "Status",
+      "resources": "Resources",
+      "profile": "Profile",
+      "standard": "Standard",
+      "type": "Document type",
+      "time": "Time",
+      "patient": "Patient",
+      "patientId": "Patient ID",
+      "birthDate": "Date of birth",
+      "gender": "Gender",
+      "bsn": "BSN",
+      "author": "Author",
+      "custodian": "Custodian",
+      "interaction": "Interaction",
+      "sender": "Sender",
+      "receiver": "Receiver",
+      "modality": "Modality",
+      "studyDate": "Study date",
+      "accession": "Accession number",
+      "institution": "Institution",
+      "device": "Device",
+      "sopClass": "Object type",
+      "image": "Image size",
+      "transferSyntax": "Transfer syntax"
+    },
+    "dicom": {
+      "binary": "binary data, {{size}}",
+      "fragments_one": "{{count}} fragment",
+      "fragments_other": "{{count}} fragments",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "personal": "patient data",
+      "retired": "retired in the current standard"
     }
   }
 }

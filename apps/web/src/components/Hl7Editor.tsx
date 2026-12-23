@@ -26,10 +26,15 @@ export interface HoverInfo {
   problems?: Array<{ severity: Severity; text: string }>;
 }
 
+/** JSON and XML are coloured by their notation alone. */
+export interface MarkupSyntax {
+  markup: 'json' | 'xml';
+}
+
 interface Props {
   value: string;
   onChange: (value: string) => void;
-  result: ParseResult | EdiParseResult | null;
+  result: ParseResult | EdiParseResult | MarkupSyntax | null;
   /** Findings to underline; only those with a range are shown. */
   diagnostics: Diagnostic[];
   /** Range of the node selected in the tree/grid/search, highlighted and scrolled into view. */
@@ -119,8 +124,33 @@ function buildEdiDecorations(result: EdiParseResult, doc: string): DecorationSet
   return builder.finish();
 }
 
-function buildDecorations(result: ParseResult | EdiParseResult | null, doc: string): DecorationSet {
+const MAX_MARKUP = 400_000; // characters: JSON and XML have far more marks than HL7 v2
+
+/** Property names and other values (JSON); tags, attribute names, entities and comments (XML). */
+function buildMarkupDecorations(syntax: 'json' | 'xml', doc: string): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>();
+  const text = doc.slice(0, MAX_MARKUP);
+  if (syntax === 'json') {
+    const re = /("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(?:true|false|null)\b|-?\b\d[\d.eE+-]*/g;
+    for (const m of text.matchAll(re)) {
+      if (m[1] && !m[2]) continue;
+      builder.add(m.index, m.index + (m[1] ?? m[0]).length, m[1] ? SEG : CS);
+    }
+    return builder.finish();
+  }
+  const re = /<!--[\s\S]*?-->|<[/?]?[\w:.-]+|[\w:.-]+(?=\s*=\s*["'])|&[#\w]+;|"[^"<]*"|'[^'<]*'/g;
+  for (const m of text.matchAll(re)) {
+    const c = m[0][0];
+    if (c === '"' || c === "'") continue; // skipped, so that nothing inside a value is coloured
+    const deco = m[0].startsWith('<!--') || c === '&' ? ESC : c === '<' ? SEG : CS;
+    builder.add(m.index, m.index + m[0].length, deco);
+  }
+  return builder.finish();
+}
+
+function buildDecorations(result: Props['result'], doc: string): DecorationSet {
   if (!result) return Decoration.none;
+  if ('markup' in result) return buildMarkupDecorations(result.markup, doc);
   if ('delimiters' in result) return buildEdiDecorations(result, doc);
   const ranges: Array<[number, number, Decoration]> = [];
   const segments = [...result.batchSegments, ...result.messages.flatMap((m) => m.segments)];
@@ -346,7 +376,12 @@ export function Hl7Editor(props: Props) {
             return info ? { pos, above: true, create: () => ({ dom: tooltipDom(info) }) } : null;
           }),
           EditorView.updateListener.of((u) => {
-            if (u.docChanged) latest.current.onChange(u.state.doc.toString());
+            if (u.docChanged) {
+              // Not for a change that came from outside (an edit in the tree, anonymising): that
+              // would count as new input and lose the selection.
+              const text = u.state.doc.toString();
+              if (text !== latest.current.value) latest.current.onChange(text);
+            }
             if (u.selectionSet && u.transactions.some((t) => t.isUserEvent('select'))) {
               latest.current.onCursor(u.state.selection.main.head);
             }

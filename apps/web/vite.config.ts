@@ -27,6 +27,9 @@ function offlineHtml(): Plugin {
       const dir = options.dir ?? 'dist-offline';
       let html = readFileSync(join(dir, 'index.html'), 'utf8');
       const iconUri = `data:image/svg+xml,${encodeURIComponent(icon)}`;
+      // A browser reads a NUL character as another one, and then the hash of the script below does
+      // not match. Libraries have it in strings, where the escape means the same.
+      html = html.replaceAll('\0', '\\x00');
       html = html.replace(/href="[^"]*icon\.svg"/, `href="${iconUri}"`);
       // The bundle itself contains the text "<script>", so only the tags Vite emits are matched;
       // inside the bundle a closing script tag is always escaped.
@@ -134,7 +137,7 @@ export default defineConfig(({ mode }) => ({
           name: 'Interop Viewer',
           short_name: 'Interop Viewer',
           description:
-            'HL7 v2- en EDIFACT-berichten ontleden en valideren, volledig in je browser.',
+            'HL7 v2, FHIR, CDA, EDIFACT en DICOM bekijken en controleren, volledig in je browser.',
           lang: 'nl',
           theme_color: '#0f766e',
           background_color: '#ffffff',

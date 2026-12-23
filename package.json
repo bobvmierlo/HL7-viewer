@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "pnpm --filter @hl7-viewer/web e2e",
-    "defs": "pnpm --filter @hl7-viewer/defs-gen generate"
+    "defs": "pnpm --filter @hl7-viewer/defs-gen generate",
+    "defs:fhir": "pnpm --filter @hl7-viewer/defs-gen fhir",
+    "defs:dicom": "pnpm --filter @hl7-viewer/defs-gen dicom"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -27,5 +29,5 @@
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   },
-  "version": "0.11.3"
+  "version": "0.12.0"
 }

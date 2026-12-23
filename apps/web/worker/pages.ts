@@ -27,6 +27,9 @@ export interface Totals {
 const FEATURE_NAMES: Record<Feature, string> = {
   hl7: 'HL7 v2-bericht bekijken',
   edifact: 'EDIFACT-bericht bekijken',
+  fhir: 'FHIR-resource bekijken',
+  hl7v3: 'CDA/HL7 v3 bekijken',
+  dicom: 'DICOM-bestand bekijken',
   example: 'Voorbeeld laden',
   grid: 'Tabelweergave',
   search: 'Zoeken in bericht',

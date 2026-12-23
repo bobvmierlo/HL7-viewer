@@ -2,6 +2,7 @@ export * from './escape.js';
 export * from './edit.js';
 export * from './paths.js';
 export * from './fake.js';
+export * from './faker.js';
 export * from './anonymise.js';
 export * from './pii.js';
 export * from './ack.js';

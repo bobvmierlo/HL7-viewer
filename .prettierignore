@@ -4,3 +4,5 @@ dist/
 dev-dist/
 dist-offline/
 docs/
+packages/fhir/data/
+packages/dicom/data/

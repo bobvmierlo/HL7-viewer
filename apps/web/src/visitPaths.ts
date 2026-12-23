@@ -13,6 +13,9 @@ export const TRAITS = ['new', 'returning', 'computer', 'touch', 'nl', 'en'] as c
 export const FEATURES = [
   'hl7',
   'edifact',
+  'fhir',
+  'hl7v3',
+  'dicom',
   'example',
   'grid',
   'search',

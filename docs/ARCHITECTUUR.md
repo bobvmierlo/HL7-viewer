@@ -1,6 +1,7 @@
 # Architectuur
 
-Interop Viewer ontleedt en valideert HL7 v2- en EDIFACT-zorgberichten volledig in de browser. Dit document
+Interop Viewer ontleedt en controleert zorgberichten (HL7 v2, FHIR R4, CDA/HL7 v3, EDIFACT) en
+DICOM-headers volledig in de browser. Dit document
 beschrijft de opbouw en de keuzes daarachter.
 
 ## Uitgangspunten
@@ -26,19 +27,23 @@ pnpm-monorepo, TypeScript strict.
 apps/web/                  React-webapp (Vite), PWA, statische pagina's, offline build
   worker/                  Cloudflare Worker: bezoektelling, feedback en 404 voor ontbrekende assets
 packages/
-  core/                    formaatdetectie (HL7 v2, EDIFACT), gedeeld meldingenmodel
+  core/                    formaatdetectie, gedeeld meldingenmodel
   hl7v2-parser/            tolerante parser met exacte posities, escapes, paden
   hl7v2-defs/              gegenereerde definities per versie (JSON) + loader en opzoekfuncties
   hl7v2-validator/         validatie: syntax, berichtstructuur, velden en datatypes
   hl7v2-profiles/          profielengine, NL-basisprofiel, IHE PAM, import/export
   hl7v2-tools/             anonimiseren, PII-detectie, ACK, JSON/XML-export, vergelijken, bewerken
   edifact/                 EDIFACT-parser, validatie, anonimiseren, Nederlandse berichtdefinities
-scripts/defs-gen/          generator van de HL7 v2-definities
+  markup/                  tolerante JSON- en XML-parser met exacte posities
+  fhir/                    FHIR R4: definities, lezen, controleren, samenvatten, anonimiseren
+  hl7v3/                   CDA en HL7 v3: lezen, samenvatten, anonimiseren
+  dicom/                   DICOM: gegevenswoordenboek en lezer voor de header
+scripts/defs-gen/          generators van de definities (HL7 v2, FHIR R4, DICOM)
 ```
 
 Afhankelijkheden lopen één kant op: `core` ← `hl7v2-parser` ← `hl7v2-defs`/`hl7v2-validator` ←
 `hl7v2-tools`/`hl7v2-profiles`; `edifact` staat los (gebruikt alleen `core` en de anonimiseerhulp uit
-`hl7v2-tools`).
+`hl7v2-tools`). `fhir` en `hl7v3` bouwen op `markup`; `dicom` gebruikt alleen `core` en de BSN-controle.
 
 ### Parser
 
@@ -92,6 +97,23 @@ het resultaat.
 - Alleen Nederlandse zorgberichten; de UN/EDIFACT-directories zelf zitten er niet in. Bronnen:
   [EDIFACT-BRONNEN.md](EDIFACT-BRONNEN.md).
 
+### FHIR, CDA/HL7 v3 en DICOM
+
+- `markup` leest JSON en XML zelf in plaats van met de browser, omdat posities in de tekst nodig zijn en
+  een fout niet mag betekenen dat er niets te zien is. DOCTYPE en externe entiteiten worden nooit
+  opgehaald.
+- FHIR JSON en XML worden hetzelfde model; controle gebeurt op elementen, datatypes, aantallen, verplichte
+  codelijsten en verwijzingen binnen de invoer. Profielen en invarianten niet.
+- CDA/HL7 v3 is alleen weergave: goed gevormde XML en geldige BSN's, geen schemacontrole.
+- DICOM leest een `ArrayBuffer`: impliciete en expliciete VR, beide bytevolgordes, deflate, geneste
+  sequences, tekensets en bestanden zonder header. Pixeldata wordt overgeslagen.
+- `apps/web/src/docModel.ts` brengt deze formaten in één vorm voor boom, details en samenvatting.
+  Leesbare tekst uit een bericht wordt opgebouwd uit een vaste lijst elementen
+  (`components/Narrative.tsx`), nooit als HTML ingevoegd.
+- De FHIR- en DICOM-definities zijn gegenereerd uit de officiële publicaties (vastgelegd met een
+  sha256) en worden net als die van HL7 v2 bij het opstarten geladen. Een bestand openen of slepen
+  (`src/openFile.ts`) leest het in het geheugen van de browser; er is geen upload.
+
 ### Webapp
 
 - React 19, Vite, Tailwind CSS, i18next (Nederlands en Engels), CodeMirror 6 als editor (in een shadow
@@ -136,7 +158,7 @@ het resultaat.
 
 - Het formulier (`src/components/FeedbackButton.tsx`) staat alleen op het publieke adres en stuurt bij
   *Versturen* een `POST` met de tekst en een optioneel e-mailadres naar `/api/feedback`; verder niets.
-- `src/feedback.ts` zoekt eerst in de browser naar patiëntgegevens: stukken HL7 of EDIFACT, BSN
+- `src/feedback.ts` zoekt eerst in de browser naar patiëntgegevens: stukken HL7, EDIFACT, FHIR, CDA of DICOM, BSN
   (11-proef), oude of als geboortedatum benoemde datums, adressen, telefoonnummers, e-mailadressen en
   namen na een aanspreekvorm of "patiënt". Ook persoonsgegevens uit het geopende bericht
   (`originals` van het anonimiseren) tellen mee. Bij een treffer gaat er niets naar buiten. Een

@@ -49,9 +49,27 @@ export interface TreeNode {
   edi?: EdiNodeInfo;
   /** EDIFACT: segment group the segment belongs to, e.g. `2.1 › 5.3` (group 5, 3rd time). */
   group?: string;
+  /** FHIR, CDA and DICOM: what to show in the tree instead of the path. */
+  display?: string;
+  /** FHIR, CDA and DICOM: definition details. */
+  doc?: DocNodeInfo;
   start: number;
   end: number;
   children: TreeNode[];
+}
+
+export interface DocNodeInfo {
+  /** Datatype, or value representation for DICOM. */
+  type?: string;
+  desc?: string;
+  /** What a node with children is about, e.g. the name in a `HumanName`. */
+  summary?: string;
+  /** Facts for the detail pane: key of the label (`doc.row.*`) and text. */
+  rows: [key: string, value: string][];
+  codes?: Record<string, string>;
+  /** Path of the resource a reference points at, in the same input. */
+  target?: string;
+  editable: boolean;
 }
 
 export interface EdiNodeInfo {
