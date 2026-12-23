@@ -16,7 +16,7 @@ Na het mergen naar `main` (pas als CI groen is):
 3. Tag de merge-commit en push de tag: `git tag vx.y.z <merge-sha> && git push origin vx.y.z`.
    De workflow _Release_ maakt dan de GitHub Release met de notities uit `CHANGELOG.md`; de tag moet
    gelijk zijn aan `version` in `apps/web/package.json`.
-4. Controleer dat die workflow slaagt en dat de footer van https://hl7-viewer.imagingexperts.nl de
+4. Controleer dat die workflow slaagt en dat de footer van https://interopviewer.nl de
    nieuwe versie toont.
 
 Alleen documentatie die niet in de site terechtkomt (bv. `docs/`, deze file) hoeft geen release. Vraagt de

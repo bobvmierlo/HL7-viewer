@@ -175,7 +175,7 @@ function layout(site: Site, route: Route, main: string, crumbs: Array<[string, s
 <footer class="border-t border-slate-200 dark:border-slate-800"><div class="mx-auto max-w-7xl space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">
 <p>${esc(t('footer.disclaimer'))}</p><p>${esc(t('footer.sources'))}</p><p>${esc(t('footer.trademark'))}</p>
 <p>${esc(t('footer.visits'))}</p>
-<p>HL7 Viewer v${esc(site.appVersion)} · <a class="underline" href="https://github.com/bobvmierlo/HL7-viewer" rel="noopener noreferrer">${esc(t('footer.source'))}</a> · <a class="underline" href="/licenses.txt">${esc(t('credits.link'))}</a></p>
+<p>Interop Viewer v${esc(site.appVersion)} · <a class="underline" href="https://github.com/bobvmierlo/HL7-viewer" rel="noopener noreferrer">${esc(t('footer.source'))}</a> · <a class="underline" href="/licenses.txt">${esc(t('credits.link'))}</a></p>
 </div></footer></div>`;
 }
 
@@ -445,7 +445,7 @@ function head(
     ${alternates}
     <link rel="alternate" hreflang="x-default" href="${esc(xDefault)}" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="HL7 Viewer" />
+    <meta property="og:site_name" content="Interop Viewer" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${esc(absoluteUrl(path))}" />
@@ -476,7 +476,7 @@ function appData(lang: Lang): unknown[] {
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'HL7 Viewer',
+      name: 'Interop Viewer',
       url: absoluteUrl(homePath(lang)),
       description: t('seo.homeDescription'),
       applicationCategory: 'DeveloperApplication',
@@ -491,7 +491,7 @@ function appData(lang: Lang): unknown[] {
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'HL7 Viewer',
+      name: 'Interop Viewer',
       url: absoluteUrl(homePath(lang)),
       inLanguage: lang,
     },

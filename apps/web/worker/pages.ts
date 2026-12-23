@@ -97,7 +97,7 @@ th:last-child,td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 
 function page(title: string, body: string): string {
   return `<!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title} | HL7 Viewer</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${STYLE}</style></head>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title} | Interop Viewer</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${STYLE}</style></head>
 <body>${body}</body></html>`;
 }
 
@@ -111,7 +111,7 @@ ${problem ? '<p class="bad" id="problem" role="alert">Dit wachtwoord klopt niet.
   const unset = `<p class="bad" role="alert">Er is nog geen wachtwoord ingesteld. Voeg in Cloudflare het secret <code>VISITS_PASSWORD</code> toe.</p>`;
   return page(
     'Inloggen',
-    `<main class="login"><div class="card">${icon(48)}<div><h1>Bezoekers</h1><p class="soft">Alleen voor de beheerder</p></div>${problem === 'unset' ? unset : form}</div><a class="soft" href="/">Naar HL7 Viewer</a></main>`,
+    `<main class="login"><div class="card">${icon(48)}<div><h1>Bezoekers</h1><p class="soft">Alleen voor de beheerder</p></div>${problem === 'unset' ? unset : form}</div><a class="soft" href="/">Naar Interop Viewer</a></main>`,
   );
 }
 
@@ -292,7 +292,7 @@ export function visitsPage(
 
   return page(
     'Bezoekers',
-    `<main class="stats"><header>${icon(40)}<div><h1>Bezoekers</h1><p class="soft">Unieke browsers op <a href="/">HL7 Viewer</a></p></div><form method="post" action="${VISITS_PAGE}"><button name="logout" value="1">Uitloggen</button></form></header>
+    `<main class="stats"><header>${icon(40)}<div><h1>Bezoekers</h1><p class="soft">Unieke browsers op <a href="/">Interop Viewer</a></p></div><form method="post" action="${VISITS_PAGE}"><button name="logout" value="1">Uitloggen</button></form></header>
 <div class="tiles">${tile('Vandaag', nl.format(value(today) ?? 0), `Gisteren: ${known(yesterday)}`)}${tile('Deze maand', nl.format(value(month) ?? 0), `Vorige maand: ${known(lastMonth)}`)}${tile('Gemiddeld per dag', average, full.length ? over : 'Vanaf morgen bekend')}</div>
 ${feedbackList(feedback)}
 ${chart(

@@ -1,6 +1,6 @@
 import { expect, test, type Request } from '@playwright/test';
 
-const SITE = 'https://hl7-viewer.imagingexperts.nl';
+const SITE = 'https://interopviewer.nl';
 
 // The counter only runs on the public address: serve the local build there.
 test.use({ serviceWorkers: 'block' });
@@ -83,4 +83,22 @@ test('other addresses (intranet, preview) are not counted', async ({ page }) => 
   await page.goto('/');
   await expect(page.getByTestId('status')).toContainText(/2\.9/);
   await expect(page.getByTestId('visit-notice')).toHaveCount(0);
+});
+
+test('the old address sends visitors on to the same page', async ({ page, baseURL }) => {
+  const OLD = 'https://hl7-viewer.imagingexperts.nl';
+  const posts: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() !== 'GET') posts.push(r.url());
+  });
+  await page.route(`${OLD}/**`, async (route) => {
+    const url = route.request().url().replace(OLD, baseURL!);
+    await route.fulfill({ response: await route.fetch({ url }) });
+  });
+  await page.goto(`${OLD}/en/reference/segment/PID?v=2.4`);
+  await expect(page).toHaveURL(`${SITE}/en/reference/segment/PID?v=2.4`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Interop Viewer' })).toBeVisible();
+  // Counted once, at the current address.
+  await expect.poll(() => posts).toEqual([`${SITE}/api/visit/month/new.computer.en`]);
+  await page.waitForLoadState('networkidle');
 });

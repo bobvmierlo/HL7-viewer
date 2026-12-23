@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 
-const SITE = 'https://hl7-viewer.imagingexperts.nl';
+const SITE = 'https://interopviewer.nl';
 
 // The form only exists on the public address: serve the local build there.
 test.use({ serviceWorkers: 'block' });

@@ -9,7 +9,9 @@ import type { RefKind } from './referenceModel';
  * version is only added (`?v=2.4`) when someone picks another one in the app.
  */
 
-export const SITE_URL = 'https://hl7-viewer.imagingexperts.nl';
+export const SITE_URL = 'https://interopviewer.nl';
+/** Address the site had before. It is still served, only to send visitors on (see src/moved.ts). */
+export const OLD_SITE_URL = 'https://hl7-viewer.imagingexperts.nl';
 
 export type Lang = 'nl' | 'en';
 export const LANGS: readonly Lang[] = ['nl', 'en'];

@@ -1,7 +1,7 @@
 {
   "app": {
-    "title": "HL7 Viewer",
-    "tagline": "HL7 v2- en EDIFACT-berichten ontleden en valideren, volledig in je browser."
+    "title": "Interop Viewer",
+    "tagline": "Voor HL7 v2- en EDIFACT-berichten: ontleden en valideren, volledig in je browser."
   },
   "privacy": {
     "badge": "100% lokaal",
@@ -63,7 +63,7 @@
   },
   "footer": {
     "disclaimer": "Ontwikkelaarstool, geen medisch hulpmiddel. Aan de validatie kunnen geen rechten worden ontleend.",
-    "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. HL7 Viewer is niet verbonden aan of goedgekeurd door HL7 International.",
+    "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International. Interop Viewer is niet verbonden aan of goedgekeurd door HL7 International.",
     "sources": "Definities: HL7 v2-standaard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Nederlands profiel: implementatiegidsen van Stichting HL7 Nederland. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), aangepast.",
     "language": "Taal",
     "source": "Broncode (open source)",
@@ -427,15 +427,15 @@
     "changedBy": "Aangepast door profiel {{profile}}"
   },
   "seo": {
-    "homeTitle": "HL7 Viewer – HL7 v2- en EDIFACT-berichten online ontleden en valideren",
+    "homeTitle": "Interop Viewer – HL7 v2- en EDIFACT-berichten online ontleden en valideren",
     "homeDescription": "Gratis HL7 v2 viewer en validator: plak een bericht en zie elk segment, veld en subveld met uitleg, fouten en tabelwaarden. Ook EDIFACT (MEDLAB, MEDRAD, MEDSPE). Je bericht blijft in je browser.",
-    "refTitle": "HL7 v2 naslag: berichten, segmenten, datatypes en tabellen | HL7 Viewer",
+    "refTitle": "HL7 v2 naslag: berichten, segmenten, datatypes en tabellen | Interop Viewer",
     "refDescription": "Naslag van de HL7 v2-standaard, versie 2.1 tot en met 2.9: alle berichtstructuren, segmenten, velden, datatypes en tabelwaarden, met de Nederlandse Z-segmenten.",
     "kindTitle": {
-      "message": "HL7 v2-berichten en trigger-events: overzicht | HL7 Viewer",
-      "segment": "HL7 v2-segmenten: overzicht van alle segmenten | HL7 Viewer",
-      "datatype": "HL7 v2-datatypes: overzicht | HL7 Viewer",
-      "table": "HL7 v2-tabellen: overzicht van alle tabellen | HL7 Viewer"
+      "message": "HL7 v2-berichten en trigger-events: overzicht | Interop Viewer",
+      "segment": "HL7 v2-segmenten: overzicht van alle segmenten | Interop Viewer",
+      "datatype": "HL7 v2-datatypes: overzicht | Interop Viewer",
+      "table": "HL7 v2-tabellen: overzicht van alle tabellen | Interop Viewer"
     },
     "kindDescription": {
       "message": "Alle {{count}} HL7 v2-berichtstructuren en trigger-events (ADT, ORM, ORU, SIU, …) met hun segmenten, groepen en cardinaliteit.",
@@ -444,11 +444,11 @@
       "table": "Alle {{count}} HL7 v2-tabellen met hun waarden, zoals 0001 (geslacht), 0003 (event type) en 0203 (identificatietype)."
     },
     "itemTitle": {
-      "message": "{{id}}: {{desc}} – HL7 v2-bericht | HL7 Viewer",
-      "event": "{{id}}: {{desc}} – HL7 v2 trigger-event | HL7 Viewer",
-      "segment": "HL7 {{id}}-segment: {{desc}} – velden en datatypes | HL7 Viewer",
-      "datatype": "HL7 datatype {{id}}: {{desc}} – componenten | HL7 Viewer",
-      "table": "HL7 tabel {{id}}: {{desc}} – alle waarden | HL7 Viewer"
+      "message": "{{id}}: {{desc}} – HL7 v2-bericht | Interop Viewer",
+      "event": "{{id}}: {{desc}} – HL7 v2 trigger-event | Interop Viewer",
+      "segment": "HL7 {{id}}-segment: {{desc}} – velden en datatypes | Interop Viewer",
+      "datatype": "HL7 datatype {{id}}: {{desc}} – componenten | Interop Viewer",
+      "table": "HL7 tabel {{id}}: {{desc}} – alle waarden | Interop Viewer"
     },
     "itemDescription": {
       "message": "Structuur van HL7 v2-bericht {{id}} ({{desc}}): alle segmenten en groepen met cardinaliteit. HL7 v{{version}}; ook in andere versies te bekijken.",
@@ -466,7 +466,7 @@
     "components": "Componenten",
     "values": "Waarden",
     "structure": "Structuur",
-    "openInViewer": "Interactief bekijken en zelf een bericht ontleden in de HL7 Viewer",
+    "openInViewer": "Interactief bekijken en zelf een bericht ontleden in Interop Viewer",
     "intro": {
       "message": "Berichtstructuur {{id}} uit de HL7 v2-standaard: welke segmenten en groepen het bericht bevat, in welke volgorde en hoe vaak.",
       "event": "Trigger-event {{id}} gebruikt de berichtstructuur {{alias}}.",
@@ -476,9 +476,9 @@
     }
   },
   "about": {
-    "heading": "Over HL7 Viewer",
-    "intro": "HL7 Viewer is een gratis online tool om HL7 v2-berichten (zoals ADT, ORM, ORU, OML, SIU en MDM) en Nederlandse EDIFACT-zorgberichten te lezen, te begrijpen en te controleren.",
-    "featuresHeading": "Waarom HL7 Viewer?",
+    "heading": "Over Interop Viewer",
+    "intro": "Interop Viewer is een gratis online tool om HL7 v2-berichten (zoals ADT, ORM, ORU, OML, SIU en MDM) en Nederlandse EDIFACT-zorgberichten te lezen, te begrijpen en te controleren.",
+    "featuresHeading": "Waarom Interop Viewer?",
     "features": {
       "private": {
         "title": "100% privé",
@@ -535,7 +535,7 @@
     },
     "software": {
       "title": "Software",
-      "text": "HL7 Viewer is open source onder de Apache License 2.0 en gebouwd met open-sourcepakketten zoals React, CodeMirror en i18next. De volledige lijst met licentieteksten staat hieronder."
+      "text": "Interop Viewer is open source onder de Apache License 2.0 en gebouwd met open-sourcepakketten zoals React, CodeMirror en i18next. De volledige lijst met licentieteksten staat hieronder."
     }
   },
   "feedback": {

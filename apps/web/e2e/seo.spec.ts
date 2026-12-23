@@ -16,22 +16,20 @@ test.describe('without JavaScript', () => {
   test('the home pages carry the about text in their language', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
-    await expect(page.getByRole('heading', { name: 'Over HL7 Viewer' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Over Interop Viewer' })).toBeVisible();
     await page.goto('/en/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { name: 'About HL7 Viewer' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'About Interop Viewer' })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://hl7-viewer.imagingexperts.nl/en/',
+      'https://interopviewer.nl/en/',
     );
   });
 });
 
 test('robots.txt and sitemap.xml are served', async ({ request }) => {
   const robots = await request.get('/robots.txt');
-  expect(await robots.text()).toContain(
-    'Sitemap: https://hl7-viewer.imagingexperts.nl/sitemap.xml',
-  );
+  expect(await robots.text()).toContain('Sitemap: https://interopviewer.nl/sitemap.xml');
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain('/en/reference/segment/PID</loc>');
@@ -66,7 +64,7 @@ test('the app opens at a reference address and keeps the address bar in step', a
   // Leaving the reference goes back to the viewer address.
   await page.getByTestId('mode-inspect').click();
   await expect(page).toHaveURL(/\/en\/$/);
-  await expect(page.getByTestId('about')).toContainText('About HL7 Viewer');
+  await expect(page.getByTestId('about')).toContainText('About Interop Viewer');
 });
 
 test('a definition only in newer versions opens in that version', async ({ page }) => {

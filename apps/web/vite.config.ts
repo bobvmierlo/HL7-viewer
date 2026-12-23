@@ -54,7 +54,7 @@ function offlineHtml(): Plugin {
         '<meta charset="UTF-8" />',
         `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`,
       );
-      writeFileSync(join(dir, 'hl7-viewer-offline.html'), html);
+      writeFileSync(join(dir, 'interop-viewer-offline.html'), html);
       rmSync(join(dir, 'index.html'));
     },
   };
@@ -131,8 +131,8 @@ export default defineConfig(({ mode }) => ({
         injectRegister: false,
         includeAssets: ['icon.svg'],
         manifest: {
-          name: 'HL7 Viewer',
-          short_name: 'HL7 Viewer',
+          name: 'Interop Viewer',
+          short_name: 'Interop Viewer',
           description:
             'HL7 v2- en EDIFACT-berichten ontleden en valideren, volledig in je browser.',
           lang: 'nl',

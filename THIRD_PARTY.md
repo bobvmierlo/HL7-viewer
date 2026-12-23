@@ -1,6 +1,6 @@
 # Third-party content
 
-HL7 Viewer (Apache License 2.0) contains definitions derived from the sources below, and the
+Interop Viewer (Apache License 2.0) contains definitions derived from the sources below, and the
 open-source packages listed with their licences in the "Software" section.
 
 ## HL7 v2 definitions
@@ -73,5 +73,5 @@ UNE) follow ISO 9735.
 
 ## Trademarks
 
-HL7® and FHIR® are registered trademarks of Health Level Seven International. HL7 Viewer is not
+HL7® and FHIR® are registered trademarks of Health Level Seven International. Interop Viewer is not
 affiliated with or endorsed by Health Level Seven International.

@@ -69,10 +69,10 @@ describe('prerender', () => {
     expect(html).toContain('<html lang="nl">');
     expect(html).toContain('<title>HL7 PID-segment: Patient Identification');
     expect(html).toContain(
-      '<link rel="canonical" href="https://hl7-viewer.imagingexperts.nl/naslag/segment/PID" />',
+      '<link rel="canonical" href="https://interopviewer.nl/naslag/segment/PID" />',
     );
     expect(html).toContain(
-      'hreflang="en" href="https://hl7-viewer.imagingexperts.nl/en/reference/segment/PID"',
+      'hreflang="en" href="https://interopviewer.nl/en/reference/segment/PID"',
     );
     expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('<tr id="PID-3">');
@@ -129,7 +129,7 @@ describe('prerender', () => {
   it('lists every indexable page with its alternates in the sitemap', () => {
     const xml = sitemap(pages);
     expect(xml.match(/<url>/g)).toHaveLength(pages.filter((p) => p.index).length);
-    expect(xml).toContain('<loc>https://hl7-viewer.imagingexperts.nl/naslag/tabel/0203</loc>');
+    expect(xml).toContain('<loc>https://interopviewer.nl/naslag/tabel/0203</loc>');
   });
 
   it('keeps definitions of the Dutch profile out of search engines', () => {

@@ -2,6 +2,16 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.11.1] - 2026-12-23
+
+### Gewijzigd
+
+- **HL7 Viewer heet nu Interop Viewer** en staat op <https://interopviewer.nl>. De ondertitel noemt waar
+  hij voor is: HL7 v2- en EDIFACT-berichten. Het oude adres stuurt door naar dezelfde pagina.
+- Voorkeuren en eigen profielen staan per adres in de browser en gaan niet mee; importeer eigen
+  profielen op het nieuwe adres opnieuw.
+- De bestanden bij een release heten `interop-viewer-…`.
+
 ## [0.11.0] - 2026-12-23
 
 ### Toegevoegd
@@ -298,6 +308,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.11.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.1
 [0.11.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.0
 [0.10.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.1
 [0.10.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.0

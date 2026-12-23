@@ -3,16 +3,23 @@ import { createRoot } from 'react-dom/client';
 import './i18n';
 import './index.css';
 import { App } from './App';
+import { movedTo } from './moved';
 import { registerServiceWorker } from './sw-register';
 import { initTheme } from './theme';
 import { countVisit } from './visit';
 
-initTheme();
-registerServiceWorker();
-void countVisit();
+const moved = movedTo(window.location, navigator.onLine);
+if (moved) window.location.replace(moved);
+else start();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+function start() {
+  initTheme();
+  registerServiceWorker();
+  void countVisit();
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
