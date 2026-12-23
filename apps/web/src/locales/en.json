@@ -67,7 +67,7 @@
     "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted.",
     "language": "Language",
     "source": "Source code (open source)",
-    "visits": "Anonymous visit count: at most once a day, your browser reports that this site was opened, without cookies, identifiers or message content. We only store totals per day and month. This request is not included in the indicator at the top."
+    "visits": "We keep general, anonymous statistics about the use of this site, without any content from your messages."
   },
   "summary": {
     "messageType": "Message type",

@@ -1,5 +1,5 @@
 /** The owner's pages (login and visitor numbers): plain HTML and CSS, without any script. */
-import { VISITS_PAGE } from '../src/visitPaths';
+import { FEATURES, VISITS_PAGE, type Feature } from '../src/visitPaths';
 
 export interface Count {
   /** `YYYY-MM-DD` or `YYYY-MM`. */
@@ -7,12 +7,34 @@ export interface Count {
   visitors: number;
 }
 
+export interface Totals {
+  counts: Count[];
+  /** Per month (`YYYY-MM`): a trait or function from visitPaths.ts, or `country-NL`. */
+  tags: Array<{ month: string; tag: string; visitors: number }>;
+}
+
+const FEATURE_NAMES: Record<Feature, string> = {
+  hl7: 'HL7 v2-bericht bekijken',
+  edifact: 'EDIFACT-bericht bekijken',
+  example: 'Voorbeeld laden',
+  grid: 'Tabelweergave',
+  search: 'Zoeken in bericht',
+  edit: 'Waarde bewerken',
+  anonymise: 'Anonimiseren',
+  ack: 'ACK maken',
+  json: 'Export naar JSON',
+  xml: 'Export naar XML',
+  compare: 'Vergelijken',
+  reference: 'Naslag',
+  profile: 'Profiel kiezen of importeren',
+};
+
 const STYLE = `
 :root{color-scheme:light dark;--page:#f8fafc;--card:#fff;--ink:#0f172a;--soft:#475569;--line:#e2e8f0;--field:#94a3b8;--accent:#0f766e;--bar:#0d9488;--bad:#b91c1c}
 @media(prefers-color-scheme:dark){:root{--page:#020617;--card:#0f172a;--ink:#f1f5f9;--soft:#94a3b8;--line:#1e293b;--field:#64748b;--accent:#5eead4;--bar:#14a08f;--bad:#fca5a5}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-h1,h2,p{margin:0}h1{font-size:1.5rem;line-height:1.25}h2{font-size:1rem}
+h1,h2,h3,p{margin:0}h1{font-size:1.5rem;line-height:1.25}h2,h3{font-size:1rem}
 a{color:var(--accent)}
 .soft{color:var(--soft);font-size:.875rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.25rem}
@@ -44,6 +66,13 @@ header{display:flex;align-items:center;gap:.75rem}header div{flex:1}
 .names{display:flex;margin:.375rem 0 0 2.5rem;height:1.25rem;color:var(--soft);font-size:.75rem}
 .names span{flex:1;min-width:0;display:flex;justify-content:center;white-space:nowrap}
 @media(max-width:36rem){.names.many span:nth-child(even){visibility:hidden}.tile{padding:.75rem 1.25rem}}
+.month{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;margin-top:1rem}.month h2{font-size:1.25rem;flex:1}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;align-items:start}
+.parts .card:first-child{grid-row:span 2}
+.parts .card,.rows{display:grid;gap:.75rem}.rows{margin:0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:1fr auto;gap:.125rem .75rem;font-size:.875rem}
+.rows b{font-weight:600;font-variant-numeric:tabular-nums}
+.rows i{grid-column:1/-1;height:8px;min-width:4px;background:var(--bar);border-radius:0 4px 4px 0}
 summary{cursor:pointer;font-weight:600}
 .tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:2rem;margin-top:1rem;align-items:start}
 table{border-collapse:collapse;width:100%;font-size:.875rem}
@@ -143,7 +172,51 @@ function table(caption: string, rows: Array<[string, number]>): string {
   return `<table><caption>${caption}</caption><thead><tr><th scope="col">Periode</th><th scope="col">Bezoekers</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
-export function visitsPage(counts: Count[], now: Date): string {
+const countries = new Intl.DisplayNames('nl', { type: 'region' });
+
+/** Bars from high to low, each with its number; with `whole` also the share of it. */
+function parts(title: string, note: string, rows: Array<[string, number]>, whole?: number): string {
+  const sorted = rows.filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const top = sorted[0]?.[1] ?? 1;
+  const items = sorted.map(([name, n]) => {
+    const share = whole ? ` (${Math.round((n / whole) * 100)}%)` : '';
+    return `<li><span>${name}</span><span><b>${nl.format(n)}</b>${share}</span><i style="width:${(n / top) * 100}%"></i></li>`;
+  });
+  const list = items.length
+    ? `<ul class="rows">${items.join('')}</ul>`
+    : '<p class="soft">Nog geen gegevens.</p>';
+  return `<section class="card"><div><h3>${title}</h3><p class="soft">${note}</p></div>${list}</section>`;
+}
+
+/** What is known about the visitors of one month. */
+function monthDetails(tags: Totals['tags'], month: string, months: string[], total: number) {
+  const n = new Map(tags.filter((t) => t.month === month).map((t) => [t.tag, t.visitors]));
+  const split = (title: string, names: Record<string, string>) => {
+    const rows = Object.entries(names).map(([tag, name]): [string, number] => [
+      name,
+      n.get(tag) ?? 0,
+    ]);
+    const sum = rows.reduce((a, [, x]) => a + x, 0);
+    return parts(title, `Bekend van ${nl.format(sum)} van de ${visitors(total)}`, rows, sum);
+  };
+  const country = Object.fromEntries(
+    [...n.keys()]
+      .filter((t) => t.startsWith('country-'))
+      .map((t) => [t, countries.of(t.slice(8)) ?? t.slice(8)]),
+  );
+  const at = months.indexOf(month);
+  const go = (to: string | undefined, text: string) =>
+    to ? `<a href="${VISITS_PAGE}?maand=${to}#maand">${text} ${monthLong(to)}</a>` : '';
+  return `<div class="month" id="maand"><h2>Bezoekers in ${monthLong(month)}</h2>${go(months[at + 1], 'Naar')}${go(months[at - 1], 'Naar')}</div>
+<div class="parts">${parts(
+    'Gebruikte functies',
+    'Aantal browsers per functie. Wordt pas bij een volgend bezoek op een andere dag gemeld, dus wie één keer komt, ontbreekt hier.',
+    FEATURES.map((f) => [FEATURE_NAMES[f], n.get(f) ?? 0]),
+  )}${split('Nieuw of terugkerend', { new: 'Nieuw', returning: 'Terugkerend' })}${split('Land', country)}${split('Apparaat', { computer: 'Computer', touch: 'Telefoon of tablet' })}${split('Taal van de site', { nl: 'Nederlands', en: 'Engels' })}</div>`;
+}
+
+/** `chosen`: the month to show details of, from the address; the current month by default. */
+export function visitsPage({ counts, tags }: Totals, now: Date, chosen: string | null): string {
   const byPeriod = new Map(counts.map((c) => [c.period, c.visitors]));
   const first = counts
     .map((c) => c.period)
@@ -161,6 +234,12 @@ export function visitsPage(counts: Count[], now: Date): string {
   const months = lastPeriods('month', 12, now);
   const [today, yesterday] = [days[30]!, days[29]!];
   const [month, lastMonth] = [months[11]!, months[10]!];
+
+  // Newest first; only months that exist can be chosen.
+  const counted = [
+    ...new Set([month, ...counts.map((c) => c.period).filter((p) => p.length === 7)]),
+  ].sort((a, b) => (a < b ? 1 : -1));
+  const shown = counted.find((m) => m === chosen) ?? month;
 
   // Today is not over yet, so it does not belong in the average.
   const full = days
@@ -191,7 +270,8 @@ ${chart(
   'Laatste 12 maanden; deze maand loopt nog',
   months.map((m) => ({ name: monthShort(m), long: monthLong(m), value: value(m) })),
 )}
+${monthDetails(tags, shown, counted, value(shown) ?? 0)}
 <details class="card"><summary>Alle cijfers</summary><div class="tables">${table('Per maand', list(7, monthLong, 1200))}${table('Per dag (laatste 90)', list(10, dayLong, 90))}</div></details>
-<p class="soft">Een browser telt één keer per dag en één keer per maand mee. Een maand is dus geen optelsom van de dagen. Dagen lopen van 0:00 tot 24:00 uur UTC. Alleen deze totalen worden bewaard.</p></main>`,
+<p class="soft">Een browser telt één keer per dag en één keer per maand mee. Een maand is dus geen optelsom van de dagen. Dagen lopen van 0:00 tot 24:00 uur UTC. Alleen losse totalen worden bewaard: welk land bij welke functie hoort, is niet te zien.</p></main>`,
   );
 }

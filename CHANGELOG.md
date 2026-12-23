@@ -2,6 +2,21 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.10.0] - 2026-12-23
+
+### Toegevoegd
+
+- **Meer inzicht voor de beheerder.** De bezoekerspagina toont per maand ook nieuwe en terugkerende
+  browsers, land, computer of mobiel, taal en welke functies zijn gebruikt. Het zijn losse totalen,
+  zonder onderling verband.
+
+### Gewijzigd
+
+- De anonieme bezoektelling meldt daarvoor hooguit één keer per dag iets meer, alleen met woorden uit
+  een vaste lijst. Gebruikte functies onthoudt de browser zelf en meldt hij pas bij een bezoek op een
+  andere dag: werken met een bericht geeft nog steeds geen netwerkverkeer. De
+  tekst in de footer is korter en algemener.
+
 ## [0.9.0] - 2026-12-22
 
 ### Gewijzigd
@@ -258,6 +273,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.10.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.10.0
 [0.9.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.9.0
 [0.8.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.8.1
 [0.8.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.8.0

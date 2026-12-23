@@ -118,13 +118,18 @@ het resultaat.
 - De browser bewaart de datum van de laatste telling in `localStorage` (`src/visit.ts`) en stuurt
   hooguit één keer per dag een lege `POST` naar `/api/visit/day`, of `/api/visit/month` als het ook het
   eerste bezoek van de maand is. Zo telt de server unieke browsers zonder iemand te herkennen.
-- De Worker (`worker/index.ts`) verhoogt per dag en maand één getal in een Durable Object (SQLite). De
+- Achter dat adres kunnen woorden uit een vaste lijst staan (`src/visitPaths.ts`): eens per maand
+  nieuw/terugkerend, computer/mobiel en taal, en welke functies zijn gebruikt. Gebruikte functies
+  onthoudt de browser zelf (`trackUse`) en gaan pas mee met de telling op een andere dag, zodat werken
+  met een bericht nooit verkeer geeft. Een adres met iets anders weigert de Worker.
+- De Worker (`worker/index.ts`) verhoogt losse totalen in een Durable Object (SQLite): per dag, per
+  maand, en per maand voor elk woord en land (van Cloudflare), zonder onderling verband. De
   inhoud van een telverzoek wordt niet gelezen, bots worden overgeslagen en Worker-logs staan uit.
   `/bezoekers` toont de totalen, alleen met het wachtwoord van de beheerder (`worker/pages.ts`, zonder
   scripts). De login is een ondertekende cookie die alleen voor `/bezoekers` geldt (`worker/session.ts`);
   bezoekers van de site krijgen geen cookie. Al het andere blijft statisch.
 - Alleen het publieke adres (`SITE_URL`) telt; de offline versie, intranetkopieën en previews niet.
-- De netwerkindicator slaat precies deze twee adressen over; de footer benoemt dat.
+- De netwerkindicator slaat alleen deze adressen over; de footer benoemt dat.
 
 ### Builds
 

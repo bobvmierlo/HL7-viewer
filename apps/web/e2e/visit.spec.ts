@@ -21,7 +21,9 @@ test('a visit is counted once, without any data, and stays out of the badge', as
 
   await page.goto(`${SITE}/`);
   await expect(page.getByTestId('status')).toContainText(/2\.9/);
-  await expect.poll(() => posts.map((r) => r.url())).toEqual([`${SITE}/api/visit/month`]);
+  await expect
+    .poll(() => posts.map((r) => r.url()))
+    .toEqual([`${SITE}/api/visit/month/new.computer.nl`]);
   expect(posts[0]!.postData()).toBeNull();
   expect((await posts[0]!.allHeaders())['cookie']).toBeUndefined();
   await expect(page.getByTestId('visit-notice')).toBeVisible();
@@ -37,6 +39,44 @@ test('a visit is counted once, without any data, and stays out of the badge', as
   await expect(page.getByTestId('status')).toContainText(/2\.9/);
   await page.waitForLoadState('networkidle');
   expect(posts).toEqual([]);
+});
+
+test('used functions are told on a next day, not while working with a message', async ({
+  page,
+}) => {
+  const posts: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() !== 'GET') posts.push(new URL(r.url()).pathname);
+  });
+  await page.goto(`${SITE}/`);
+  await expect(page.getByTestId('status')).toContainText(/2\.9/);
+  await expect.poll(() => posts.length).toBe(1);
+
+  await page.getByTestId('hl7-input').fill('MSH|^~\\&|HIS|ZKH|LAB|ZKH|20261209||ADT^A04|1|P|2.5.1');
+  await page.getByTestId('tool-ack').click();
+  await page.getByTestId('mode-compare').click();
+  await page.waitForTimeout(500);
+  expect(posts).toHaveLength(1);
+  await expect(page.getByTestId('network-indicator')).toHaveAttribute('data-count', '0');
+  const stored = await page.evaluate(() => localStorage.getItem('hl7viewer.usage'));
+  expect(JSON.parse(stored!).pending).toEqual(['hl7', 'ack', 'compare']);
+
+  // Another day in the same month.
+  const nextDay = () =>
+    page.evaluate(() => {
+      const month = new Date().toISOString().slice(0, 8);
+      localStorage.setItem('hl7viewer.lastVisit', `${month}00`);
+    });
+  await nextDay();
+  await page.reload();
+  await expect.poll(() => posts.at(-1)).toBe('/api/visit/day/hl7.ack.compare');
+  // Told once a month.
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('hl7viewer.usage')))
+    .toContain('"pending":[]');
+  await nextDay();
+  await page.reload();
+  await expect.poll(() => posts.at(-1)).toBe('/api/visit/day');
 });
 
 test('other addresses (intranet, preview) are not counted', async ({ page }) => {
