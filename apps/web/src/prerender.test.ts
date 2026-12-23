@@ -1,5 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { preloadAll, type Reference } from '@hl7-viewer/hl7v2-defs';
+import { loadDicomDictionary } from '@hl7-viewer/dicom';
+import { loadFhirDefinitions } from '@hl7-viewer/fhir';
+import type { DocDefinitions } from './docReference';
 import { buildPages, fileFor, fill, sitemap, translator, type Page } from './prerender';
 import { canonicalVersion, refRouteOf } from './referenceModel';
 import nl from './locales/nl.json';
@@ -15,12 +18,14 @@ const TEMPLATE = `<!doctype html>
 </html>`;
 
 let reference: Reference;
+let docs: DocDefinitions;
 let pages: Page[];
 const byPath = (file: string) => pages.find((p) => p.file === file)!.html;
 
 beforeAll(async () => {
   reference = await preloadAll();
-  pages = buildPages(reference, TEMPLATE, '9.9.9');
+  docs = { fhir: await loadFhirDefinitions(), dicom: await loadDicomDictionary() };
+  pages = buildPages(reference, docs, TEMPLATE, '9.9.9');
 });
 
 function keys(o: object, prefix = ''): string[] {
@@ -62,6 +67,28 @@ describe('prerender', () => {
     ]) {
       expect(files, file).toContain(file);
     }
+  });
+
+  it('writes the FHIR and DICOM reference, with links that all have a page', () => {
+    const patient = byPath('naslag/fhir/resource/Patient.html');
+    expect(patient).toContain('<title>FHIR Patient: elementen en datatypes (R4)');
+    expect(patient).toContain('<tr id="Patient.contact.name">');
+    expect(patient).toContain('href="/naslag/fhir/datatype/HumanName"');
+    expect(patient).toContain('href="/naslag/fhir/codelijst/administrative-gender"');
+    expect(byPath('en/reference/fhir/code-list/administrative-gender.html')).toContain(
+      'href="/en/reference/fhir/resource/Patient"',
+    );
+    expect(byPath('naslag/dicom.html')).toContain('(0010,0010)');
+    expect(byPath('en/reference/dicom/uid.html')).toContain('CT Image Storage');
+    const files = new Set(pages.map((p) => p.file));
+    const missing = new Set<string>();
+    for (const p of pages) {
+      if (!p.route.doc) continue;
+      for (const [, href] of p.html.matchAll(/href="(\/(?:naslag|en\/reference)[^"#?]*)/g)) {
+        if (!files.has(`${href!.slice(1)}.html`)) missing.add(href!);
+      }
+    }
+    expect([...missing]).toEqual([]);
   });
 
   it('gives a definition page its own head, content and links', () => {

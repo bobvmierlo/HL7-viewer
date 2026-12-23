@@ -1,3 +1,4 @@
+import { DOC_KINDS, standardOf, type DocKind, type DocRef, type DocStandard } from './docReference';
 import type { RefKind } from './referenceModel';
 
 /**
@@ -26,6 +27,11 @@ export const KIND_SLUGS: Record<Lang, Record<RefKind, string>> = {
 
 export const REF_KINDS: readonly RefKind[] = ['message', 'segment', 'datatype', 'table'];
 
+const DOC_SLUGS: Record<Lang, Record<DocKind, string>> = {
+  nl: { resource: 'resource', type: 'datatype', code: 'codelijst', tag: 'tag', uid: 'uid' },
+  en: { resource: 'resource', type: 'datatype', code: 'code-list', tag: 'tag', uid: 'uid' },
+};
+
 export interface RefRoute {
   /** Absent: the overview of the whole reference. */
   kind?: RefKind;
@@ -38,6 +44,8 @@ export interface Route {
   lang: Lang;
   /** Absent: the viewer itself (home). */
   ref?: RefRoute;
+  /** The reference of FHIR or DICOM, instead of `ref`. */
+  doc?: DocRef;
 }
 
 export function homePath(lang: Lang): string {
@@ -54,7 +62,24 @@ export function refPath(lang: Lang, ref: RefRoute = {}): string {
   return ref.version ? `${path}?v=${encodeURIComponent(ref.version)}` : path;
 }
 
+/** `/naslag/fhir` (its first list), `/naslag/fhir/codelijst`, `/naslag/dicom/tag/00100010`. */
+function docPath(lang: Lang, { kind, id }: DocRef): string {
+  const standard = standardOf(kind);
+  const path = `${BASE[lang]}/${standard}`;
+  if (id) return `${path}/${DOC_SLUGS[lang][kind]}/${encodeURIComponent(id)}`;
+  return kind === DOC_KINDS[standard][0] ? path : `${path}/${DOC_SLUGS[lang][kind]}`;
+}
+
+function decode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text; // the reference then says it is not defined
+  }
+}
+
 export function routePath(route: Route): string {
+  if (route.doc) return docPath(route.lang, route.doc);
   return route.ref ? refPath(route.lang, route.ref) : homePath(route.lang);
 }
 
@@ -64,20 +89,22 @@ export function parseRoute(pathname: string, search = ''): Route {
   const lang: Lang = path === '/en' || path.startsWith('/en/') ? 'en' : 'nl';
   const base = BASE[lang];
   if (path !== base && !path.startsWith(base + '/')) return { lang };
-  const [slug, rawId] = path.slice(base.length + 1).split('/');
+  const parts = path.slice(base.length + 1).split('/');
+  const [slug, rawId] = parts;
+  if (slug === 'fhir' || slug === 'dicom') {
+    const standard: DocStandard = slug;
+    const kinds = DOC_KINDS[standard];
+    const kind = kinds.find((k) => DOC_SLUGS[lang][k] === parts[1]?.toLowerCase());
+    if (!kind) return { lang, doc: { kind: kinds[0]! } };
+    return { lang, doc: { kind, ...(parts[2] ? { id: decode(parts[2]) } : {}) } };
+  }
   const ref: RefRoute = {};
   if (slug) {
     const kind = REF_KINDS.find((k) => KIND_SLUGS[lang][k] === slug.toLowerCase());
     if (!kind) return { lang, ref: {} };
     ref.kind = kind;
     if (rawId) {
-      let id = rawId;
-      try {
-        id = decodeURIComponent(rawId);
-      } catch {
-        // Keep the raw text; the reference then says it is not defined.
-      }
-      ref.id = id;
+      ref.id = decode(rawId);
     }
   }
   const version = new URLSearchParams(search).get('v');

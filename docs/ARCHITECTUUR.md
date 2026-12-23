@@ -127,11 +127,13 @@ het resultaat.
 
 - De naslag heeft per definitie een eigen adres: `/naslag/{bericht|segment|datatype|tabel}/ID`, Engels
   onder `/en/reference/{message|segment|datatype|table}/ID`; een andere versie dan de standaard als
-  `?v=2.4`. De app houdt de adresbalk bij met `history.pushState`.
+  `?v=2.4`. FHIR en DICOM staan onder `/naslag/fhir/{resource|datatype|codelijst}/ID` en
+  `/naslag/dicom/{tag|uid}/ID` (`src/docReference.ts`). De app houdt de adresbalk bij met `history.pushState`.
 - Tijdens de build schrijft `src/prerender.ts` een statische HTML-pagina per adres (titel,
   beschrijving, canonical, `hreflang`, JSON-LD) plus `sitemap.xml`, voor zoekmachines en bezoekers
   zonder JavaScript. Daarna neemt de app het over. Definities die alleen het Nederlandse profiel
-  toevoegt, krijgen wel een pagina maar `noindex` en staan niet in de sitemap.
+  toevoegt, krijgen wel een pagina maar `noindex` en staan niet in de sitemap. DICOM-tags en -UID's
+  hebben alleen een lijstpagina; hun eigen adres opent in de app.
 - Cloudflare serveert `naslag/segment/PID.html` op `/naslag/segment/PID` (`auto-trailing-slash`);
   onbekende adressen vallen terug op de app, behalve onder `/assets/`: daar geeft de Worker een 404 die
   niet wordt gecachet.

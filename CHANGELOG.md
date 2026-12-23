@@ -2,6 +2,22 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.13.0] - 2026-12-23
+
+### Toegevoegd
+
+- **Naslag van FHIR R4**: alle resources, datatypes en codelijsten, met per element het aantal, het
+  datatype en de omschrijving, en waar een datatype of codelijst wordt gebruikt.
+- **Naslag van DICOM**: alle tags (VR, VM, naam, wel of niet vervallen) en geregistreerde UID's, met zoeken
+  op tag, UID of naam.
+- Vanuit een element van een FHIR-bericht of DICOM-bestand open je de definitie in de naslag. Elke
+  definitie heeft een eigen adres, zoals `/naslag/fhir/resource/Patient`.
+
+### Hersteld
+
+- De release-workflow bouwt de offline versie vóór de tests die haar openen; daardoor mislukte hij bij
+  v0.12.0.
+
 ## [0.12.0] - 2026-12-23
 
 ### Toegevoegd
@@ -344,6 +360,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.13.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.13.0
 [0.12.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.12.0
 [0.11.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.2
 [0.11.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.1

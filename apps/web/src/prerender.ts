@@ -13,6 +13,8 @@ import {
   type StructureNode,
 } from '@hl7-viewer/hl7v2-defs';
 import { applyProfiles, NL_BASE } from '@hl7-viewer/hl7v2-profiles';
+import { loadDicomDictionary } from '@hl7-viewer/dicom';
+import { loadFhirDefinitions } from '@hl7-viewer/fhir';
 import nl from './locales/nl.json';
 import en from './locales/en.json';
 import {
@@ -27,6 +29,19 @@ import {
   type RefEntry,
   type RefKind,
 } from './referenceModel';
+import {
+  DOC_KINDS,
+  docEntries,
+  docUsages,
+  elementsOf,
+  partsOf,
+  splitType,
+  typeRef,
+  type DocDefinitions,
+  type DocKind,
+  type DocRef,
+  type DocStandard,
+} from './docReference';
 import {
   absoluteUrl,
   homePath,
@@ -99,6 +114,7 @@ const td = 'border-b border-slate-100 px-2 py-0.5 align-top dark:border-slate-80
 
 interface Site {
   reference: Reference;
+  docs: DocDefinitions;
   /** The standard plus the Dutch profile: only used for definitions the profile adds. */
   withNl: Reference;
   /** Profile-only definitions: `segment:ZCO`, `table:9999`. */
@@ -126,7 +142,7 @@ function unionEntries(reference: Reference, kind: RefKind, extra: RefEntry[]): R
   return [...seen.values()].sort((x, y) => x.id.localeCompare(y.id));
 }
 
-function siteFor(reference: Reference, appVersion: string): Site {
+function siteFor(reference: Reference, docs: DocDefinitions, appVersion: string): Site {
   const withNl = applyProfiles(reference, [NL_BASE]);
   const nlOnly = new Set<string>();
   const nlSegments: RefEntry[] = Object.entries(NL_BASE.segments ?? {})
@@ -150,7 +166,7 @@ function siteFor(reference: Reference, appVersion: string): Site {
   const listed = Object.fromEntries(
     REF_KINDS.map((kind) => [kind, lists[kind].filter((e) => !nlOnly.has(`${kind}:${e.id}`))]),
   ) as Record<RefKind, RefEntry[]>;
-  return { reference, withNl, nlOnly, lists, listed, appVersion };
+  return { reference, docs, withNl, nlOnly, lists, listed, appVersion };
 }
 
 /** Header, content and footer of a static page. */
@@ -206,6 +222,93 @@ function homeMain(lang: Lang): string {
   return `<h1 class="text-2xl font-bold">${esc(t('seo.homeTitle'))}</h1><p>${esc(t('app.tagline'))}</p>${aboutHtml(lang)}`;
 }
 
+const STANDARDS: readonly DocStandard[] = ['fhir', 'dicom'];
+
+function docLink(lang: Lang, doc: DocRef, text: string, cls = code): string {
+  return `<a class="${cls}" href="${esc(routePath({ lang, doc }))}">${esc(text)}</a>`;
+}
+
+/** A list of FHIR or DICOM; only FHIR definitions have a static page of their own to link to. */
+function docKindMain(site: Site, lang: Lang, kind: DocKind): string {
+  const t = translator(lang);
+  const own = hasPages(kind);
+  const all = docEntries(site.docs, kind);
+  const rows = all
+    .filter((e) => kind !== 'tag' || !site.docs.dicom.tags[e.id]![3])
+    .map(
+      (e) =>
+        `<tr><td>${own ? docLink(lang, { kind, id: e.id }, e.label) : esc(e.label)}</td><td>${esc(e.desc)}</td></tr>`,
+    )
+    .join('');
+  return `<h1 class="text-2xl font-bold">${esc(t(`seo.doc.kindTitle.${kind}`).split(' | ')[0]!)}</h1>
+<p>${esc(t(`seo.doc.kindDescription.${kind}`, { count: all.length }))}</p>
+<table class="text-sm"><thead><tr><th class="${th}">${esc(t('ref.col.code'))}</th><th class="${th}">${esc(t('ref.col.desc'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** Thousands of tags and identifiers with one line each: they are in the list and in the app. */
+const hasPages = (kind: DocKind) => kind !== 'tag' && kind !== 'uid';
+
+function docItemMain(site: Site, lang: Lang, kind: DocKind, id: string): string {
+  const t = translator(lang);
+  const { fhir } = site.docs;
+  const typeLink = (type: string) => {
+    const ref = typeRef(fhir, type);
+    return ref ? docLink(lang, ref, type) : esc(type);
+  };
+  const head = (...cols: string[]) =>
+    `<thead><tr>${cols.map((c) => `<th class="${th}">${esc(t(c))}</th>`).join('')}</tr></thead>`;
+  const table = (type: string) => {
+    const rows = elementsOf(fhir, type)
+      .map((el) => {
+        const types = el.types
+          .map((x) => {
+            const { name, targets } = splitType(x);
+            return targets.length
+              ? `${typeLink(name)}(${targets.map(typeLink).join(' | ')})`
+              : typeLink(name);
+          })
+          .join(' | ');
+        const codes = el.codeList
+          ? ` (${docLink(lang, { kind: 'code', id: el.codeList }, el.codeList)})`
+          : '';
+        const path = `${type}.${el.name}`;
+        return `<tr id="${esc(path)}"><td class="${td} font-mono">${esc(path)}</td><td class="${td}">${el.min}..${el.max || '*'}</td><td class="${td}">${types}</td><td class="${td}">${esc(el.desc)}${codes}</td></tr>`;
+      })
+      .join('');
+    return `<div class="overflow-x-auto"><table class="text-sm">${head('ref.col.element', 'doc.row.cardinality', 'doc.row.datatype', 'ref.col.desc')}<tbody>${rows}</tbody></table></div>`;
+  };
+  const parts: string[] = [];
+  let desc = '';
+  if (kind === 'code') {
+    const rows = Object.entries(fhir.codes[id]!)
+      .map(
+        ([c, d]) =>
+          `<tr><td class="${td} font-mono">${esc(c)}</td><td class="${td}">${esc(d)}</td></tr>`,
+      )
+      .join('');
+    parts.push(
+      `<table class="text-sm">${head('ref.col.code', 'ref.col.desc')}<tbody>${rows}</tbody></table>`,
+    );
+  } else {
+    desc = fhir.types[id]!.desc;
+    if (fhir.types[id]!.kind === 'primitive') parts.push(`<p>${esc(t('ref.doc.primitive'))}</p>`);
+    else parts.push(table(id));
+    for (const part of partsOf(fhir, id)) {
+      parts.push(`<h2 class="font-semibold font-mono">${esc(part)}</h2>${table(part)}`);
+    }
+  }
+  parts.push(
+    linkList(
+      t(kind === 'resource' ? 'ref.doc.referencedBy' : 'ref.usedIn'),
+      docUsages(fhir, { kind, id }).map((u) => docLink(lang, u.ref, u.path)),
+    ),
+  );
+  return `<p class="text-xs tracking-wide text-slate-500 uppercase">${esc(t(`ref.doc.kind.${kind}`))} · ${esc(t('ref.standard.fhir'))}</p>
+<h1 class="text-2xl font-bold"><span class="font-mono">${esc(id)}</span>${desc ? ` – ${esc(desc)}` : ''}</h1>
+${parts.join('\n')}
+<p><a class="${link}" href="${homePath(lang)}">${esc(t('seo.openInViewer'))}</a></p>`;
+}
+
 const POPULAR: Record<RefKind, string[]> = {
   message: [
     'ADT_A01',
@@ -234,7 +337,14 @@ function refIndexMain(site: Site, lang: Lang): string {
     return `<section class="space-y-1"><h2 class="text-lg font-semibold">${a(lang, { kind }, t(`ref.kind.${kind}`), link)}</h2>
 <p>${esc(t(`seo.kindDescription.${kind}`, { count: site.listed[kind].length }))}</p><p>${popular}</p></section>`;
   }).join('');
-  return `<h1 class="text-2xl font-bold">${esc(t('seo.refTitle').split(' | ')[0]!)}</h1><p>${esc(t('seo.refDescription'))}</p>${sections}`;
+  const docSections = STANDARDS.flatMap((s) => DOC_KINDS[s])
+    .map(
+      (kind) =>
+        `<section class="space-y-1"><h2 class="text-lg font-semibold">${docLink(lang, { kind }, t(`seo.doc.kindTitle.${kind}`).split(' | ')[0]!, link)}</h2>
+<p>${esc(t(`seo.doc.kindDescription.${kind}`, { count: docEntries(site.docs, kind).length }))}</p></section>`,
+    )
+    .join('');
+  return `<h1 class="text-2xl font-bold">${esc(t('seo.refTitle').split(' | ')[0]!)}</h1><p>${esc(t('seo.refDescription'))}</p>${sections}${docSections}`;
 }
 
 function kindMain(site: Site, lang: Lang, kind: RefKind): string {
@@ -321,7 +431,7 @@ function itemMain(site: Site, lang: Lang, kind: RefKind, id: string): string {
   const ref = nlOnly ? site.withNl : site.reference;
   const version = canonicalVersion(ref.versions, ref.tables, kind, id, DEFAULT_VERSION);
   const defs = ref.versions.get(version)!;
-  const meta = pageMeta(t, { lang, ref: { kind, id } }, ref, DEFAULT_VERSION);
+  const meta = pageMeta(t, { lang, ref: { kind, id } }, ref, DEFAULT_VERSION, site.docs);
   const versions = versionsWith(ref.versions, ref.tables, kind, id);
   const parts: string[] = [];
   const intro = (key: string, vars: Record<string, string>) =>
@@ -526,7 +636,7 @@ function page(
     route.ref?.kind && route.ref.id && site.nlOnly.has(`${route.ref.kind}:${route.ref.id}`),
   );
   const ref = nlOnly ? site.withNl : site.reference;
-  const meta = pageMeta(t, route, ref, DEFAULT_VERSION);
+  const meta = pageMeta(t, route, ref, DEFAULT_VERSION, site.docs);
   const allData = crumbs.length > 1 ? [...data, breadcrumbData(crumbs)] : data;
   return {
     route,
@@ -542,8 +652,13 @@ function page(
 }
 
 /** Every page of the site, in both languages. */
-export function buildPages(reference: Reference, template: string, appVersion: string): Page[] {
-  const site = siteFor(reference, appVersion);
+export function buildPages(
+  reference: Reference,
+  docs: DocDefinitions,
+  template: string,
+  appVersion: string,
+): Page[] {
+  const site = siteFor(reference, docs, appVersion);
   const pages: Page[] = [];
   for (const lang of LANGS) {
     const t = translator(lang);
@@ -579,6 +694,18 @@ export function buildPages(reference: Reference, template: string, appVersion: s
         );
       }
     }
+    for (const kind of STANDARDS.flatMap((s) => DOC_KINDS[s])) {
+      const route: Route = { lang, doc: { kind } };
+      const name = t(`seo.doc.kindTitle.${kind}`).split(' | ')[0]!;
+      const crumbs: Array<[string, string]> = [home, refCrumb, [routePath(route), name]];
+      pages.push(page(site, template, route, docKindMain(site, lang, kind), crumbs, []));
+      if (!hasPages(kind)) continue;
+      for (const { id } of docEntries(docs, kind)) {
+        const item: Route = { lang, doc: { kind, id } };
+        const main = docItemMain(site, lang, kind, id);
+        pages.push(page(site, template, item, main, [...crumbs, [routePath(item), id]], []));
+      }
+    }
   }
   return pages;
 }
@@ -604,8 +731,12 @@ ${urls}
 
 /** Entry point for the build: every page plus the sitemap, as files relative to dist/. */
 export async function generate(template: string, appVersion: string): Promise<Map<string, string>> {
-  const reference = await preloadAll();
-  const pages = buildPages(reference, template, appVersion);
+  const [reference, fhir, dicom] = await Promise.all([
+    preloadAll(),
+    loadFhirDefinitions(),
+    loadDicomDictionary(),
+  ]);
+  const pages = buildPages(reference, { fhir, dicom }, template, appVersion);
   const files = new Map(pages.map((p) => [p.file, p.html]));
   files.set('sitemap.xml', sitemap(pages));
   return files;

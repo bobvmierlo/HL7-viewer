@@ -11,6 +11,12 @@ describe('routes', () => {
       { lang: 'nl', ref: { kind: 'message', id: 'ADT_A01' } },
       { lang: 'en', ref: { kind: 'table', id: '0001', version: '2.4' } },
       { lang: 'nl', ref: { kind: 'datatype', id: 'CX', version: '2.9' } },
+      { lang: 'nl', doc: { kind: 'resource' } },
+      { lang: 'en', doc: { kind: 'code' } },
+      { lang: 'nl', doc: { kind: 'resource', id: 'Patient' } },
+      { lang: 'nl', doc: { kind: 'code', id: 'administrative-gender' } },
+      { lang: 'en', doc: { kind: 'tag', id: '60xx0010' } },
+      { lang: 'nl', doc: { kind: 'uid', id: '1.2.840.10008.1.2' } },
     ];
     for (const route of routes) {
       const path = routePath(route);

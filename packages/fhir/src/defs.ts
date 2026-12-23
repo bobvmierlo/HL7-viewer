@@ -39,6 +39,8 @@ export interface ElementDef {
   types: string[];
   desc: string;
   codes?: Record<string, string>;
+  /** Name of that code list. */
+  codeList?: string;
 }
 
 const cache = new WeakMap<FhirDefinitions, Map<string, ElementDef[]>>();
@@ -63,7 +65,7 @@ export function elementsOf(defs: FhirDefinitions, type: string): ElementDef[] {
         max,
         types,
         desc,
-        ...(values ? { codes: values } : {}),
+        ...(codes && values ? { codes: values, codeList: codes } : {}),
       });
     }
     byType.set(type, list);

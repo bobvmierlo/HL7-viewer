@@ -501,13 +501,42 @@
     },
     "withProfiles": "Profielen toepassen ({{profiles}})",
     "addedBy": "Toegevoegd door profiel {{profile}}",
-    "changedBy": "Aangepast door profiel {{profile}}"
+    "changedBy": "Aangepast door profiel {{profile}}",
+    "standard": {
+      "label": "Standaard",
+      "hl7v2": "HL7 v2",
+      "fhir": "FHIR R4",
+      "dicom": "DICOM"
+    },
+    "doc": {
+      "kind": {
+        "resource": "Resources",
+        "type": "Datatypes",
+        "code": "Codelijsten",
+        "tag": "Tags",
+        "uid": "UID's"
+      },
+      "search": {
+        "fhir": "Zoeken op naam, omschrijving of code",
+        "dicom": "Zoeken op tag, UID of naam"
+      },
+      "hint": {
+        "fhir": "Kies links een resource, datatype of codelijst. Klap elementen open naar hun onderdelen en codes.",
+        "dicom": "Kies links een tag of UID, of zoek erop."
+      },
+      "more": "… nog {{count}}; zoek om de lijst korter te maken",
+      "referencedBy": "Verwijzingen hiernaar vanuit",
+      "primitive": "Enkelvoudig datatype: geen onderdelen.",
+      "retired": "Vervallen in de huidige standaard, maar komt nog voor in bestanden.",
+      "repeating": "Een x staat voor een willekeurig cijfer: de tag komt in meer groepen voor.",
+      "unknown": "{{id}} staat niet in deze naslag."
+    }
   },
   "seo": {
     "homeTitle": "Interop Viewer – HL7 v2, FHIR, CDA, EDIFACT en DICOM online bekijken",
     "homeDescription": "Gratis viewer en validator voor HL7 v2 en FHIR R4: elk veld met uitleg en fouten. Ook CDA, EDIFACT (MEDLAB, MEDSPE) en DICOM-headers. Je bericht blijft in je browser.",
-    "refTitle": "HL7 v2 naslag: berichten, segmenten, datatypes en tabellen | Interop Viewer",
-    "refDescription": "Naslag van de HL7 v2-standaard, versie 2.1 tot en met 2.9: alle berichtstructuren, segmenten, velden, datatypes en tabelwaarden, met de Nederlandse Z-segmenten.",
+    "refTitle": "Naslag van HL7 v2, FHIR R4 en DICOM | Interop Viewer",
+    "refDescription": "Naslag van HL7 v2 (versie 2.1 tot en met 2.9, met Nederlandse Z-segmenten), FHIR R4 en DICOM: berichten, segmenten, resources, datatypes, tabellen, codelijsten en tags.",
     "kindTitle": {
       "message": "HL7 v2-berichten en trigger-events: overzicht | Interop Viewer",
       "segment": "HL7 v2-segmenten: overzicht van alle segmenten | Interop Viewer",
@@ -550,6 +579,36 @@
       "segment": "Het {{id}}-segment ({{desc}}) uit de HL7 v2-standaard, met per veld het datatype, de maximale lengte, optionaliteit (R = verplicht, O = optioneel, C = conditioneel), herhaling en de tabel met toegestane waarden.",
       "datatype": "Datatype {{id}} ({{desc}}) uit de HL7 v2-standaard, met per component het datatype, de lengte en de tabel.",
       "table": "Tabel {{id}} ({{desc}}) uit de HL7 v2-standaard, met alle gedefinieerde waarden."
+    },
+    "doc": {
+      "kindTitle": {
+        "resource": "FHIR R4-resources: overzicht | Interop Viewer",
+        "type": "FHIR R4-datatypes: overzicht | Interop Viewer",
+        "code": "FHIR R4-codelijsten met alle codes | Interop Viewer",
+        "tag": "DICOM-tags: overzicht van alle data-elementen | Interop Viewer",
+        "uid": "DICOM-UID's: SOP classes en transfer syntaxes | Interop Viewer"
+      },
+      "kindDescription": {
+        "resource": "Alle {{count}} resources van FHIR R4 (Patient, Observation, Encounter, …) met hun elementen, datatypes en aantallen.",
+        "type": "Alle {{count}} datatypes van FHIR R4 (HumanName, Identifier, CodeableConcept, …) met hun onderdelen.",
+        "code": "De {{count}} verplichte codelijsten van FHIR R4 met hun codes, en de elementen die ze gebruiken.",
+        "tag": "Alle {{count}} DICOM-tags met naam, datatype (VR) en aantal waarden (VM), volgens PS3.6.",
+        "uid": "De {{count}} geregistreerde DICOM-UID's met hun naam, zoals SOP classes en transfer syntaxes."
+      },
+      "itemTitle": {
+        "resource": "FHIR {{id}}: elementen en datatypes (R4) | Interop Viewer",
+        "type": "FHIR datatype {{id}} (R4) | Interop Viewer",
+        "code": "FHIR-codelijst {{id}} (R4) | Interop Viewer",
+        "tag": "DICOM {{id}} {{desc}} | Interop Viewer",
+        "uid": "DICOM {{desc}} ({{id}}) | Interop Viewer"
+      },
+      "itemDescription": {
+        "resource": "FHIR R4-resource {{id}} ({{desc}}): alle elementen met aantal, datatype en codelijst.",
+        "type": "FHIR R4-datatype {{id}} ({{desc}}): onderdelen, en de elementen die het gebruiken.",
+        "code": "Codelijst {{id}} uit FHIR R4: alle codes met betekenis, en de elementen die hem gebruiken.",
+        "tag": "DICOM-tag {{id}}: {{desc}}, met datatype (VR) en aantal waarden (VM).",
+        "uid": "DICOM-UID {{id}}: {{desc}}."
+      }
     }
   },
   "about": {
@@ -569,7 +628,7 @@
     "privacy": "Ontleden en controleren gebeurt op je eigen computer; je bericht gaat nergens heen. Na het eerste bezoek werkt de site ook zonder internet. Voor een afgesloten netwerk is er een offline versie in één HTML-bestand.",
     "audienceHeading": "Voor wie?",
     "audience": "Voor iedereen die in de zorg koppelingen bouwt, beheert of test, met bijvoorbeeld Cloverleaf, Mirth/NextGen Connect of Rhapsody. Gratis en open source, zonder account.",
-    "referenceLink": "Naar de HL7 v2-naslag"
+    "referenceLink": "Naar de naslag van HL7 v2, FHIR en DICOM"
   },
   "credits": {
     "link": "Bronnen en licenties",

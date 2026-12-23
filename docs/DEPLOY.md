@@ -116,6 +116,8 @@ vinden. De canonical-links wijzen weliswaar naar het eigen domein, maar één ad
 | `/naslag`, `/en/reference` | Overzicht van de naslag |
 | `/naslag/segment`, `/en/reference/segment` (ook `bericht`/`message`, `datatype`, `tabel`/`table`) | Lijst per soort |
 | `/naslag/segment/PID`, `/en/reference/segment/PID`, … | Eén definitie (± 1.270 per taal) |
+| `/naslag/fhir`, `/naslag/fhir/datatype`, `/naslag/fhir/codelijst`, `/naslag/dicom`, `/naslag/dicom/uid` | Lijst per soort van FHIR R4 en DICOM |
+| `/naslag/fhir/resource/Patient`, … | Eén FHIR-definitie (± 420 per taal); een DICOM-tag of -UID opent in de app |
 
 Elke pagina heeft een eigen titel, beschrijving, canonical-link, `hreflang`-alternatieven (nl, en,
 x-default = nl), Open Graph-tags (`og-image.png`) en JSON-LD (`WebApplication` op de home,

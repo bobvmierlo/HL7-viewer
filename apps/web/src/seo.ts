@@ -1,4 +1,5 @@
 import type { Reference } from '@hl7-viewer/hl7v2-defs';
+import { docEntries, docEntry, type DocDefinitions } from './docReference';
 import { canonicalVersion, entries } from './referenceModel';
 import type { Route } from './routes';
 
@@ -20,7 +21,24 @@ export function pageMeta(
   route: Route,
   reference: Reference | null,
   defaultVersion: string,
+  docs: DocDefinitions | null,
 ): PageMeta {
+  if (route.doc) {
+    const { kind, id } = route.doc;
+    if (!id) {
+      const count = docs ? docEntries(docs, kind).length : 0;
+      return {
+        title: t(`seo.doc.kindTitle.${kind}`),
+        description: t(`seo.doc.kindDescription.${kind}`, { count }),
+      };
+    }
+    const entry = docs ? docEntry(docs, route.doc) : undefined;
+    const vars = { id: entry?.label ?? id, desc: entry?.desc || id };
+    return {
+      title: t(`seo.doc.itemTitle.${kind}`, vars),
+      description: t(`seo.doc.itemDescription.${kind}`, vars),
+    };
+  }
   const ref = route.ref;
   if (!ref) return { title: t('seo.homeTitle'), description: t('seo.homeDescription') };
   if (!ref.kind) return { title: t('seo.refTitle'), description: t('seo.refDescription') };

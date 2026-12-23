@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Diagnostic } from '@hl7-viewer/core';
 import { searchDoc, severityInTree, type DocView } from '../docModel';
+import type { DocRef } from '../docReference';
 import { findNode, type TreeNode } from '../model';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { DocDetailPane } from './DocDetailPane';
@@ -13,6 +14,7 @@ interface Props {
   doc: DocView;
   onJump: (d: Diagnostic) => void;
   onGoTo: (path: string) => void;
+  onReference: (ref: DocRef) => void;
   onEdit: (node: TreeNode, value: string) => void;
   selected: string | undefined;
   revealSelected: boolean;
@@ -194,6 +196,7 @@ export function DocInspector(p: Props) {
               diagnostics={nodeDiagnostics}
               onEdit={p.onEdit}
               onGoTo={p.onGoTo}
+              onReference={p.onReference}
             />
           </aside>
         </div>

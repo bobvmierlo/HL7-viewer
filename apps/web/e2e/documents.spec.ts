@@ -20,7 +20,9 @@ async function open(page: Page) {
     /** Nothing was sent since the app was ready, and nothing went wrong. */
     async done() {
       await page.waitForTimeout(500);
-      expect(after.map((r) => r.url())).toEqual([]);
+      // The browser itself reads the site icon again when the address changes.
+      const urls = after.map((r) => r.url()).filter((u) => !u.endsWith('/icon.svg'));
+      expect(urls).toEqual([]);
       expect(problems).toEqual([]);
       await expect(page.getByTestId('network-indicator')).toHaveAttribute('data-count', '0');
     },
@@ -123,4 +125,50 @@ test('all document examples load without findings', async ({ page }) => {
     await expect(page.getByTestId('pii-banner')).toHaveCount(0);
   }
   await app.done();
+});
+
+test('reference: from an element to its definition, and on through FHIR', async ({ page }) => {
+  const app = await open(page);
+  await page.getByTestId('mode-reference').click();
+  await page.getByTestId('ref-standard-fhir').click();
+  await expect(page).toHaveURL(/\/naslag\/fhir$/);
+  await page.getByTestId('ref-search').fill('patient');
+  await page.getByTestId('ref-item-Patient').click();
+  await expect(page).toHaveURL(/\/naslag\/fhir\/resource\/Patient$/);
+  await page.getByTestId('ref-row-Patient.contact').getByRole('button').first().click();
+  await expect(page.getByTestId('ref-row-Patient.contact.name')).toContainText('HumanName');
+  await page
+    .getByTestId('ref-row-Patient.gender')
+    .getByTestId('ref-link-code-administrative-gender')
+    .click();
+  await expect(page.getByTestId('ref-table')).toContainText('female');
+  await page.getByTestId('ref-back').click();
+  await expect(page.getByTestId('ref-title')).toHaveText('Patient');
+  await page.goBack();
+  await expect(page.getByTestId('ref-title')).toHaveText('administrative-gender');
+  await app.done();
+});
+
+test('reference: from a DICOM tag to its definition', async ({ page }) => {
+  const app = await open(page);
+  await page.getByTestId('open-file').setInputFiles(dicomFile());
+  await page.getByTestId('search').fill('0010,0010');
+  await page.getByTestId('search-results').getByRole('button').first().click();
+  await page.getByTestId('open-reference').click();
+  await expect(page.getByTestId('doc-reference')).toBeVisible();
+  await expect(page).toHaveURL(/\/naslag\/dicom\/tag\/00100010$/);
+  await page.getByTestId('ref-search').fill('(0008,0060)');
+  await page.getByTestId('ref-item-00080060').click();
+  await expect(page.getByTestId('ref-title')).toHaveText('(0008,0060)');
+  await page.getByTestId('ref-standard-hl7v2').click();
+  await expect(page.getByTestId('reference')).toBeVisible();
+  await app.done();
+});
+
+test('reference: a tag address opens directly', async ({ page }) => {
+  await page.goto('/naslag/dicom/tag/00100010');
+  await expect(page.getByTestId('ref-title')).toHaveText('(0010,0010)');
+  await expect(page).toHaveTitle(/DICOM \(0010,0010\)/);
+  await page.goto('/en/reference/fhir/datatype/HumanName');
+  await expect(page.getByTestId('ref-title')).toHaveText('HumanName');
 });

@@ -30,13 +30,8 @@ import {
   parseEdifact,
   validateEdifact,
 } from '@hl7-viewer/edifact';
-import { dicomPersonalValues, loadDicomDictionary, type DicomDictionary } from '@hl7-viewer/dicom';
-import {
-  anonymiseFhir,
-  loadFhirDefinitions,
-  parseFhir,
-  type FhirDefinitions,
-} from '@hl7-viewer/fhir';
+import { dicomPersonalValues, loadDicomDictionary } from '@hl7-viewer/dicom';
+import { anonymiseFhir, loadFhirDefinitions, parseFhir } from '@hl7-viewer/fhir';
 import { anonymiseV3, parseV3 } from '@hl7-viewer/hl7v3';
 import { LANGUAGES, setLanguage, type Language } from './i18n';
 import { getTheme, setTheme, THEMES, type Theme } from './theme';
@@ -80,6 +75,8 @@ import {
   fileSize,
   type DocView,
 } from './docModel';
+import { DOC_KINDS, standardOf, type DocDefinitions, type DocRef } from './docReference';
+import { DocReference } from './components/DocReference';
 import { openFile, type OpenedFile } from './openFile';
 import { DocInspector } from './components/DocInspector';
 import { buildEdiViews, ediMessageAt } from './ediModel';
@@ -109,12 +106,6 @@ interface Selection {
   source: 'editor' | 'inspector' | 'finding';
   /** Text to mark in the editor when it is not the whole node, e.g. where the syntax is wrong. */
   range?: { start: number; end: number };
-}
-
-/** Definitions of FHIR and DICOM. */
-interface DocDefinitions {
-  fhir: FhirDefinitions;
-  dicom: DicomDictionary;
 }
 
 type DicomFile = Extract<OpenedFile, { kind: 'dicom' }>;
@@ -181,11 +172,15 @@ export function App() {
   const [showEmpty, setShowEmpty] = useState(false);
   const [mode, setMode] = useState<ViewMode>('tree');
   const [query, setQuery] = useState('');
-  const [appMode, setAppMode] = useState<AppMode>(initialRoute?.ref ? 'reference' : 'inspect');
+  const [appMode, setAppMode] = useState<AppMode>(
+    initialRoute?.ref || initialRoute?.doc ? 'reference' : 'inspect',
+  );
   const [compareInput, setCompareInput] = useState('');
   const [refNav, setRefNav] = useState<RefNav | null>(() =>
     initialRoute?.ref ? navFromRoute(initialRoute.ref, null) : null,
   );
+  /** The FHIR or DICOM part of the reference, shown instead of `refNav`. */
+  const [docNav, setDocNav] = useState<DocRef | null>(initialRoute?.doc ?? null);
   /** Opened at the reference overview (`/naslag`): keep that address until the user moves on. */
   const [refOverview, setRefOverview] = useState(!!initialRoute?.ref && !initialRoute.ref.kind);
   const [theme, setThemeState] = useState<Theme>(getTheme);
@@ -217,9 +212,11 @@ export function App() {
 
   const lang = i18n.language as Lang;
   const route: Route =
-    appMode === 'reference' && refNav
-      ? { lang, ref: refOverview ? {} : refRouteOf(refNav, baseReference, DEFAULT_VERSION) }
-      : { lang };
+    appMode === 'reference' && docNav
+      ? { lang, doc: docNav }
+      : appMode === 'reference' && refNav
+        ? { lang, ref: refOverview ? {} : refRouteOf(refNav, baseReference, DEFAULT_VERSION) }
+        : { lang };
   const url = __OFFLINE__ ? null : routePath(route);
 
   // The address bar follows the page: a new history entry per page, the same entry when only
@@ -242,10 +239,16 @@ export function App() {
       route.ref && refNav && !refOverview
         ? { lang, ref: { ...route.ref, version: refNav.version } }
         : route;
-    const meta = pageMeta((key, vars) => t(key, vars ?? {}), metaRoute, reference, DEFAULT_VERSION);
+    const meta = pageMeta(
+      (key, vars) => t(key, vars ?? {}),
+      metaRoute,
+      reference,
+      DEFAULT_VERSION,
+      docDefs,
+    );
     document.title = meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
-  }, [url, lang, refNav, refOverview, reference, t]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [url, lang, refNav, refOverview, reference, docDefs, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Back and forward.
   useEffect(() => {
@@ -254,7 +257,9 @@ export function App() {
       const next = parseRoute(location.pathname, location.search);
       urlState.current.popped = true;
       if (next.lang !== i18n.language) void i18n.changeLanguage(next.lang);
-      if (next.ref) {
+      setDocNav(next.doc ?? null);
+      if (next.doc) setAppMode('reference');
+      else if (next.ref) {
         setRefNav(navFromRoute(next.ref, baseReference));
         setRefOverview(!next.ref.kind);
         setAppMode('reference');
@@ -638,12 +643,19 @@ export function App() {
   /** Open the reference; without a target, start at the current message's structure. */
   const openReference = (target?: RefTarget) => {
     if (target) {
+      setDocNav(null);
       setRefNav({
         version: target.version ?? refNav?.version ?? DEFAULT_VERSION,
         kind: target.kind,
         id: target.id,
       });
-    } else if (!refNav) {
+    } else if (!refNav && !docNav && doc && doc.kind !== 'hl7v3') {
+      setDocNav(
+        doc.kind === 'dicom'
+          ? { kind: 'tag' }
+          : { kind: 'resource', ...(doc.title ? { id: doc.title } : {}) },
+      );
+    } else if (!refNav && !docNav) {
       setRefNav(
         view
           ? {
@@ -744,8 +756,48 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-6">
-        {appMode === 'reference' ? (
-          baseReference && refNav ? (
+        {appMode === 'reference' && (
+          <div
+            className="flex flex-wrap gap-4 text-sm"
+            role="group"
+            aria-label={t('ref.standard.label')}
+          >
+            {(['hl7v2', 'fhir', 'dicom'] as const).map((s) => {
+              const active = s === (docNav ? standardOf(docNav.kind) : 'hl7v2');
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={active}
+                  data-testid={`ref-standard-${s}`}
+                  onClick={() => {
+                    if (active) return;
+                    setDocNav(s === 'hl7v2' ? null : { kind: DOC_KINDS[s][0]! });
+                    if (s === 'hl7v2' && !refNav) {
+                      setRefNav({ version: DEFAULT_VERSION, kind: 'message' });
+                    }
+                  }}
+                  className={
+                    active
+                      ? 'font-semibold underline decoration-2 underline-offset-4'
+                      : 'text-teal-700 hover:underline dark:text-teal-400'
+                  }
+                >
+                  {t(`ref.standard.${s}`)}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {appMode === 'reference' && docNav && docDefs ? (
+          <DocReference
+            key={standardOf(docNav.kind)}
+            defs={docDefs}
+            nav={docNav}
+            onNav={setDocNav}
+          />
+        ) : appMode === 'reference' ? (
+          baseReference && refNav && !docNav ? (
             <ReferenceBrowser
               reference={baseReference}
               profiles={activeProfiles}
@@ -1087,6 +1139,10 @@ export function App() {
                 doc={doc}
                 onJump={onJump}
                 onGoTo={onGoTo}
+                onReference={(ref) => {
+                  setDocNav(ref);
+                  setAppMode('reference');
+                }}
                 onEdit={onEdit}
                 selected={selection?.path}
                 revealSelected={selection?.source !== 'inspector'}

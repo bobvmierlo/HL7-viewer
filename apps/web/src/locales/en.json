@@ -501,13 +501,42 @@
     },
     "withProfiles": "Apply profiles ({{profiles}})",
     "addedBy": "Added by profile {{profile}}",
-    "changedBy": "Changed by profile {{profile}}"
+    "changedBy": "Changed by profile {{profile}}",
+    "standard": {
+      "label": "Standard",
+      "hl7v2": "HL7 v2",
+      "fhir": "FHIR R4",
+      "dicom": "DICOM"
+    },
+    "doc": {
+      "kind": {
+        "resource": "Resources",
+        "type": "Datatypes",
+        "code": "Code lists",
+        "tag": "Tags",
+        "uid": "UIDs"
+      },
+      "search": {
+        "fhir": "Search by name, description or code",
+        "dicom": "Search by tag, UID or name"
+      },
+      "hint": {
+        "fhir": "Pick a resource, datatype or code list on the left. Expand elements to their parts and codes.",
+        "dicom": "Pick a tag or UID on the left, or search for it."
+      },
+      "more": "… {{count}} more; search to shorten the list",
+      "referencedBy": "Referenced from",
+      "primitive": "Primitive datatype: no parts.",
+      "retired": "Retired in the current standard, but still found in files.",
+      "repeating": "An x stands for any digit: the tag occurs in several groups.",
+      "unknown": "{{id}} is not in this reference."
+    }
   },
   "seo": {
     "homeTitle": "Interop Viewer – view HL7 v2, FHIR, CDA, EDIFACT and DICOM online",
     "homeDescription": "Free viewer and validator for HL7 v2 and FHIR R4: every field explained, with errors. Also CDA, Dutch EDIFACT and DICOM headers. Your message stays in your browser.",
-    "refTitle": "HL7 v2 reference: messages, segments, datatypes and tables | Interop Viewer",
-    "refDescription": "Reference of the HL7 v2 standard, versions 2.1 to 2.9: every message structure, segment, field, datatype and table value.",
+    "refTitle": "HL7 v2, FHIR R4 and DICOM reference | Interop Viewer",
+    "refDescription": "Reference of HL7 v2 (versions 2.1 to 2.9, with Dutch Z-segments), FHIR R4 and DICOM: messages, segments, resources, datatypes, tables, code lists and tags.",
     "kindTitle": {
       "message": "HL7 v2 messages and trigger events: overview | Interop Viewer",
       "segment": "HL7 v2 segments: list of all segments | Interop Viewer",
@@ -550,6 +579,36 @@
       "segment": "The {{id}} segment ({{desc}}) of the HL7 v2 standard, with for each field its datatype, maximum length, optionality (R = required, O = optional, C = conditional), repetition and the table of allowed values.",
       "datatype": "Datatype {{id}} ({{desc}}) of the HL7 v2 standard, with for each component its datatype, length and table.",
       "table": "Table {{id}} ({{desc}}) of the HL7 v2 standard, with every defined value."
+    },
+    "doc": {
+      "kindTitle": {
+        "resource": "FHIR R4 resources: overview | Interop Viewer",
+        "type": "FHIR R4 datatypes: overview | Interop Viewer",
+        "code": "FHIR R4 code lists with all codes | Interop Viewer",
+        "tag": "DICOM tags: all data elements | Interop Viewer",
+        "uid": "DICOM UIDs: SOP classes and transfer syntaxes | Interop Viewer"
+      },
+      "kindDescription": {
+        "resource": "All {{count}} FHIR R4 resources (Patient, Observation, Encounter, …) with their elements, datatypes and cardinality.",
+        "type": "All {{count}} FHIR R4 datatypes (HumanName, Identifier, CodeableConcept, …) with their parts.",
+        "code": "The {{count}} required FHIR R4 code lists with their codes, and the elements that use them.",
+        "tag": "All {{count}} DICOM tags with name, datatype (VR) and number of values (VM), from PS3.6.",
+        "uid": "The {{count}} registered DICOM UIDs with their names, such as SOP classes and transfer syntaxes."
+      },
+      "itemTitle": {
+        "resource": "FHIR {{id}}: elements and datatypes (R4) | Interop Viewer",
+        "type": "FHIR datatype {{id}} (R4) | Interop Viewer",
+        "code": "FHIR code list {{id}} (R4) | Interop Viewer",
+        "tag": "DICOM {{id}} {{desc}} | Interop Viewer",
+        "uid": "DICOM {{desc}} ({{id}}) | Interop Viewer"
+      },
+      "itemDescription": {
+        "resource": "FHIR R4 resource {{id}} ({{desc}}): all elements with cardinality, datatype and code list.",
+        "type": "FHIR R4 datatype {{id}} ({{desc}}): parts, and the elements that use it.",
+        "code": "Code list {{id}} from FHIR R4: all codes with their meaning, and the elements that use it.",
+        "tag": "DICOM tag {{id}}: {{desc}}, with datatype (VR) and number of values (VM).",
+        "uid": "DICOM UID {{id}}: {{desc}}."
+      }
     }
   },
   "about": {
@@ -569,7 +628,7 @@
     "privacy": "Parsing and checking happen on your own computer; your message goes nowhere. After the first visit the site also works without internet. For a closed network there is an offline version in a single HTML file.",
     "audienceHeading": "Who is it for?",
     "audience": "For everyone who builds, manages or tests healthcare interfaces, with engines such as Cloverleaf, Mirth/NextGen Connect or Rhapsody. Free and open source, without an account.",
-    "referenceLink": "Go to the HL7 v2 reference"
+    "referenceLink": "To the HL7 v2, FHIR and DICOM reference"
   },
   "credits": {
     "link": "Sources and licences",
