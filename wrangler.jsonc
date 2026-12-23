@@ -2,7 +2,7 @@
 // the feedback form and for addresses without a file.
 // The security headers (CSP etc.) come from apps/web/public/_headers.
 {
-  "name": "hl7-viewer",
+  "name": "interopviewer",
   "main": "./apps/web/worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {

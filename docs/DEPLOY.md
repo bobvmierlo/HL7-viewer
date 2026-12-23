@@ -13,7 +13,7 @@ deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.j
 
    | Instelling | Waarde |
    |---|---|
-   | Project name | `hl7-viewer` (moet gelijk zijn aan `name` in `wrangler.jsonc`) |
+   | Project name | `interopviewer` (moet gelijk zijn aan `name` in `wrangler.jsonc`) |
    | Production branch | `main` |
    | Build command | `pnpm install --frozen-lockfile && pnpm --filter @hl7-viewer/web build` |
    | Deploy command | `npx wrangler deploy` |
@@ -21,7 +21,7 @@ deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.j
    | Root directory | `/` |
    | Build variables | geen nodig (Node 22 en pnpm 10.28.0 worden uit `.nvmrc` en `package.json` gehaald) |
 
-3. Opslaan en deployen. De site komt op `https://hl7-viewer.<account>.workers.dev`.
+3. Opslaan en deployen. De site komt op `https://interopviewer.<account>.workers.dev`.
 4. **Web Analytics / Observability-scripts niet inschakelen**: een extern script wordt door de CSP
    geblokkeerd en is in strijd met het privacyontwerp.
 
@@ -33,7 +33,7 @@ Worker-script (`not_found_handling: none`), dat de app teruggeeft, of een 404 on
 
 De aantallen per dag en maand staan op <https://interopviewer.nl/bezoekers>, achter een
 wachtwoord. Stel dat eenmalig in, na de eerste deploy met het Worker-script: Workers & Pages →
-`hl7-viewer` → **Settings** → **Variables and Secrets** → **Add**, type **Secret**, naam
+`interopviewer` → **Settings** → **Variables and Secrets** → **Add**, type **Secret**, naam
 `VISITS_PASSWORD`, met een lang, willekeurig wachtwoord. Een volgende deploy laat het staan. Een
 login geldt 30 dagen; een nieuw wachtwoord beëindigt alle logins. Zonder dit secret is de pagina voor
 niemand te openen; tellen gaat wel door.
@@ -55,7 +55,7 @@ assets (CSP, Trusted Types, Referrer-Policy, Permissions-Policy, HSTS, …). Con
 deploy:
 
 ```sh
-curl -sI https://hl7-viewer.<account>.workers.dev | grep -i -E "content-security|referrer|permissions"
+curl -sI https://interopviewer.<account>.workers.dev | grep -i -E "content-security|referrer|permissions"
 ```
 
 Lokaal precies zoals Cloudflare het serveert: `pnpm --filter @hl7-viewer/web build && npx wrangler dev`.
@@ -96,6 +96,11 @@ van Cloudflare instellen bij de registrar). Het oude adres `hl7-viewer.imagingex
 tweede *Custom domain* aan de Worker gekoppeld: de app stuurt bezoekers daar zelf door
 (`apps/web/src/moved.ts`). Zet er geen redirect-regel voor in de plaats; browsers met een eerdere versie
 in de cache kunnen die dan niet meer bijwerken.
+
+Het wildcard-record `*.interopviewer.nl` is voor previews, die achter Cloudflare Access staan. Ook `www`
+valt daaronder. Een redirect-regel (domein → **Rules** → **Redirect Rules**, sjabloon *Redirect from WWW
+to Root*) stuurt `www` daarom door naar het adres zonder `www`. **Always Use HTTPS** (**SSL/TLS** → **Edge
+Certificates**) staat aan.
 
 Zet het `workers.dev`-adres uit (zelfde instelling), zodat zoekmachines de site maar op één adres
 vinden. De canonical-links wijzen weliswaar naar het eigen domein, maar één adres is duidelijker.
