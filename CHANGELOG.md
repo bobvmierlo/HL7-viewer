@@ -2,7 +2,7 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
-## [0.13.0] - 2026-12-23
+## [0.13.0] - 2026-12-24
 
 ### Toegevoegd
 
