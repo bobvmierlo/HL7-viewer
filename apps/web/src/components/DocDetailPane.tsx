@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Diagnostic } from '@hl7-viewer/core';
+import type { DocRef } from '../docReference';
 import type { TreeNode } from '../model';
 import { diagnosticText, SEVERITY_TEXT } from '../diagnostics';
 import { CopyButton } from './CopyButton';
@@ -13,6 +14,8 @@ interface Props {
   onEdit: (node: TreeNode, value: string) => void;
   /** Go to another node, by path. */
   onGoTo: (path: string) => void;
+  /** Open the definition in the reference. */
+  onReference: (ref: DocRef) => void;
 }
 
 const copyClass =
@@ -22,7 +25,7 @@ const copyClass =
 const MAX_SHOWN = 5000;
 const short = (s: string) => (s.length > MAX_SHOWN ? `${s.slice(0, MAX_SHOWN)} …` : s);
 
-export function DocDetailPane({ node, diagnostics, onEdit, onGoTo }: Props) {
+export function DocDetailPane({ node, diagnostics, onEdit, onGoTo, onReference }: Props) {
   const { t } = useTranslation();
   const doc = node?.doc;
   if (!node || !doc) return <p className="text-sm text-slate-500">{t('doc.hint')}</p>;
@@ -88,6 +91,18 @@ export function DocDetailPane({ node, diagnostics, onEdit, onGoTo }: Props) {
           onClick={() => onGoTo(doc.target!)}
         >
           {t('doc.goTo')}
+        </button>
+      )}
+
+      {doc.ref && (
+        <button
+          type="button"
+          className="text-teal-700 underline dark:text-teal-400"
+          data-testid="open-reference"
+          onClick={() => onReference(doc.ref!)}
+        >
+          {t('ref.open')}
+          {doc.ref.kind === 'tag' ? '' : `: ${doc.ref.id}`}
         </button>
       )}
 

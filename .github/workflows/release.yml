@@ -29,6 +29,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Offline single-file build (one HTML file, opens from disk); the e2e tests open it
+        run: |
+          pnpm --filter @hl7-viewer/web build:offline
+          cp apps/web/dist-offline/interop-viewer-offline.html "interop-viewer-offline-${GITHUB_REF_NAME}.html"
       - name: Install Playwright browser
         run: pnpm --filter @hl7-viewer/web exec playwright install --with-deps chromium
       - run: pnpm e2e
@@ -36,10 +40,6 @@ jobs:
         run: |
           cd apps/web/dist
           zip -r "../../../interop-viewer-${GITHUB_REF_NAME}.zip" . -x '*.map'
-      - name: Offline single-file build (one HTML file, opens from disk)
-        run: |
-          pnpm --filter @hl7-viewer/web build:offline
-          cp apps/web/dist-offline/interop-viewer-offline.html "interop-viewer-offline-${GITHUB_REF_NAME}.html"
       - name: Release notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"

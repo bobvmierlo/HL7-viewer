@@ -11,7 +11,7 @@
 
 [Nederlands](README.md) · English
 
-**Online: <https://interopviewer.nl/en/>** · [HL7 v2 reference](https://interopviewer.nl/en/reference)
+**Online: <https://interopviewer.nl/en/>** · [HL7 v2, FHIR and DICOM reference](https://interopviewer.nl/en/reference)
 
 View and check HL7 v2, FHIR R4, CDA/HL7 v3, EDIFACT (Dutch healthcare messages such as MEDLAB, MEDRAD
 and MEDSPE) and DICOM headers, **entirely in the browser**. No server ever receives your messages: the Content Security
@@ -19,7 +19,7 @@ Policy technically blocks every request to other websites, and after the first v
 offline.
 
 Features: viewer down to sub-subcomponent level, validation against the standard (HL7 v2.1 to v2.9),
-a reference of the standard per version, Dutch profiles (BSN, ZCO consents, custom profiles), EDIFACT
+a reference of HL7 v2 per version, FHIR R4 and DICOM, Dutch profiles (BSN, ZCO consents, custom profiles), EDIFACT
 (3i messages, MEDSPE, MEDMUT, MEDREC), FHIR R4 (checked against the base standard, not against
 profiles), CDA/HL7 v3 and DICOM headers (view) and tools (anonymise, compare, ACK, export). An offline version
 as a single HTML file is attached to every [release](https://github.com/bobvmierlo/HL7-viewer/releases).

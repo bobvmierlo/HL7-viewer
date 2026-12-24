@@ -11,15 +11,15 @@
 
 Nederlands · [English](README.en.md)
 
-**Online: <https://interopviewer.nl>** · [HL7 v2-naslag](https://interopviewer.nl/naslag)
+**Online: <https://interopviewer.nl>** · [naslag van HL7 v2, FHIR en DICOM](https://interopviewer.nl/naslag)
 
 HL7 v2, FHIR R4, CDA/HL7 v3, EDIFACT (Nederlandse zorgberichten zoals MEDLAB, MEDRAD en MEDSPE) en
 DICOM-headers bekijken en controleren, **volledig in de browser**. Er is geen server die berichten
 ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste
 bezoek werkt de tool offline.
 
-Mogelijkheden: viewer tot op subsubveld, validatie tegen de standaard (HL7 v2.1 t/m v2.9), naslag van de
-standaard per versie, Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen), EDIFACT
+Mogelijkheden: viewer tot op subsubveld, validatie tegen de standaard (HL7 v2.1 t/m v2.9), naslag van
+HL7 v2 per versie, FHIR R4 en DICOM, Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen), EDIFACT
 (3i-berichten, MEDSPE, MEDMUT, MEDREC), FHIR R4 (controle tegen de basisstandaard, niet tegen profielen),
 CDA/HL7 v3 en DICOM-headers (bekijken) en gereedschap (anonimiseren, vergelijken, ACK, export). Een
 offline versie als één HTML-bestand staat bij elke [release](https://github.com/bobvmierlo/HL7-viewer/releases).

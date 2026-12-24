@@ -38,6 +38,7 @@ import {
   type V3Node,
 } from '@hl7-viewer/hl7v3';
 import { escapeXml, parseXml, type XmlElement } from '@hl7-viewer/markup';
+import { tagRef, typeRef, type DocRef } from './docReference';
 import { worse } from './diagnostics';
 import { flatten, type TreeNode } from './model';
 
@@ -96,6 +97,9 @@ export function buildFhirDoc(
       : n.resource
         ? [n.name === n.type ? '' : n.type, describeResource(n)].filter(Boolean).join(' · ')
         : describeElement(n);
+    const ref: DocRef | undefined = n.def?.codeList
+      ? { kind: 'code', id: n.def.codeList }
+      : typeRef(defs, n.type);
     return {
       path: n.path,
       kind: leaf ? 'field' : 'segment',
@@ -115,6 +119,7 @@ export function buildFhirDoc(
           ['cardinality', n.def ? `${n.def.min}..${max}` : ''],
         ]),
         ...(n.def?.codes ? { codes: n.def.codes } : {}),
+        ...(ref ? { ref } : {}),
         ...(target ? { target: target.path } : {}),
         editable: leaf && n.type !== 'xhtml',
       },
@@ -282,6 +287,7 @@ export function buildDicomDoc(
   lang: string,
 ): DocView {
   const toNode = (el: DicomElement): TreeNode => {
+    const ref = el.private ? undefined : tagRef(dict, el.tag);
     const meaning = dicomMeaning(el, dict);
     const data = el.binary && el.length > 0;
     const value = data
@@ -303,6 +309,7 @@ export function buildDicomDoc(
       ...(meaning ? { meaning } : {}),
       doc: {
         type: el.vr,
+        ...(ref ? { ref } : {}),
         ...(el.items ? { summary: labels.items(el.items.length) } : {}),
         rows: present([
           ['vr', el.vr],

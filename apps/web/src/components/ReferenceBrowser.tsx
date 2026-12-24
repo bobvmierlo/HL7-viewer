@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AVAILABLE_VERSIONS,
@@ -27,6 +27,7 @@ import {
 import { applyProfiles, type Profile } from '@hl7-viewer/hl7v2-profiles';
 import { localized } from '../profiles';
 import { refPath, type Lang } from '../routes';
+import { cell, indent, linkClass, NavLink, Spacer, Toggle } from './refParts';
 
 export interface RefNav {
   version: string;
@@ -51,9 +52,6 @@ const INLINE_VALUES = 40;
 
 const selectClass =
   'rounded border border-slate-300 bg-transparent px-2 py-1 dark:border-slate-700 dark:bg-slate-950';
-const linkClass = 'font-mono text-teal-700 hover:underline dark:text-teal-400';
-const cell = 'px-2 py-0.5 align-top';
-
 interface Ctx {
   defs: VersionDefinitions;
   tables: Tables;
@@ -79,63 +77,6 @@ function ProfileBadge({ profile, changed }: { profile: Profile | undefined; chan
     >
       {name}
     </span>
-  );
-}
-
-function Toggle({ open, onClick, label }: { open: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={open}
-      aria-label={label}
-      className="inline-block w-4 shrink-0 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
-    >
-      {open ? '▾' : '▸'}
-    </button>
-  );
-}
-
-function Spacer() {
-  return <span className="inline-block w-4 shrink-0" />;
-}
-
-/**
- * A link to a place in the reference: a real link where the site has addresses (new tab, search
- * engines), a button in the offline file. A plain click navigates inside the app.
- */
-function NavLink({
-  href,
-  onGo,
-  className,
-  testId,
-  current,
-  children,
-}: {
-  href: string | undefined;
-  onGo: () => void;
-  className: string;
-  testId: string;
-  current?: boolean;
-  children: ReactNode;
-}) {
-  const aria = current ? { 'aria-current': 'page' as const } : {};
-  if (!href) {
-    return (
-      <button type="button" className={className} onClick={onGo} data-testid={testId} {...aria}>
-        {children}
-      </button>
-    );
-  }
-  const onClick = (e: MouseEvent) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    onGo();
-  };
-  return (
-    <a href={href} className={className} onClick={onClick} data-testid={testId} {...aria}>
-      {children}
-    </a>
   );
 }
 
@@ -189,10 +130,6 @@ function TableValueRows({ table, depth, ctx }: { table: string; depth: number; c
       )}
     </>
   );
-}
-
-function indent(depth: number) {
-  return { paddingLeft: `${0.5 + depth * 1.1}rem` };
 }
 
 /**

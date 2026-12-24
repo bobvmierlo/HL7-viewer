@@ -24,7 +24,8 @@ export interface TagDef {
 
 const patterns = new WeakMap<DicomDictionary, [RegExp, string][]>();
 
-export function lookupTag(dict: DicomDictionary, tag: string): TagDef | undefined {
+/** The key of a tag in the dictionary: itself, or its repeating group such as `60xx0010`. */
+export function tagKey(dict: DicomDictionary, tag: string): string | undefined {
   let key: string | undefined = Object.hasOwn(dict.tags, tag) ? tag : undefined;
   if (!key) {
     // Repeating groups such as 60xx (overlays).
@@ -37,6 +38,11 @@ export function lookupTag(dict: DicomDictionary, tag: string): TagDef | undefine
     }
     key = list.find(([re]) => re.test(tag))?.[1];
   }
+  return key;
+}
+
+export function lookupTag(dict: DicomDictionary, tag: string): TagDef | undefined {
+  const key = tagKey(dict, tag);
   if (!key) {
     if (tag.endsWith('0000')) return { vr: 'UL', vm: '1', name: 'Group Length', retired: true };
     return undefined;

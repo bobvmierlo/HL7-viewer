@@ -14,6 +14,7 @@ import {
   type Reference,
   type VersionDefinitions,
 } from '@hl7-viewer/hl7v2-defs';
+import type { DocRef } from './docReference';
 import {
   formatPath,
   getValue,
@@ -67,6 +68,8 @@ export interface DocNodeInfo {
   /** Facts for the detail pane: key of the label (`doc.row.*`) and text. */
   rows: [key: string, value: string][];
   codes?: Record<string, string>;
+  /** Its definition in the reference. */
+  ref?: DocRef;
   /** Path of the resource a reference points at, in the same input. */
   target?: string;
   editable: boolean;
