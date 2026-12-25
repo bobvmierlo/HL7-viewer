@@ -103,7 +103,12 @@ het resultaat.
   een fout niet mag betekenen dat er niets te zien is. DOCTYPE en externe entiteiten worden nooit
   opgehaald.
 - FHIR JSON en XML worden hetzelfde model; controle gebeurt op elementen, datatypes, aantallen, verplichte
-  codelijsten en verwijzingen binnen de invoer. Profielen en invarianten niet.
+  codelijsten en verwijzingen binnen de invoer. Invarianten niet.
+- Noemt een resource in `meta.profile` een nl-core-profiel van Nictiz (zibs 2020), dan controleert
+  `packages/fhir/src/profiles.ts` ook aantallen, datatypes, vaste waarden en slices daarvan. De generator
+  bewaart alleen wat afwijkt van FHIR R4. Codelijsten zitten er niet in (SNOMED CT heeft een eigen
+  licentie), en slices die alleen aan een codelijst of verwezen profiel te herkennen zijn ook niet. Een
+  onbekend profiel geeft een melding. De app toont per bericht wat wel en niet is gecontroleerd.
 - CDA/HL7 v3 is alleen weergave: goed gevormde XML en geldige BSN's, geen schemacontrole.
 - DICOM leest een `ArrayBuffer`: impliciete en expliciete VR, beide bytevolgordes, deflate, geneste
   sequences, tekensets en bestanden zonder header. Pixeldata wordt overgeslagen.

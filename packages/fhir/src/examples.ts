@@ -25,6 +25,17 @@ const PATIENT = {
         ],
       },
       given: ['Jan'],
+      // Required by nl-core: is this a given name, an initial or the name used daily.
+      _given: [
+        {
+          extension: [
+            {
+              url: 'http://hl7.org/fhir/StructureDefinition/iso21090-EN-qualifier',
+              valueCode: 'BR',
+            },
+          ],
+        },
+      ],
     },
   ],
   telecom: [{ system: 'phone', value: '+31201234567', use: 'home' }],

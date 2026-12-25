@@ -141,6 +141,105 @@ describe('parseFhir', () => {
   });
 });
 
+describe('Dutch profiles', () => {
+  const NL = 'http://nictiz.nl/fhir/StructureDefinition/';
+  const loinc = (code: string) => ({ coding: [{ system: 'http://loinc.org', code }] });
+  const pressure = (code: string, value: number) => ({
+    code: loinc(code),
+    valueQuantity: { value, unit: 'mmHg', system: 'http://unitsofmeasure.org', code: 'mm[Hg]' },
+  });
+  const bloodPressure = {
+    resourceType: 'Observation',
+    meta: { profile: [`${NL}nl-core-BloodPressure`] },
+    status: 'final',
+    category: [
+      {
+        coding: [
+          {
+            system: 'http://terminology.hl7.org/CodeSystem/observation-category',
+            code: 'vital-signs',
+          },
+        ],
+      },
+    ],
+    code: loinc('85354-9'),
+    subject: { display: 'Jan de Vries' },
+    effectiveDateTime: '2026-12-09',
+    component: [pressure('8480-6', 142), pressure('8462-4', 88)],
+  };
+  const codes = (value: object) =>
+    json(value).diagnostics.map((d) => [d.message.split('.').pop(), d.path, d.params?.['name']]);
+
+  it('accept a message that follows them', () => {
+    const r = json(bloodPressure);
+    expect(r.diagnostics).toEqual([]);
+    expect(r.profiles).toEqual([{ url: `${NL}nl-core-BloodPressure`, known: true }]);
+  });
+
+  it('check required parts, values, counts and datatypes', () => {
+    expect(codes({ ...bloodPressure, subject: undefined })).toEqual([
+      ['missing', 'Observation', 'subject'],
+    ]);
+    expect(codes({ ...bloodPressure, component: [pressure('8480-6', 142)] })).toEqual([
+      ['missing', 'Observation', 'component (DiastolicBP)'],
+    ]);
+    expect(codes({ ...bloodPressure, code: loinc('1234-5') })).toEqual([
+      ['value', 'Observation.code', 'code'],
+    ]);
+    expect(codes({ ...bloodPressure, note: [{ text: 'a' }, { text: 'b' }] })).toEqual([
+      ['tooMany', 'Observation.note[1]', 'note'],
+    ]);
+    const [systolic, diastolic] = bloodPressure.component;
+    const text = { code: systolic!.code, valueString: '142' };
+    expect(codes({ ...bloodPressure, component: [text, diastolic] })).toEqual([
+      ['type', 'Observation.component[0].valueString', 'valueString'],
+    ]);
+  });
+
+  it('check the profile of a datatype, and name it', () => {
+    const patient = JSON.parse(EXAMPLE_FHIR_PATIENT);
+    delete patient.name[0]._given;
+    const { diagnostics } = json(patient);
+    expect(diagnostics).toHaveLength(1);
+    for (const d of diagnostics) {
+      expect([d.path, d.source]).toEqual(['Patient.name[0].given[0]', 'nl-core-NameInformation']);
+    }
+  });
+
+  it('only apply when a resource names them', () => {
+    const r = json({ ...bloodPressure, meta: undefined, component: undefined });
+    expect([r.diagnostics, r.profiles]).toEqual([[], []]);
+  });
+
+  it('ignore the version, and say it when a profile is unknown or for another resource', () => {
+    const withProfile = (url: string) => json({ ...bloodPressure, meta: { profile: [url] } });
+    expect(withProfile(`${NL}nl-core-BloodPressure|0.12`).profiles[0]!.known).toBe(true);
+    const unknown = withProfile(`${NL}hg-ReferralTask`);
+    expect(unknown.diagnostics.map((d) => [d.code, d.severity])).toEqual([['FHIR-NL-006', 'info']]);
+    expect(unknown.profiles[0]!.known).toBe(false);
+    expect(found(withProfile(`${NL}nl-core-Patient`))).toEqual([
+      'FHIR-NL-007 Observation.meta.profile[0]',
+    ]);
+    expect(withProfile('http://hl7.org/fhir/StructureDefinition/Observation').profiles).toEqual([]);
+  });
+
+  it('work in XML and inside a Bundle, and mention an unknown profile once', () => {
+    const xml = parseFhir(
+      `<Patient xmlns="http://hl7.org/fhir"><meta><profile value="${NL}nl-core-Patient"/></meta><name><use value="official"/><given value="Jan"/></name></Patient>`,
+      'xml',
+      defs,
+    );
+    expect(new Set(found(xml))).toEqual(new Set(['FHIR-NL-002 Patient.name[0].given[0]']));
+    const resource = { ...bloodPressure, meta: { profile: ['https://example.org/eigen'] } };
+    const bundle = json({
+      resourceType: 'Bundle',
+      type: 'collection',
+      entry: [{ resource }, { resource }],
+    });
+    expect(found(bundle)).toEqual(['FHIR-NL-006 Bundle.entry[0].resource.meta.profile[0]']);
+  });
+});
+
 describe('personal data', () => {
   const PERSONAL = [
     '999999990',

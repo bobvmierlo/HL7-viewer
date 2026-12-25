@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { exampleDicom } from '../../../packages/dicom/src/write';
-import { EXAMPLE_FHIR_BUNDLE } from '../../../packages/fhir/src/examples';
+import { EXAMPLE_FHIR_BUNDLE, EXAMPLE_FHIR_PATIENT } from '../../../packages/fhir/src/examples';
 import { EXAMPLE_CDA } from '../../../packages/hl7v3/src/examples';
 
 const BSN = '111222333';
@@ -51,6 +51,25 @@ test('FHIR: view, follow a reference and edit, without any request', async ({ pa
   await page.getByTestId('edit-value').fill('onzin');
   await page.getByTestId('edit-apply').click();
   await expect(page.getByTestId('detail-diagnostics')).toContainText('onzin');
+  await app.done();
+});
+
+test('FHIR: checks the Dutch profile a message names, and says what was checked', async ({
+  page,
+}) => {
+  const app = await open(page);
+  const input = page.getByTestId('hl7-input');
+  const clear = () => page.getByRole('button', { name: 'Wissen' }).click();
+  await input.fill(EXAMPLE_FHIR_PATIENT);
+  await expect(page.getByTestId('diagnostics-ok')).toBeVisible();
+  await expect(page.getByTestId('checks-profiles')).toContainText('nl-core-Patient');
+  await clear();
+  await input.fill(EXAMPLE_FHIR_PATIENT.replace('iso21090-EN-qualifier', 'anders'));
+  await expect(page.getByTestId('diagnostic-source').first()).toHaveText('nl-core-NameInformation');
+  await clear();
+  await input.fill(EXAMPLE_FHIR_PATIENT.replace('nl-core-Patient', 'eigen-Patient'));
+  await expect(page.getByTestId('checks-profiles')).toContainText('eigen-Patient');
+  await expect(page.getByTestId('count-info')).toHaveAttribute('data-count', '1');
   await app.done();
 });
 

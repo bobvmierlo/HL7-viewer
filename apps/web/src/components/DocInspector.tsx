@@ -5,6 +5,7 @@ import { searchDoc, severityInTree, type DocView } from '../docModel';
 import type { DocRef } from '../docReference';
 import { findNode, type TreeNode } from '../model';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
+import { DocChecks } from './DocChecks';
 import { DocDetailPane } from './DocDetailPane';
 import { Narrative } from './Narrative';
 import { SearchResults } from './SearchResults';
@@ -65,7 +66,9 @@ export function DocInspector(p: Props) {
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-xs text-slate-500">{t(`doc.note.${doc.kind}`)}</p>
+          {doc.kind !== 'fhir' && (
+            <p className="mt-2 text-xs text-slate-500">{t(`doc.note.${doc.kind}`)}</p>
+          )}
         </section>
       )}
 
@@ -77,6 +80,8 @@ export function DocInspector(p: Props) {
         onJump={p.onJump}
         noneText={t(`doc.none.${doc.none}`)}
       />
+
+      {doc.checks && <DocChecks {...doc.checks} />}
 
       {doc.entries.length > 0 && (
         <details open={doc.entries.length <= 12} className={box}>

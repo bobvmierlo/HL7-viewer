@@ -20,7 +20,7 @@ bezoek werkt de tool offline.
 
 Mogelijkheden: viewer tot op subsubveld, validatie tegen de standaard (HL7 v2.1 t/m v2.9), naslag van
 HL7 v2 per versie, FHIR R4 en DICOM, Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen), EDIFACT
-(3i-berichten, MEDSPE, MEDMUT, MEDREC), FHIR R4 (controle tegen de basisstandaard, niet tegen profielen),
+(3i-berichten, MEDSPE, MEDMUT, MEDREC), FHIR R4 (controle tegen de basisstandaard en deels tegen de Nederlandse nl-core-profielen),
 CDA/HL7 v3 en DICOM-headers (bekijken) en gereedschap (anonimiseren, vergelijken, ACK, export). Een
 offline versie als één HTML-bestand staat bij elke [release](https://github.com/bobvmierlo/HL7-viewer/releases).
 Wijzigingen: [CHANGELOG.md](CHANGELOG.md).
@@ -43,7 +43,7 @@ pnpm --filter @hl7-viewer/web build:offline   # één HTML-bestand in apps/web/d
 
 ```sh
 pnpm defs   # schrijft packages/hl7v2-defs/data/*.json uit hl7v2-dictionary
-pnpm defs:fhir   # packages/fhir/data uit de FHIR R4-definities
+pnpm defs:fhir   # packages/fhir/data uit de FHIR R4-definities en nl-core-profielen
 pnpm defs:dicom  # packages/dicom/data uit DICOM PS3.6
 ```
 
@@ -74,7 +74,7 @@ De HL7 v2-definities zijn afgeleid van de HL7 Version 2-standaard (© Health Lev
 via [hl7v2-dictionary](https://github.com/panates/node-hl7v2) (BSD-3-Clause). Het Nederlandse profiel is
 gebaseerd op de implementatiegidsen van [Stichting HL7 Nederland](https://www.hl7.nl), de
 EDIFACT-definities op specificaties van [Nictiz](https://www.nictiz.nl) (CC BY 4.0), FHIR op
-[FHIR R4](https://hl7.org/fhir/R4/) (CC0) en DICOM op [PS3.6](https://www.dicomstandard.org) (© NEMA). Alle bronnen en
+[FHIR R4](https://hl7.org/fhir/R4/) en de nl-core-profielen van Nictiz (CC0) en DICOM op [PS3.6](https://www.dicomstandard.org) (© NEMA). Alle bronnen en
 licenties: [THIRD_PARTY.md](THIRD_PARTY.md), en in de app onder _Bronnen en licenties_.
 
 Beveiligingsprobleem gevonden? Zie [SECURITY.md](SECURITY.md).

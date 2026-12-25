@@ -8,32 +8,12 @@
  *   codes   code lists with a required binding: code → display
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { gzipSync, inflateRawSync } from 'node:zlib';
-import { source } from './sources.mjs';
+import { gzipSync } from 'node:zlib';
+import { fhirR4, unzip } from './sources.mjs';
 
-const zip = await source(
-  'fhir-r4-definitions.json.zip',
-  'https://hl7.org/fhir/R4/definitions.json.zip',
-  'ecd74b1d57d86869992b4171e490d1a3fcebb8877110756b73f7be0f7159f534',
-);
+const zip = await fhirR4();
 
-/** Read one file from the zip, through the central directory. */
-function unzip(name) {
-  let p = zip.readUInt32LE(zip.lastIndexOf(Buffer.from('PK\x05\x06')) + 16);
-  while (zip.readUInt32LE(p) === 0x02014b50) {
-    const n = zip.readUInt16LE(p + 28);
-    if (zip.toString('utf8', p + 46, p + 46 + n) === name) {
-      const at = zip.readUInt32LE(p + 42);
-      const start = at + 30 + zip.readUInt16LE(at + 26) + zip.readUInt16LE(at + 28);
-      const data = zip.subarray(start, start + zip.readUInt32LE(p + 20));
-      return JSON.parse(zip.readUInt16LE(p + 10) ? inflateRawSync(data) : data);
-    }
-    p += 46 + n + zip.readUInt16LE(p + 30) + zip.readUInt16LE(p + 32);
-  }
-  throw new Error(`${name} not in the zip`);
-}
-
-const resources = (file) => unzip(file).entry.map((e) => e.resource);
+const resources = (file) => unzip(zip, file).entry.map((e) => e.resource);
 const terminology = [...resources('valuesets.json'), ...resources('v3-codesystems.json')];
 const byUrl = (type) =>
   new Map(terminology.filter((r) => r.resourceType === type).map((r) => [r.url, r]));

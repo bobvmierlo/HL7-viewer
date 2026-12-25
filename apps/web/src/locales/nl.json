@@ -71,7 +71,7 @@
   "footer": {
     "disclaimer": "Ontwikkelaarstool, geen medisch hulpmiddel. Aan de validatie kunnen geen rechten worden ontleend.",
     "trademark": "HL7® en FHIR® zijn geregistreerde handelsmerken van Health Level Seven International; DICOM® van de National Electrical Manufacturers Association. Interop Viewer is niet verbonden aan of goedgekeurd door deze organisaties.",
-    "sources": "Definities: HL7 v2-standaard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Nederlands profiel: implementatiegidsen van Stichting HL7 Nederland. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), aangepast. FHIR R4: HL7 International (CC0). DICOM: gegevenswoordenboek uit PS3.6 (© NEMA).",
+    "sources": "Definities: HL7 v2-standaard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Nederlands profiel: implementatiegidsen van Stichting HL7 Nederland. EDIFACT-zorgberichten: Nictiz (CC BY 4.0), aangepast. FHIR R4: HL7 International (CC0); Nederlandse profielen: Nictiz (CC0). DICOM: gegevenswoordenboek uit PS3.6 (© NEMA).",
     "language": "Taal",
     "source": "Broncode (open source)",
     "visits": "We houden algemene, anonieme statistieken bij over het gebruik van deze site, zonder inhoud uit je berichten."
@@ -274,7 +274,17 @@
       "order": "{{name}} staat niet op de plek die de standaard voorschrijft",
       "reference": "{{reference}} staat niet in dit bericht",
       "version": "{{count}} elementen of codes kent FHIR R4 niet; misschien is dit een andere FHIR-versie",
-      "bsn": "BSN {{value}} is ongeldig (11-proef)"
+      "bsn": "BSN {{value}} is ongeldig (11-proef)",
+      "profile": {
+        "missing": "{{name}} ontbreekt, maar is verplicht in dit profiel",
+        "tooFew": "{{name}} komt {{count}} keer voor, in dit profiel minimaal {{min}}",
+        "tooMany": "{{name}} komt {{count}} keer voor, in dit profiel maximaal {{max}}",
+        "notAllowed": "{{name}} mag in dit profiel niet voorkomen",
+        "type": "{{name}} heeft een ander datatype dan dit profiel toestaat ({{types}})",
+        "value": "{{name}} hoort in dit profiel “{{value}}” te bevatten",
+        "resource": "Profiel {{profile}} is bedoeld voor {{type}}",
+        "unknown": "Niet gecontroleerd tegen profiel {{profile}}: dit profiel kent Interop Viewer niet"
+      }
     },
     "v3": {
       "bsn": "BSN {{value}} is ongeldig (11-proef)"
@@ -618,7 +628,7 @@
     "features": {
       "parse": "HL7 v2.1 tot en met v2.9 ontleden, van ADT en ORM tot ORU en SIU.",
       "edifact": "EDIFACT lezen: MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC en 3i-berichten.",
-      "fhir": "FHIR R4 lezen en controleren (JSON en XML), met verwijzingen binnen een Bundle.",
+      "fhir": "FHIR R4 lezen en controleren (JSON en XML), ook tegen de Nederlandse profielen (nl-core, zibs), met verwijzingen binnen een Bundle.",
       "cda": "CDA-documenten en HL7 v3-berichten bekijken, met de leesbare tekst erbij.",
       "dicom": "DICOM-bestanden openen en elke tag met naam en waarde opzoeken (geen beelden).",
       "validate": "Controleren tegen de standaard, Nederlandse profielen, IHE PAM of je eigen profiel.",
@@ -658,6 +668,10 @@
     "fhir": {
       "title": "FHIR R4",
       "text": "Resources, datatypes, korte omschrijvingen en verplichte codelijsten uit de definities van FHIR R4 (4.0.1) van HL7 International, vrijgegeven onder CC0."
+    },
+    "nlcore": {
+      "title": "Nederlandse FHIR-profielen",
+      "text": "Regels uit de nl-core-profielen voor zibs 2020 (FHIR R4) van Nictiz, vrijgegeven onder CC0. Aanpassingen: alleen wat afwijkt van FHIR R4 zelf, zonder codelijsten en invarianten."
     },
     "dicom": {
       "title": "DICOM",
@@ -707,13 +721,31 @@
       "hl7v3": "Zoek op element, uitleg of waarde",
       "dicom": "Zoek op tag (0010,0010), naam of waarde"
     },
+    "checks": {
+      "title": "Wat is gecontroleerd",
+      "base": {
+        "title": "Basis van FHIR R4",
+        "text": "Gecontroleerd: elementen, datatypes, verplichte velden en vaste codelijsten."
+      },
+      "profile": {
+        "title": "Nederlandse profielen (nl-core, zibs)",
+        "none": "Niet gecontroleerd: dit bericht noemt geen profiel in meta.profile.",
+        "known": "gedeeltelijk gecontroleerd: aantallen, datatypes en vaste waarden",
+        "unknown": "niet gecontroleerd, dit profiel is niet bekend",
+        "limits": "Niet gecontroleerd zijn de codelijsten van een profiel (zoals SNOMED CT) en regels tussen velden. De profielen zijn een bètaversie van Nictiz ({{version}}, zibs 2020)."
+      },
+      "exchange": {
+        "title": "Uitwisselbaarheid",
+        "text": "Niet te beoordelen aan één bericht. Of een ander systeem dit bericht goed verwerkt, hangt ook af van de onderlinge afspraken en blijkt pas uit een test met dat systeem."
+      }
+    },
     "note": {
-      "fhir": "Gecontroleerd tegen de basis van FHIR R4: elementen, datatypes, verplichte velden en vaste codelijsten. Niet tegen profielen, zoals de Nederlandse zibs.",
       "hl7v3": "Alleen om te bekijken: gecontroleerd is of de XML klopt en of een BSN geldig is, niet of het bericht aan de standaard voldoet.",
       "dicom": "Alleen de gegevens uit de header, niet het beeld zelf. Ook in het beeld kunnen patiëntgegevens staan."
     },
     "none": {
       "fhir": "Geen meldingen: elementen, waarden en verplichte velden kloppen volgens FHIR R4.",
+      "fhirProfile": "Geen meldingen: het bericht klopt volgens FHIR R4 en volgens de gecontroleerde onderdelen van het profiel.",
       "hl7v3": "Geen meldingen: de XML is goed gevormd.",
       "dicom": "Geen meldingen: het bestand is volledig gelezen."
     },

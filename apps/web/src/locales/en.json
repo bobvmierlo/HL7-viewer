@@ -71,7 +71,7 @@
   "footer": {
     "disclaimer": "Developer tool, not a medical device. No rights can be derived from the validation.",
     "trademark": "HL7® and FHIR® are registered trademarks of Health Level Seven International; DICOM® of the National Electrical Manufacturers Association. Interop Viewer is not affiliated with or endorsed by these organisations.",
-    "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted. FHIR R4: HL7 International (CC0). DICOM: data dictionary from PS3.6 (© NEMA).",
+    "sources": "Definitions: HL7 v2 standard (© Health Level Seven International) via hl7v2-dictionary (BSD-3-Clause). Dutch profile: implementation guides of Stichting HL7 Nederland. Dutch EDIFACT care messages: Nictiz (CC BY 4.0), adapted. FHIR R4: HL7 International (CC0); Dutch profiles: Nictiz (CC0). DICOM: data dictionary from PS3.6 (© NEMA).",
     "language": "Language",
     "source": "Source code (open source)",
     "visits": "We keep general, anonymous statistics about the use of this site, without any content from your messages."
@@ -274,7 +274,17 @@
       "order": "{{name}} is not in the position the standard prescribes",
       "reference": "{{reference}} is not in this message",
       "version": "{{count}} elements or codes are unknown in FHIR R4; this may be another FHIR version",
-      "bsn": "BSN {{value}} is invalid (check digit)"
+      "bsn": "BSN {{value}} is invalid (check digit)",
+      "profile": {
+        "missing": "{{name}} is missing but required in this profile",
+        "tooFew": "{{name}} occurs {{count}} times, at least {{min}} in this profile",
+        "tooMany": "{{name}} occurs {{count}} times, at most {{max}} in this profile",
+        "notAllowed": "{{name}} is not allowed in this profile",
+        "type": "{{name}} has another datatype than this profile allows ({{types}})",
+        "value": "{{name}} must contain “{{value}}” in this profile",
+        "resource": "Profile {{profile}} is meant for {{type}}",
+        "unknown": "Not checked against profile {{profile}}: Interop Viewer does not know this profile"
+      }
     },
     "v3": {
       "bsn": "BSN {{value}} is invalid (check digit)"
@@ -618,7 +628,7 @@
     "features": {
       "parse": "Parse HL7 v2.1 to v2.9, from ADT and ORM to ORU and SIU.",
       "edifact": "Read EDIFACT: MEDLAB, MEDRAD, MEDSPE, MEDMUT, MEDREC and 3i messages.",
-      "fhir": "Read and check FHIR R4 (JSON and XML), with references inside a Bundle.",
+      "fhir": "Read and check FHIR R4 (JSON and XML), also against the Dutch profiles (nl-core, zibs), with references inside a Bundle.",
       "cda": "View CDA documents and HL7 v3 messages, with their readable text.",
       "dicom": "Open DICOM files and look up every tag with its name and value (no images).",
       "validate": "Check against the standard, Dutch profiles, IHE PAM or your own profile.",
@@ -658,6 +668,10 @@
     "fhir": {
       "title": "FHIR R4",
       "text": "Resources, datatypes, short descriptions and required code lists from the FHIR R4 (4.0.1) definitions of HL7 International, released under CC0."
+    },
+    "nlcore": {
+      "title": "Dutch FHIR profiles",
+      "text": "Rules from the nl-core profiles for zibs 2020 (FHIR R4) by Nictiz, released under CC0. Changes: only what differs from FHIR R4 itself, without code lists and invariants."
     },
     "dicom": {
       "title": "DICOM",
@@ -707,13 +721,31 @@
       "hl7v3": "Search by element, description or value",
       "dicom": "Search by tag (0010,0010), name or value"
     },
+    "checks": {
+      "title": "What was checked",
+      "base": {
+        "title": "Base FHIR R4",
+        "text": "Checked: elements, datatypes, required fields and fixed code lists."
+      },
+      "profile": {
+        "title": "Dutch profiles (nl-core, zibs)",
+        "none": "Not checked: this message names no profile in meta.profile.",
+        "known": "partly checked: cardinality, datatypes and fixed values",
+        "unknown": "not checked, this profile is unknown",
+        "limits": "Not checked are the code lists of a profile (such as SNOMED CT) and rules between fields. The profiles are a beta version by Nictiz ({{version}}, zibs 2020)."
+      },
+      "exchange": {
+        "title": "Interoperability",
+        "text": "Cannot be judged from one message. Whether another system processes this message correctly also depends on mutual agreements, and only shows in a test with that system."
+      }
+    },
     "note": {
-      "fhir": "Checked against base FHIR R4: elements, datatypes, required fields and fixed code lists. Not against profiles, such as the Dutch zibs.",
       "hl7v3": "For viewing only: checked are whether the XML is well-formed and a BSN is valid, not whether the message conforms to the standard.",
       "dicom": "Only the data in the header, not the image itself. The image may contain patient data as well."
     },
     "none": {
       "fhir": "No findings: elements, values and required fields are correct according to FHIR R4.",
+      "fhirProfile": "No findings: the message is correct according to FHIR R4 and the parts of the profile that were checked.",
       "hl7v3": "No findings: the XML is well-formed.",
       "dicom": "No findings: the file was read completely."
     },
