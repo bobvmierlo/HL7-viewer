@@ -1,6 +1,6 @@
 {
   "name": "@hl7-viewer/web",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
     "@codemirror/commands": "^6.11.2",
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.3",
+    "@codemirror/view": "^6.44.4",
     "@hl7-viewer/core": "workspace:*",
     "@hl7-viewer/dicom": "workspace:*",
     "@hl7-viewer/edifact": "workspace:*",
@@ -27,7 +27,7 @@
     "@hl7-viewer/hl7v2-validator": "workspace:*",
     "@hl7-viewer/hl7v3": "workspace:*",
     "@hl7-viewer/markup": "workspace:*",
-    "i18next": "^27.2.15",
+    "i18next": "^27.2.16",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.4"
@@ -38,9 +38,9 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-singlefile": "^2.3.4",
     "workbox-build": "^7.4.1",

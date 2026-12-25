@@ -2,6 +2,13 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.14.2] - 2026-12-25
+
+### Gewijzigd
+
+- De HL7 v2-definities komen nu uit `hl7v2-dictionary` 2.4.4 (was 2.3.6). De inhoud is gelijk gebleven.
+- Gebruikte pakketten bijgewerkt, waaronder CodeMirror en i18next.
+
 ## [0.14.1] - 2026-12-25
 
 ### Gewijzigd
@@ -386,6 +393,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.14.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.2
 [0.14.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.1
 [0.14.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.0
 [0.13.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.13.0

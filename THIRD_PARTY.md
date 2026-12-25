@@ -7,7 +7,7 @@ open-source packages listed with their licences in the "Software" section.
 
 The HL7 v2 definitions (segments, fields, datatypes, message structures, trigger events and tables
 for HL7 v2.1 to v2.9) are derived from the HL7 Version 2 standard, © Health Level Seven
-International (https://www.hl7.org). They were generated from hl7v2-dictionary 2.3.6 by Panates
+International (https://www.hl7.org). They were generated from hl7v2-dictionary 2.4.4 by Panates
 (https://github.com/panates/node-hl7v2), BSD 3-Clause License:
 
 ```
