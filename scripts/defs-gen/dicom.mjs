@@ -9,8 +9,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { source } from './sources.mjs';
+import { VERSIONS } from './versions.mjs';
 
-const EDITION = '2026d';
+const EDITION = VERSIONS.dicom;
 const xml = (
   await source(
     `dicom-part06-${EDITION}.xml`,

@@ -1,0 +1,24 @@
+name: Sources
+
+# Elke maand: is er een nieuwe versie van nl-core, DICOM of HASP-paramedicus? Zo ja, dan komt er een
+# issue. Er wordt niets automatisch bijgewerkt.
+on:
+  schedule:
+    - cron: '23 5 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/defs-gen/check-sources.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

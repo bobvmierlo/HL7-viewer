@@ -206,4 +206,7 @@ het resultaat.
   statische pagina's.
 - **CI** (GitHub Actions): format, lint, typecheck, unit tests, beide builds, e2e, en controle dat de
   definitie-JSON reproduceerbaar is. Dependabot voor npm en Actions.
+- **Bronnen** staan op een vaste versie (`scripts/defs-gen/versions.mjs`). De workflow _Sources_ kijkt elke
+  maand of er een nieuwere is van nl-core, DICOM of het HASP-paramedicus-pakket van Nictiz en opent dan een
+  issue; bijwerken blijft handwerk.
 - Deployen en releases: [DEPLOY.md](DEPLOY.md).
