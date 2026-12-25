@@ -1,4 +1,7 @@
-/** Download a pinned source file once; the checksum guarantees the same input every time. */
+/**
+ * Download a pinned source file once; the checksum guarantees the same input every time. With a list
+ * of addresses, the first one that exists is used.
+ */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,10 +17,14 @@ export async function source(name, url, sha256) {
     const data = readFileSync(file);
     if (check(data)) return data;
   }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  let res;
+  for (const address of [url].flat()) {
+    res = await fetch(address);
+    if (res.ok) break;
+  }
+  if (!res.ok) throw new Error(`${res.url}: ${res.status}`);
   const data = Buffer.from(await res.arrayBuffer());
-  if (!check(data)) throw new Error(`${url}: the file changed (checksum differs)`);
+  if (!check(data)) throw new Error(`${res.url}: the file changed (checksum differs)`);
   mkdirSync(cache, { recursive: true });
   writeFileSync(file, data);
   return data;
