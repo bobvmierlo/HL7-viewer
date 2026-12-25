@@ -10,6 +10,6 @@
     "check": "node check-sources.mjs"
   },
   "devDependencies": {
-    "hl7v2-dictionary": "2.3.6"
+    "hl7v2-dictionary": "2.4.4"
   }
 }
