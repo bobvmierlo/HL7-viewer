@@ -24,6 +24,7 @@ import {
   type AnonymiseResult,
   type FhirDefinitions,
   type FhirNode,
+  type ProfileCheck,
 } from '@hl7-viewer/fhir';
 import type { PiiKind, TextEdit } from '@hl7-viewer/hl7v2-tools';
 import {
@@ -55,6 +56,8 @@ export interface DocView {
   entries: { path: string; type: string; text: string }[];
   /** Text for people in the document. */
   readable: { title: string; path: string; content: XmlElement }[];
+  /** FHIR: the profiles the message names, and the version of the profiles known here. */
+  checks?: { profiles: ProfileCheck[]; version: string };
   /** Key and values of the text when there are no findings. */
   none: string;
   /** Colours for the editor. */
@@ -170,7 +173,8 @@ export function buildFhirDoc(
       : [],
     entries,
     readable,
-    none: 'fhir',
+    ...(root ? { checks: { profiles: result.profiles, version: defs.nl.version } } : {}),
+    none: result.profiles.some((p) => p.known) ? 'fhirProfile' : 'fhir',
     syntax: { markup: format },
     anonymise: () => anonymiseFhir(input, result),
     edit: (path, value) => {

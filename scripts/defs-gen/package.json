@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "generate": "node generate.mjs",
-    "fhir": "node fhir.mjs",
+    "fhir": "node fhir.mjs && node nl-core.mjs",
     "dicom": "node dicom.mjs"
   },
   "devDependencies": {

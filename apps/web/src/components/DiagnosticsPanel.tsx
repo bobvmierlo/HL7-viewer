@@ -87,7 +87,7 @@ export function DiagnosticsPanel({ input, message, version, structure, onJump, n
                 <span className={`w-28 shrink-0 font-medium ${SEVERITY_TEXT[d.severity]}`}>
                   {t(`diagnostics.severity.${d.severity}`)}
                 </span>
-                <span className="w-32 shrink-0 font-mono text-xs">
+                <span className="w-32 shrink-0 font-mono text-xs break-words">
                   {d.path ?? (d.messageIndex === undefined ? t('diagnostics.inputLevel') : '')}
                 </span>
                 <span className="min-w-0 flex-1">

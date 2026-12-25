@@ -20,8 +20,8 @@ offline.
 
 Features: viewer down to sub-subcomponent level, validation against the standard (HL7 v2.1 to v2.9),
 a reference of HL7 v2 per version, FHIR R4 and DICOM, Dutch profiles (BSN, ZCO consents, custom profiles), EDIFACT
-(3i messages, MEDSPE, MEDMUT, MEDREC), FHIR R4 (checked against the base standard, not against
-profiles), CDA/HL7 v3 and DICOM headers (view) and tools (anonymise, compare, ACK, export). An offline version
+(3i messages, MEDSPE, MEDMUT, MEDREC), FHIR R4 (checked against the base standard and partly
+against the Dutch nl-core profiles), CDA/HL7 v3 and DICOM headers (view) and tools (anonymise, compare, ACK, export). An offline version
 as a single HTML file is attached to every [release](https://github.com/bobvmierlo/HL7-viewer/releases).
 Changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -43,7 +43,7 @@ pnpm --filter @hl7-viewer/web build:offline   # single HTML file in apps/web/dis
 
 ```sh
 pnpm defs   # writes packages/hl7v2-defs/data/*.json from hl7v2-dictionary
-pnpm defs:fhir   # packages/fhir/data from the FHIR R4 definitions
+pnpm defs:fhir   # packages/fhir/data from the FHIR R4 definitions and nl-core profiles
 pnpm defs:dicom  # packages/dicom/data from DICOM PS3.6
 ```
 
@@ -74,7 +74,7 @@ The HL7 v2 definitions are derived from the HL7 Version 2 standard (© Health Le
 International) via [hl7v2-dictionary](https://github.com/panates/node-hl7v2) (BSD-3-Clause). The
 Dutch profile is based on the implementation guides of [Stichting HL7 Nederland](https://www.hl7.nl),
 the EDIFACT definitions on specifications by [Nictiz](https://www.nictiz.nl) (CC BY 4.0), FHIR on
-[FHIR R4](https://hl7.org/fhir/R4/) (CC0) and DICOM on [PS3.6](https://www.dicomstandard.org) (© NEMA). All sources
+[FHIR R4](https://hl7.org/fhir/R4/) and the nl-core profiles of Nictiz (CC0) and DICOM on [PS3.6](https://www.dicomstandard.org) (© NEMA). All sources
 and licences: [THIRD_PARTY.md](THIRD_PARTY.md), and in the app under _Sources and licences_.
 
 Found a security issue? See [SECURITY.md](SECURITY.md).

@@ -77,6 +77,16 @@ UNE) follow ISO 9735.
 published by Health Level Seven International under Creative Commons "No Rights Reserved" (CC0):
 resources, datatypes, short descriptions, cardinalities and the code lists with a required binding.
 
+## Dutch FHIR profiles
+
+`packages/fhir/data/nl-core.json` is derived from the packages `nictiz.fhir.nl.r4.nl-core` and
+`nictiz.fhir.nl.r4.zib2020` (0.12.1-beta.1, https://simplifier.net/packages/nictiz.fhir.nl.r4.nl-core)
+of Nictiz, published under Creative Commons CC0 1.0, and the standard extensions of FHIR R4 they use.
+Only cardinalities, datatypes, fixed values and slices that differ from FHIR R4 are included; no value
+sets. Single LOINC and SNOMED CT codes that a profile fixes are included as identifiers, without
+descriptions. LOINC® is a registered trademark of Regenstrief Institute, Inc.; SNOMED CT® of SNOMED
+International.
+
 ## DICOM
 
 `packages/dicom/data` holds the tags, value representations, multiplicities and names, and the names

@@ -10,6 +10,7 @@ const SOURCES: Array<{ key: string; links: string[] }> = [
     links: ['https://www.nictiz.nl', 'https://creativecommons.org/licenses/by/4.0/'],
   },
   { key: 'fhir', links: ['https://hl7.org/fhir/R4/'] },
+  { key: 'nlcore', links: ['https://simplifier.net/packages/nictiz.fhir.nl.r4.nl-core'] },
   { key: 'dicom', links: ['https://www.dicomstandard.org'] },
   { key: 'software', links: ['https://github.com/bobvmierlo/HL7-viewer'] },
 ];

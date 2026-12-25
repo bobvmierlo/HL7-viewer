@@ -2,6 +2,25 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.14.0] - 2026-12-25
+
+### Toegevoegd
+
+- **Nederlandse FHIR-profielen**: noemt een FHIR-bericht in `meta.profile` een nl-core-profiel van Nictiz
+  (zibs 2020, FHIR R4), dan wordt het ook daartegen gecontroleerd: verplichte onderdelen, aantallen,
+  datatypes en vaste waarden. Bij elke melding staat het profiel. Codelijsten van de profielen, zoals
+  SNOMED CT, en regels tussen velden worden niet gecontroleerd. Een onbekend profiel wordt gemeld.
+- **Wat is gecontroleerd**: bij een FHIR-bericht staat nu wat er is gecontroleerd (basis van FHIR R4 en
+  Nederlandse profielen) en dat uitwisselbaarheid niet aan één bericht is te beoordelen.
+
+### Gewijzigd
+
+- De FHIR-voorbeelden met een patiënt voldoen aan nl-core-Patient.
+
+### Hersteld
+
+- Lange paden in de lijst met meldingen lopen niet meer over de tekst heen.
+
 ## [0.13.0] - 2026-12-24
 
 ### Toegevoegd
@@ -360,6 +379,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.14.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.0
 [0.13.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.13.0
 [0.12.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.12.0
 [0.11.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.11.2

@@ -15,17 +15,55 @@ export interface TypeDef {
   el: Record<string, ElementTuple>;
 }
 
+export type FixedValue = string | number | boolean | FixedValue[] | { [name: string]: FixedValue };
+
+/** How to recognise a slice: by a value, a datatype or the presence of an element. */
+export interface SliceMatch {
+  /** Below the element; absent for the element itself. */
+  path?: string;
+  value?: FixedValue;
+  types?: string[];
+  exists?: boolean;
+}
+
+/** What a profile adds to the base standard for one element. */
+export interface ProfileRule {
+  min?: number;
+  max?: number;
+  /** Datatypes left for a choice such as `value[x]`. */
+  types?: string[];
+  /** Profile for the element itself, by URL. */
+  profile?: string;
+  /** Must at least hold this. */
+  value?: FixedValue;
+  children?: Record<string, ProfileRule>;
+  slices?: Record<string, ProfileRule & { match: SliceMatch[] }>;
+}
+
+export interface ProfileDefinitions {
+  version: string;
+  /** By canonical URL. */
+  profiles: Record<string, ProfileRule & { type: string }>;
+}
+
 export interface FhirDefinitions {
   version: string;
   types: Record<string, TypeDef>;
   codes: Record<string, Record<string, string>>;
+  /** The Dutch profiles of Nictiz. */
+  nl: ProfileDefinitions;
 }
 
 let loading: Promise<FhirDefinitions> | undefined;
 
-/** The FHIR R4 definitions: a static asset of the site itself, like the HL7 v2 definitions. */
+/** FHIR R4 and the Dutch profiles: static assets of the site itself, like the HL7 v2 definitions. */
 export function loadFhirDefinitions(): Promise<FhirDefinitions> {
-  loading ??= import('../data/r4.json').then((m) => m.default as unknown as FhirDefinitions);
+  loading ??= Promise.all([import('../data/r4.json'), import('../data/nl-core.json')]).then(
+    ([r4, nl]) => ({
+      ...(r4.default as unknown as Omit<FhirDefinitions, 'nl'>),
+      nl: nl.default as unknown as ProfileDefinitions,
+    }),
+  );
   return loading;
 }
 

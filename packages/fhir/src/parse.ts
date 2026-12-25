@@ -8,6 +8,7 @@ import {
   type ElementDef,
   type FhirDefinitions,
 } from './defs.js';
+import { checkProfiles, type ProfileCheck } from './profiles.js';
 import { jsonTypeOf, validPrimitive } from './primitives.js';
 import { FHIR_NS, fromJson, resource, type RawItem } from './raw.js';
 
@@ -44,6 +45,8 @@ export interface FhirResult {
   format: 'json' | 'xml';
   root: FhirNode | undefined;
   diagnostics: Diagnostic[];
+  /** The profiles the resources say they follow, each once. */
+  profiles: ProfileCheck[];
 }
 
 export function* walk(node: FhirNode): Generator<FhirNode> {
@@ -55,6 +58,13 @@ export const child = (node: FhirNode | undefined, name: string): FhirNode | unde
   node?.children.find((c) => c.name === name);
 export const childValue = (node: FhirNode | undefined, name: string): string =>
   child(node, name)?.value ?? '';
+
+/** Where to report something missing: the whole element would underline everything in it. */
+export const startOf = (n: FhirNode) => ({
+  path: n.path,
+  start: n.start,
+  end: Math.min(n.end, n.start + (n.name || n.type).length + 2),
+});
 
 /** Enough to work with; a file of another kind or version could give one per element. */
 const MAX_FINDINGS = 1000;
@@ -88,7 +98,7 @@ export function parseFhir(
       }
     }
   }
-  if (!raw) return { format, root: undefined, diagnostics: all };
+  if (!raw) return { format, root: undefined, diagnostics: all, profiles: [] };
 
   let unknown = 0;
   const at = (n: FhirNode) => ({ path: n.path, start: n.start, end: n.end });
@@ -206,10 +216,7 @@ export function parseFhir(
         report('FHIR-003', 'error', {
           message: 'fhir.missing',
           params: { name: def.name, type },
-          path: node.path,
-          start: node.start,
-          // The whole element would underline everything in it.
-          end: Math.min(node.end, node.start + (item.name || type).length + 2),
+          ...startOf(node),
         });
       }
     }
@@ -296,10 +303,11 @@ export function parseFhir(
   const name = type ?? 'resource';
   const root = build({ ...raw, name }, { type: '', path: name, label: name });
   checkReferences(root, report);
+  const profiles = checkProfiles(root, defs, report);
   if (unknown > 0) {
     report('FHIR-012', 'info', { message: 'fhir.version', params: { count: unknown } });
   }
-  return { format, root, diagnostics: all };
+  return { format, root, diagnostics: all, profiles };
 }
 
 /** The resource a node is in: contained resources belong to the one around them. */
