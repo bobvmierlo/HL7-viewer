@@ -10,8 +10,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fhirR4, source, untar, unzip } from './sources.mjs';
+import { VERSIONS } from './versions.mjs';
 
-const VERSION = '0.12.1-beta.1';
+const VERSION = VERSIONS.nlCore;
 const PACKAGES = [
   ['nl-core', '5de0117fbb10dd2168283ec9d3b2c8502391b3074802bf3b46d0d514c863a527'],
   ['zib2020', 'c4fc5561cd592c8dc7760a5674c2c7998334f6197821096155ce357d2e7a0a8a'],

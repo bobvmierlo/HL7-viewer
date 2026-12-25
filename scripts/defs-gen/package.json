@@ -6,7 +6,8 @@
   "scripts": {
     "generate": "node generate.mjs",
     "fhir": "node fhir.mjs && node nl-core.mjs",
-    "dicom": "node dicom.mjs"
+    "dicom": "node dicom.mjs",
+    "check": "node check-sources.mjs"
   },
   "devDependencies": {
     "hl7v2-dictionary": "2.3.6"
