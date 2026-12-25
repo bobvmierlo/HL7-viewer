@@ -230,6 +230,12 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  scripts/defs-gen:
+    devDependencies:
+      hl7v2-dictionary:
+        specifier: 2.3.6
+        version: 2.3.6
+
 packages:
 
   '@apideck/better-ajv-errors@0.3.7':
@@ -847,6 +853,10 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@jsopen/objects@2.3.4':
+    resolution: {integrity: sha512-R4R8yZtzFJsdNLFp09Z0ph/br8F6zFbnlA/Px2m8QpXY0XhqZ4+IhBCijYJb4c0Q5t4uhNh4+bekwrkg+QzALg==}
+    engines: {node: '>= 16.0'}
 
   '@keyv/bigmap@1.3.1':
     resolution: {integrity: sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==}
@@ -1935,6 +1945,10 @@ packages:
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
+  hl7v2-dictionary@2.3.6:
+    resolution: {integrity: sha512-6wDfN+6d54VWGhqFrFz/rZ7ww8d9bndN2k5vVtx+Z9vvu2vNE773Kgr3XJZmv5bneoPvoj9jaCoZpyR+3e2hdw==}
+    engines: {node: '>=22.0'}
+
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
 
@@ -2608,6 +2622,13 @@ packages:
     engines: {node: '>=18.12'}
     peerDependencies:
       typescript: '>=4.8.4'
+
+  ts-gems@4.0.6:
+    resolution: {integrity: sha512-CPK+acQjr8fr0MuB+OHIwPB0YspxSSRZRvTBw+KO3Hb+S3L8azBv06a5OWYchvQGxBZLRdIfX35xr4e/AiWlWQ==}
+    engines: {node: '>=22'}
+
+  tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -3699,6 +3720,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@jsopen/objects@2.3.4':
+    dependencies:
+      tslib: 2.9.1
+
   '@keyv/bigmap@1.3.1(keyv@5.6.0)':
     dependencies:
       hashery: 1.5.1
@@ -4712,6 +4737,12 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
+  hl7v2-dictionary@2.3.6:
+    dependencies:
+      '@jsopen/objects': 2.3.4
+      ts-gems: 4.0.6
+      tslib: 2.9.1
+
   hookified@1.15.1: {}
 
   hookified@3.3.0: {}
@@ -5391,6 +5422,10 @@ snapshots:
   ts-api-utils@2.5.0(typescript@6.0.3):
     dependencies:
       typescript: 6.0.3
+
+  ts-gems@4.0.6: {}
+
+  tslib@2.9.1: {}
 
   type-check@0.4.0:
     dependencies:
