@@ -7,6 +7,9 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+        # Eigen PR: na een update moet eerst `pnpm defs` draaien, anders faalt CI.
+        exclude-patterns:
+          - hl7v2-dictionary
     ignore:
       # typescript-eslint ondersteunt TypeScript 7 nog niet; weghalen zodra dat wel zo is.
       - dependency-name: typescript
