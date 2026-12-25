@@ -15,8 +15,11 @@ const EDITION = VERSIONS.dicom;
 const xml = (
   await source(
     `dicom-part06-${EDITION}.xml`,
-    `https://dicom.nema.org/medical/dicom/${EDITION}/source/docbook/part06/part06.xml`,
-    'fa9f0f8d67eba692dcf95cfeae0a8f4e071beeb7844215a860bc4b9d5dfaad25',
+    // The newest edition is only at `current`; its own folder has the files once there is a newer one.
+    [EDITION, 'current'].map(
+      (folder) => `https://dicom.nema.org/medical/dicom/${folder}/source/docbook/part06/part06.xml`,
+    ),
+    'd0cad1e17e0ba90c56245cc353854be65139ebc2a27761544077d4c3024b5fb3',
   )
 ).toString('utf8');
 

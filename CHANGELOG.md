@@ -2,6 +2,13 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.14.1] - 2026-12-25
+
+### Gewijzigd
+
+- **DICOM** volgt nu editie 2026e van PS3.6 (was 2026d): de tag _Total Number of Frames in Concatenation_
+  (0020,9168) is nieuw, en (0010,0047), (0014,4106) en (0014,6025) mogen nog maar één waarde hebben.
+
 ## [0.14.0] - 2026-12-25
 
 ### Toegevoegd
@@ -379,6 +386,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.14.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.1
 [0.14.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.0
 [0.13.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.13.0
 [0.12.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.12.0
