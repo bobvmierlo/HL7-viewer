@@ -48,9 +48,17 @@
       "medmut": "EDIFACT MEDMUT 3.1 – admission message",
       "fhirPatient": "FHIR Patient (JSON)",
       "fhirBundle": "FHIR Bundle – lab result (JSON)",
-      "fhirXml": "FHIR (XML)",
+      "fhirXml": "FHIR Appointment (XML)",
       "cda": "CDA – specialist letter (Dutch)",
       "v3": "HL7 v3 – patient query (SOAP)",
+      "fhirImagingStudy": "FHIR ImagingStudy – chest CT (JSON)",
+      "fhirImagingBundle": "FHIR Bundle – radiology: order, study and report (JSON)",
+      "fhirMedication": "FHIR MedicationRequest – prescription (JSON)",
+      "fhirAllergy": "FHIR AllergyIntolerance – allergy (JSON)",
+      "fhirOutcome": "FHIR OperationOutcome – error response (JSON)",
+      "cdaRadiology": "CDA – radiology report",
+      "v3Response": "HL7 v3 – query response",
+      "v3Ack": "HL7 v3 – acknowledgement with an error",
       "dicom": "DICOM – CT (header)"
     }
   },
@@ -87,7 +95,7 @@
     "sending": "Sending",
     "receiving": "Receiving",
     "segments": "Segments",
-    "definitions": "Definitions: HL7 v{{version}}",
+    "definitions": "Checked against",
     "fallback": "MSH-12 says “{{requested}}”; using nearest version",
     "messages": "{{count}} messages in input",
     "message": "Message {{n}}",
@@ -98,7 +106,9 @@
     "address": "Address",
     "bsnValid": "11-test ✓",
     "bsnInvalid": "invalid (11-test)",
-    "bsnVerified": "verified {{date}}"
+    "bsnVerified": "verified {{date}}",
+    "versionAuto": "HL7 v{{version}} (automatic)",
+    "versionChosen": "MSH-12 says “{{requested}}”; you are checking against v{{version}}"
   },
   "tree": {
     "title": "Structure",
@@ -148,7 +158,8 @@
     },
     "undefined": "This position is not defined in the standard for this version.",
     "segmentUnknown": "This segment is not defined in HL7 v{{version}}.",
-    "definition": "Definition"
+    "definition": "Definition",
+    "sideEmpty": "Findings and field details appear here once there is a message."
   },
   "diagnostics": {
     "title": "Findings",
@@ -178,6 +189,13 @@
     "versionMissing": "Version (MSH-12) missing; checked against HL7 v{{used}}",
     "versionFallback": "Version {{requested}} is unknown; checked against HL7 v{{used}}",
     "structureUnknown": "Message type {{messageType}} is unknown in HL7 v{{version}}; structure not checked",
+    "encodingMissing": "Separators are missing in MSH-2 (normally ^~\\&); the rest of the message was not checked",
+    "encodingInvalid": "MSH-2 contains “{{value}}”, which are not separators (normally ^~\\&); the rest of the message was not checked",
+    "encodingDuplicate": "MSH-2 contains “{{value}}”: each separator may occur only once; the rest of the message was not checked",
+    "encodingShort": "MSH-2 has only some of the four separators (“{{value}}”); allowed only if the message does not use the others",
+    "encodingLong": "MSH-2 contains “{{value}}”: at most {{max}} separators in this version",
+    "messageStructureMissing": "Message structure (MSH-9.3) is missing; checked as {{used}}",
+    "messageStructureMismatch": "Message structure {{structure}} does not match {{messageType}} (expected {{expected}}); checked as {{used}}",
     "duplicateControlId": "Control ID {{id}} also occurs in message {{first}}",
     "batchCount": "{{segment}}-1 says {{expected}}, but there are {{actual}}",
     "missingSegment": "Required segment {{segment}} is missing after this segment (structure {{structure}})",

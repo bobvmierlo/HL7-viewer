@@ -214,7 +214,11 @@ test.describe('editor, grid and search', () => {
 
   test('shows a hover tooltip with the field name', async ({ page }) => {
     const pid = MESSAGE.split('\r').find((l) => l.startsWith('PID'))!;
+    // Wide enough to have the end of this long line in view.
+    await page.setViewportSize({ width: 1700, height: 900 });
     const p = await charPoint(page, 'PID|', pid.lastIndexOf('|F') + 1);
+    const editor = (await page.getByTestId('hl7-editor').boundingBox())!;
+    expect(p.x).toBeLessThan(editor.x + editor.width);
     await page.mouse.move(p.x, p.y);
     await expect(page.locator('.cm-hl7-tooltip')).toContainText('PID-8');
     await expect(page.locator('.cm-hl7-tooltip')).toContainText('Female');

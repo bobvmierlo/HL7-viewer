@@ -10,6 +10,7 @@ import type { NlPatient } from '@hl7-viewer/hl7v2-profiles';
 import { Summary } from './Summary';
 import { Tree } from './Tree';
 import { GridView } from './GridView';
+import { Side } from './SideColumn';
 import { SearchResults } from './SearchResults';
 import { DetailPane } from './DetailPane';
 import type { RefTarget } from '../referenceModel';
@@ -45,6 +46,9 @@ interface Props {
   query: string;
   onQuery: (q: string) => void;
   onReference?: (target: RefTarget) => void;
+  /** HL7 version chosen by the user, instead of the one in MSH-12. */
+  version: string | undefined;
+  onVersion: (version: string | undefined) => void;
 }
 
 const tabClass = (active: boolean) =>
@@ -135,26 +139,30 @@ export function Inspector(p: Props) {
       )}
 
       {!view && (p.validation?.input.length ?? 0) > 0 && (
-        <DiagnosticsPanel
-          input={p.validation!.input}
-          message={[]}
-          version={undefined}
-          structure={undefined}
-          onJump={p.onJump}
-        />
+        <Side slot="findings">
+          <DiagnosticsPanel
+            input={p.validation!.input}
+            message={[]}
+            version={undefined}
+            structure={undefined}
+            onJump={p.onJump}
+          />
+        </Side>
       )}
 
       {view && (
         <>
-          <Summary view={view} patient={p.patient} />
-          <DiagnosticsPanel
-            input={p.validation?.input ?? []}
-            message={messageDiagnostics}
-            version={current?.version}
-            structure={current?.structure}
-            onJump={p.onJump}
-          />
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <Summary view={view} patient={p.patient} version={p.version} onVersion={p.onVersion} />
+          <Side slot="findings">
+            <DiagnosticsPanel
+              input={p.validation?.input ?? []}
+              message={messageDiagnostics}
+              version={current?.version}
+              structure={current?.structure}
+              onJump={p.onJump}
+            />
+          </Side>
+          <div className="space-y-4">
             <section className="min-w-0 rounded-md border border-slate-200 dark:border-slate-700">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
                 <div className="flex items-center gap-1" role="tablist">
@@ -241,17 +249,19 @@ export function Inspector(p: Props) {
                 )}
               </div>
             </section>
-            <aside className="min-w-0 rounded-md border border-slate-200 p-3 lg:sticky lg:top-4 lg:max-h-[80vh] lg:self-start lg:overflow-auto dark:border-slate-700">
-              <h2 className="mb-2 font-semibold">{t('detail.title')}</h2>
-              <DetailPane
-                node={selectedNode}
-                defs={view.defs}
-                tables={p.tables}
-                diagnostics={nodeDiagnostics}
-                onEdit={p.onEdit}
-                onReference={p.onReference}
-              />
-            </aside>
+            <Side slot="details">
+              <aside className="min-h-0 min-w-0 overflow-auto rounded-md border border-slate-200 p-3 dark:border-slate-700">
+                <h2 className="mb-2 font-semibold">{t('detail.title')}</h2>
+                <DetailPane
+                  node={selectedNode}
+                  defs={view.defs}
+                  tables={p.tables}
+                  diagnostics={nodeDiagnostics}
+                  onEdit={p.onEdit}
+                  onReference={p.onReference}
+                />
+              </aside>
+            </Side>
           </div>
         </>
       )}

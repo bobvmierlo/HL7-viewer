@@ -48,9 +48,17 @@
       "medmut": "EDIFACT MEDMUT 3.1 – opnamebericht",
       "fhirPatient": "FHIR Patient (JSON)",
       "fhirBundle": "FHIR Bundle – labuitslag (JSON)",
-      "fhirXml": "FHIR (XML)",
+      "fhirXml": "FHIR Appointment – afspraak (XML)",
       "cda": "CDA – specialistenbrief",
       "v3": "HL7 v3 – zoekvraag patiënt (SOAP)",
+      "fhirImagingStudy": "FHIR ImagingStudy – CT thorax (JSON)",
+      "fhirImagingBundle": "FHIR Bundle – radiologie: aanvraag, onderzoek en verslag (JSON)",
+      "fhirMedication": "FHIR MedicationRequest – recept (JSON)",
+      "fhirAllergy": "FHIR AllergyIntolerance – allergie (JSON)",
+      "fhirOutcome": "FHIR OperationOutcome – foutantwoord (JSON)",
+      "cdaRadiology": "CDA – radiologieverslag",
+      "v3Response": "HL7 v3 – antwoord op zoekvraag",
+      "v3Ack": "HL7 v3 – ontvangstbevestiging met fout",
       "dicom": "DICOM – CT (header)"
     }
   },
@@ -87,7 +95,7 @@
     "sending": "Verzender",
     "receiving": "Ontvanger",
     "segments": "Segmenten",
-    "definitions": "Definities: HL7 v{{version}}",
+    "definitions": "Gecontroleerd tegen",
     "fallback": "MSH-12 zegt “{{requested}}”; dichtstbijzijnde versie gebruikt",
     "messages": "{{count}} berichten in invoer",
     "message": "Bericht {{n}}",
@@ -98,7 +106,9 @@
     "address": "Adres",
     "bsnValid": "11-proef ✓",
     "bsnInvalid": "ongeldig (11-proef)",
-    "bsnVerified": "geverifieerd {{date}}"
+    "bsnVerified": "geverifieerd {{date}}",
+    "versionAuto": "HL7 v{{version}} (automatisch)",
+    "versionChosen": "MSH-12 zegt “{{requested}}”; je controleert tegen v{{version}}"
   },
   "tree": {
     "title": "Structuur",
@@ -148,7 +158,8 @@
     },
     "undefined": "Deze positie is niet gedefinieerd in de standaard voor deze versie.",
     "segmentUnknown": "Dit segment is niet gedefinieerd in HL7 v{{version}}.",
-    "definition": "Definitie"
+    "definition": "Definitie",
+    "sideEmpty": "Meldingen en uitleg per veld verschijnen hier zodra er een bericht staat."
   },
   "diagnostics": {
     "title": "Meldingen",
@@ -178,6 +189,13 @@
     "versionMissing": "Versie (MSH-12) ontbreekt; gecontroleerd tegen HL7 v{{used}}",
     "versionFallback": "Versie {{requested}} is onbekend; gecontroleerd tegen HL7 v{{used}}",
     "structureUnknown": "Berichttype {{messageType}} is onbekend in HL7 v{{version}}; de structuur is niet gecontroleerd",
+    "encodingMissing": "Scheidingstekens ontbreken in MSH-2 (normaal ^~\\&); de rest van het bericht is niet gecontroleerd",
+    "encodingInvalid": "MSH-2 bevat “{{value}}”: dat zijn geen scheidingstekens (normaal ^~\\&); de rest van het bericht is niet gecontroleerd",
+    "encodingDuplicate": "MSH-2 bevat “{{value}}”: elk scheidingsteken mag maar één keer voorkomen; de rest van het bericht is niet gecontroleerd",
+    "encodingShort": "MSH-2 bevat maar een deel van de vier scheidingstekens (“{{value}}”); dat mag alleen als het bericht de andere niet gebruikt",
+    "encodingLong": "MSH-2 bevat “{{value}}”: maximaal {{max}} scheidingstekens in deze versie",
+    "messageStructureMissing": "Berichtstructuur (MSH-9.3) ontbreekt; gecontroleerd als {{used}}",
+    "messageStructureMismatch": "Berichtstructuur {{structure}} past niet bij {{messageType}} (verwacht {{expected}}); gecontroleerd als {{used}}",
     "duplicateControlId": "Control-ID {{id}} komt ook voor in bericht {{first}}",
     "batchCount": "{{segment}}-1 meldt {{expected}}, maar er zijn er {{actual}}",
     "missingSegment": "Verplicht segment {{segment}} ontbreekt na dit segment (structuur {{structure}})",

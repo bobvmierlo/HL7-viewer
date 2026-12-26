@@ -62,6 +62,8 @@ import {
   DOC_EXAMPLES,
   EDI_EXAMPLES,
   EXAMPLES,
+  FHIR_EXAMPLES,
+  V3_EXAMPLES,
   exampleDicomFile,
   exampleText,
   isExample,
@@ -78,6 +80,7 @@ import {
 import { DOC_KINDS, standardOf, type DocDefinitions, type DocRef } from './docReference';
 import { DocReference } from './components/DocReference';
 import { openFile, type OpenedFile } from './openFile';
+import { Columns } from './components/SideColumn';
 import { DocInspector } from './components/DocInspector';
 import { buildEdiViews, ediMessageAt } from './ediModel';
 import { EdiInspector } from './components/EdiInspector';
@@ -86,12 +89,19 @@ import { ProfileMenu } from './components/ProfileMenu';
 import { allProfiles, loadActive, loadOwnProfiles, saveActive, saveOwnProfiles } from './profiles';
 
 // Views per message, built on demand (hover and cursor can point into any message).
-const viewCache = new WeakMap<Message, { reference: Reference; view: MessageView }>();
-function cachedView(message: Message, reference: Reference): MessageView {
+const viewCache = new WeakMap<
+  Message,
+  { reference: Reference; version: string | undefined; view: MessageView }
+>();
+function cachedView(
+  message: Message,
+  reference: Reference,
+  version: string | undefined,
+): MessageView {
   const hit = viewCache.get(message);
-  if (hit && hit.reference === reference) return hit.view;
-  const view = buildMessageView(message, reference);
-  viewCache.set(message, { reference, view });
+  if (hit && hit.reference === reference && hit.version === version) return hit.view;
+  const view = buildMessageView(message, reference, version);
+  viewCache.set(message, { reference, version, view });
   return view;
 }
 
@@ -166,6 +176,8 @@ export function App() {
     () => (baseReference ? applyProfiles(baseReference, activeProfiles) : null),
     [baseReference, activeProfiles],
   );
+  /** Version to check HL7 v2 against, when chosen by hand; otherwise MSH-12 decides. */
+  const [hl7Version, setHl7Version] = useState<string | undefined>();
   const [messageIndex, setMessageIndex] = useState(0);
   const [selection, setSelection] = useState<Selection | undefined>();
   const [expanded, setExpanded] = useState<Set<string> | null>(null);
@@ -275,8 +287,10 @@ export function App() {
   const result = useMemo(() => (format === 'hl7v2' ? parseHl7v2(input) : null), [format, input]);
   const validation = useMemo(
     () =>
-      result && baseReference ? validateWithProfiles(result, baseReference, activeProfiles) : null,
-    [result, baseReference, activeProfiles],
+      result && baseReference
+        ? validateWithProfiles(result, baseReference, activeProfiles, hl7Version)
+        : null,
+    [result, baseReference, activeProfiles, hl7Version],
   );
   const allDiagnostics = useMemo(
     () =>
@@ -329,9 +343,9 @@ export function App() {
   const viewOf = useCallback(
     (i: number): MessageView | undefined => {
       const message = result?.messages[i];
-      return message && reference ? cachedView(message, reference) : undefined;
+      return message && reference ? cachedView(message, reference, hl7Version) : undefined;
     },
-    [result, reference],
+    [result, reference, hl7Version],
   );
 
   const messageCount = result?.messages.length ?? edi?.parsed.messages.length ?? 0;
@@ -414,6 +428,7 @@ export function App() {
       setPiiDismissed(false);
       setNotice(null);
       setOutput(null);
+      setHl7Version(undefined);
     }
   };
 
@@ -485,6 +500,7 @@ export function App() {
 
   const loadExample = (text: string) => {
     changeInput(text);
+    setHl7Version(undefined);
     // Examples are fictitious: no need to warn about personal data.
     setPiiDismissed(true);
     setNotice(null);
@@ -673,7 +689,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <header className="border-b border-slate-200 dark:border-slate-800">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[112rem] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
             <h1 className="text-xl font-bold">{t('app.title')}</h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">{t('app.tagline')}</p>
@@ -735,7 +751,10 @@ export function App() {
             </label>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-7xl gap-1 px-4 text-sm" aria-label={t('mode.label')}>
+        <nav
+          className="mx-auto flex max-w-[112rem] gap-1 px-4 text-sm"
+          aria-label={t('mode.label')}
+        >
           {(['inspect', 'compare', 'reference'] as const).map((m) => (
             <button
               key={m}
@@ -755,7 +774,7 @@ export function App() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-4 px-4 py-6">
+      <main className="mx-auto max-w-[112rem] space-y-4 px-4 py-6">
         {appMode === 'reference' && (
           <div
             className="flex flex-wrap gap-4 text-sm"
@@ -821,7 +840,18 @@ export function App() {
             reference={reference}
           />
         ) : (
-          <>
+          <Columns
+            empty={
+              !input.trim() && !dicomFile ? (
+                <p
+                  className="rounded-md border border-dashed border-slate-300 p-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400"
+                  data-testid="side-empty"
+                >
+                  {t('detail.sideEmpty')}
+                </p>
+              ) : undefined
+            }
+          >
             <section className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{t('input.label')}</h2>
@@ -894,12 +924,21 @@ export function App() {
                         ))}
                       </optgroup>
                     )}
-                    <optgroup label="FHIR, CDA, DICOM">
-                      {DOC_EXAMPLES.map((ex) => (
+                    <optgroup label="FHIR R4">
+                      {FHIR_EXAMPLES.map((ex) => (
                         <option key={ex.id} value={ex.id}>
                           {t(`input.exampleNames.${ex.id}`)}
                         </option>
                       ))}
+                    </optgroup>
+                    <optgroup label="CDA / HL7 v3">
+                      {V3_EXAMPLES.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {t(`input.exampleNames.${ex.id}`)}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="DICOM">
                       <option value="dicom">{t('input.exampleNames.dicom')}</option>
                     </optgroup>
                   </select>
@@ -1248,16 +1287,18 @@ export function App() {
                 query={query}
                 onQuery={search}
                 onReference={openReference}
+                version={hl7Version}
+                onVersion={setHl7Version}
               />
             )}
-          </>
+          </Columns>
         )}
       </main>
 
       {appMode === 'inspect' && <About onReference={() => openReference()} />}
 
       <footer className="border-t border-slate-200 dark:border-slate-800">
-        <div className="mx-auto max-w-7xl space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">
+        <div className="mx-auto max-w-[112rem] space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">
           <p>{t('footer.disclaimer')}</p>
           <p>{t('footer.sources')}</p>
           <p>{t('footer.trademark')}</p>

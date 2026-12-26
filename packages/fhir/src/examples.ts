@@ -168,3 +168,204 @@ export const EXAMPLE_FHIR_XML = `<?xml version="1.0" encoding="UTF-8"?>
   </participant>
 </Appointment>
 `;
+
+const PATIENT_REF = { reference: 'Patient/patient-1', display: 'Jan de Vries' };
+const REQUESTER = { display: 'A. Longarts' };
+const DCM = 'http://dicom.nema.org/resources/ontology/DCM';
+const CT_CHEST = {
+  coding: [{ system: 'http://loinc.org', code: '24627-2', display: 'CT Chest' }],
+  text: 'CT thorax',
+};
+
+/** One CT image, as listed in a series. */
+const ctImage = (series: number, n: number) => ({
+  uid: `2.25.20261210.${series}.${n}`,
+  sopClass: { system: 'urn:ietf:rfc:3986', code: 'urn:oid:1.2.840.10008.5.1.4.1.1.2' },
+  number: n,
+});
+
+const ctSeries = (n: number, started: string, description: string, instances: number) => ({
+  uid: `2.25.20261210.${n}`,
+  number: n,
+  modality: { system: DCM, code: 'CT', display: 'Computed Tomography' },
+  description,
+  numberOfInstances: instances,
+  bodySite: { system: 'http://snomed.info/sct', code: '51185008', display: 'Thoracic structure' },
+  started,
+  instance: Array.from({ length: instances }, (_, i) => ctImage(n, i + 1)),
+});
+
+const IMAGING_STUDY = {
+  resourceType: 'ImagingStudy',
+  id: 'ct-thorax',
+  identifier: [
+    { use: 'official', system: 'urn:dicom:uid', value: 'urn:oid:2.25.20261210' },
+    {
+      type: {
+        coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'ACSN' }],
+        text: 'Accession number',
+      },
+      system: 'https://voorbeeldziekenhuis.example/accession',
+      value: 'RAD20261210001',
+    },
+  ],
+  status: 'available',
+  modality: [{ system: DCM, code: 'CT', display: 'Computed Tomography' }],
+  subject: PATIENT_REF,
+  started: '2026-12-10T08:00:00+01:00',
+  basedOn: [{ reference: 'ServiceRequest/aanvraag-1', display: 'Aanvraag CT thorax' }],
+  referrer: REQUESTER,
+  numberOfSeries: 2,
+  numberOfInstances: 5,
+  procedureCode: [CT_CHEST],
+  reasonCode: [{ text: 'Hoesten sinds 3 weken' }],
+  description: 'CT thorax met contrast',
+  series: [
+    ctSeries(1, '2026-12-10T08:02:00+01:00', 'Overzicht', 2),
+    ctSeries(2, '2026-12-10T08:05:00+01:00', 'Thorax axiaal 1 mm', 3),
+  ],
+};
+
+/** A radiology order from request to report. */
+const IMAGING_BUNDLE = {
+  resourceType: 'Bundle',
+  type: 'collection',
+  timestamp: '2026-12-10T11:20:00+01:00',
+  entry: [
+    PATIENT,
+    {
+      resourceType: 'ServiceRequest',
+      id: 'aanvraag-1',
+      identifier: [{ system: 'https://voorbeeldziekenhuis.example/ordernummer', value: 'PLC789' }],
+      status: 'completed',
+      intent: 'order',
+      priority: 'routine',
+      code: CT_CHEST,
+      subject: PATIENT_REF,
+      authoredOn: '2026-12-09T09:05:00+01:00',
+      requester: REQUESTER,
+      reasonCode: [{ text: 'Hoesten sinds 3 weken' }],
+    },
+    IMAGING_STUDY,
+    {
+      resourceType: 'DiagnosticReport',
+      id: 'verslag-1',
+      text: {
+        status: 'generated',
+        div: '<div xmlns="http://www.w3.org/1999/xhtml"><p><b>CT thorax</b></p><p>Normale hartgrootte. Geen consolidaties, geen pleuravocht.</p><p><b>Conclusie:</b> geen afwijkingen die de klachten verklaren.</p></div>',
+      },
+      basedOn: [{ reference: 'ServiceRequest/aanvraag-1' }],
+      status: 'final',
+      category: [
+        {
+          coding: [
+            {
+              system: 'http://terminology.hl7.org/CodeSystem/v2-0074',
+              code: 'RAD',
+              display: 'Radiology',
+            },
+          ],
+        },
+      ],
+      code: {
+        coding: [
+          { system: 'http://loinc.org', code: '18748-4', display: 'Diagnostic imaging study' },
+        ],
+      },
+      subject: PATIENT_REF,
+      effectiveDateTime: '2026-12-10T08:00:00+01:00',
+      issued: '2026-12-10T11:20:00+01:00',
+      resultsInterpreter: [{ display: 'R. Radioloog' }],
+      imagingStudy: [{ reference: 'ImagingStudy/ct-thorax' }],
+      conclusion: 'Geen afwijkingen die de klachten verklaren.',
+    },
+  ].map((resource) => ({
+    fullUrl: `https://fhir.example.org/${resource.resourceType}/${resource.id}`,
+    resource,
+  })),
+};
+
+const MEDICATION_REQUEST = {
+  resourceType: 'MedicationRequest',
+  id: 'recept-1',
+  status: 'active',
+  intent: 'order',
+  medicationCodeableConcept: {
+    coding: [{ system: 'http://www.whocc.no/atc', code: 'N02BE01', display: 'paracetamol' }],
+    text: 'Paracetamol tablet 500 mg',
+  },
+  subject: PATIENT_REF,
+  authoredOn: '2026-12-09T10:30:00+01:00',
+  requester: REQUESTER,
+  dosageInstruction: [
+    {
+      text: 'Zo nodig 1 tot 2 tabletten, maximaal 4 keer per dag',
+      timing: { repeat: { frequencyMax: 4, frequency: 1, period: 1, periodUnit: 'd' } },
+      asNeededBoolean: true,
+      route: { text: 'oraal' },
+      doseAndRate: [
+        {
+          doseRange: { low: { value: 1, unit: 'tablet' }, high: { value: 2, unit: 'tabletten' } },
+        },
+      ],
+    },
+  ],
+  dispenseRequest: {
+    validityPeriod: { start: '2026-12-09', end: '2026-12-23' },
+    quantity: { value: 30, unit: 'tabletten' },
+  },
+};
+
+const ALLERGY = {
+  resourceType: 'AllergyIntolerance',
+  id: 'allergie-1',
+  clinicalStatus: {
+    coding: [
+      {
+        system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical',
+        code: 'active',
+      },
+    ],
+  },
+  verificationStatus: {
+    coding: [
+      {
+        system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification',
+        code: 'confirmed',
+      },
+    ],
+  },
+  type: 'allergy',
+  category: ['medication'],
+  criticality: 'high',
+  code: { text: 'Penicilline' },
+  patient: PATIENT_REF,
+  onsetDateTime: '2015',
+  recordedDate: '2026-12-09',
+  reaction: [{ manifestation: [{ text: 'Huiduitslag' }], severity: 'moderate' }],
+};
+
+/** What a FHIR server answers when it refuses a message. */
+const OPERATION_OUTCOME = {
+  resourceType: 'OperationOutcome',
+  issue: [
+    {
+      severity: 'error',
+      code: 'required',
+      diagnostics: 'Verplicht element ontbreekt: ImagingStudy.subject',
+      expression: ['ImagingStudy.subject'],
+    },
+    {
+      severity: 'warning',
+      code: 'code-invalid',
+      diagnostics: 'Onbekende code voor ImagingStudy.modality',
+      expression: ['ImagingStudy.modality[0]'],
+    },
+  ],
+};
+
+export const EXAMPLE_FHIR_IMAGING_STUDY = JSON.stringify(IMAGING_STUDY, null, 2);
+export const EXAMPLE_FHIR_IMAGING_BUNDLE = JSON.stringify(IMAGING_BUNDLE, null, 2);
+export const EXAMPLE_FHIR_MEDICATION = JSON.stringify(MEDICATION_REQUEST, null, 2);
+export const EXAMPLE_FHIR_ALLERGY = JSON.stringify(ALLERGY, null, 2);
+export const EXAMPLE_FHIR_OUTCOME = JSON.stringify(OPERATION_OUTCOME, null, 2);

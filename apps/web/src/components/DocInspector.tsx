@@ -8,6 +8,7 @@ import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { DocChecks } from './DocChecks';
 import { DocDetailPane } from './DocDetailPane';
 import { Narrative } from './Narrative';
+import { Side } from './SideColumn';
 import { SearchResults } from './SearchResults';
 import { Tree } from './Tree';
 
@@ -72,14 +73,16 @@ export function DocInspector(p: Props) {
         </section>
       )}
 
-      <DiagnosticsPanel
-        input={doc.diagnostics}
-        message={[]}
-        version={undefined}
-        structure={undefined}
-        onJump={p.onJump}
-        noneText={t(`doc.none.${doc.none}`)}
-      />
+      <Side slot="findings">
+        <DiagnosticsPanel
+          input={doc.diagnostics}
+          message={[]}
+          version={undefined}
+          structure={undefined}
+          onJump={p.onJump}
+          noneText={t(`doc.none.${doc.none}`)}
+        />
+      </Side>
 
       {doc.checks && <DocChecks {...doc.checks} />}
 
@@ -132,7 +135,7 @@ export function DocInspector(p: Props) {
       )}
 
       {doc.nodes.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="space-y-4">
           <section className="min-w-0 rounded-md border border-slate-200 dark:border-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
               <span className="font-semibold">{t('tree.title')}</span>
@@ -194,16 +197,18 @@ export function DocInspector(p: Props) {
               )}
             </div>
           </section>
-          <aside className="min-w-0 rounded-md border border-slate-200 p-3 lg:sticky lg:top-4 lg:max-h-[80vh] lg:self-start lg:overflow-auto dark:border-slate-700">
-            <h2 className="mb-2 font-semibold">{t('detail.title')}</h2>
-            <DocDetailPane
-              node={selectedNode}
-              diagnostics={nodeDiagnostics}
-              onEdit={p.onEdit}
-              onGoTo={p.onGoTo}
-              onReference={p.onReference}
-            />
-          </aside>
+          <Side slot="details">
+            <aside className="min-h-0 min-w-0 overflow-auto rounded-md border border-slate-200 p-3 dark:border-slate-700">
+              <h2 className="mb-2 font-semibold">{t('detail.title')}</h2>
+              <DocDetailPane
+                node={selectedNode}
+                diagnostics={nodeDiagnostics}
+                onEdit={p.onEdit}
+                onGoTo={p.onGoTo}
+                onReference={p.onReference}
+              />
+            </aside>
+          </Side>
         </div>
       )}
     </div>

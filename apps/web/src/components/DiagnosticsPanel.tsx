@@ -29,7 +29,7 @@ export function DiagnosticsPanel({ input, message, version, structure, onJump, n
 
   return (
     <section
-      className="rounded-md border border-slate-200 text-sm dark:border-slate-700"
+      className="@container rounded-md border border-slate-200 text-sm dark:border-slate-700"
       data-testid="diagnostics-panel"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 dark:border-slate-700">
@@ -69,7 +69,7 @@ export function DiagnosticsPanel({ input, message, version, structure, onJump, n
         </p>
       ) : (
         <ul
-          className="max-h-64 divide-y divide-slate-100 overflow-auto dark:divide-slate-800"
+          className="max-h-[min(16rem,35vh)] divide-y divide-slate-100 overflow-auto dark:divide-slate-800"
           data-testid="diagnostics"
         >
           {visible.map((d, i) => (
@@ -77,20 +77,20 @@ export function DiagnosticsPanel({ input, message, version, structure, onJump, n
               <button
                 type="button"
                 onClick={() => onJump(d)}
-                className="flex w-full items-baseline gap-2 px-3 py-1 text-left hover:bg-slate-50 dark:hover:bg-slate-900"
+                className="flex w-full flex-wrap items-baseline gap-x-2 px-3 py-1 text-left @2xl:flex-nowrap hover:bg-slate-50 dark:hover:bg-slate-900"
                 data-code={d.code}
                 data-path={d.path}
               >
                 <span
                   className={`inline-block h-2 w-2 shrink-0 rounded-full ${SEVERITY_DOT[d.severity]}`}
                 />
-                <span className={`w-28 shrink-0 font-medium ${SEVERITY_TEXT[d.severity]}`}>
+                <span className={`shrink-0 font-medium @2xl:w-28 ${SEVERITY_TEXT[d.severity]}`}>
                   {t(`diagnostics.severity.${d.severity}`)}
                 </span>
-                <span className="w-32 shrink-0 font-mono text-xs break-words">
+                <span className="min-w-0 font-mono text-xs break-words @2xl:w-32 @2xl:shrink-0">
                   {d.path ?? (d.messageIndex === undefined ? t('diagnostics.inputLevel') : '')}
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="order-last min-w-0 basis-full pl-4 @2xl:order-none @2xl:flex-1 @2xl:basis-0 @2xl:pl-0">
                   {diagnosticText(t, d)}
                   {d.source && (
                     <span
@@ -101,7 +101,9 @@ export function DiagnosticsPanel({ input, message, version, structure, onJump, n
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 font-mono text-[10px] text-slate-400">{d.code}</span>
+                <span className="ml-auto shrink-0 font-mono text-[10px] text-slate-400">
+                  {d.code}
+                </span>
               </button>
             </li>
           ))}

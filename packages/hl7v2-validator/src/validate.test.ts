@@ -215,3 +215,56 @@ describe('validateInput', () => {
     }
   });
 });
+
+describe('message header', () => {
+  const pid = 'PID|1||1^^^ZH^PI||Test^A';
+  const adt = (type: string, version: string, enc = '^~\\&') =>
+    msg(`MSH|${enc}|A|B|C|D|20261209||${type}|1|P|${version}`, 'EVN||20261209', pid, 'PV1|1|O');
+  const find = (input: string, code: string, forced?: string) =>
+    validateInput(parseHl7v2(input), ref, forced).messages[0]!.diagnostics.filter(
+      (d) => d.code === code,
+    );
+
+  it('reports a missing MSH-9.3 with the structure used', () => {
+    expect(find(adt('ADT^A01', '2.4'), 'HL7-MSG-006')).toMatchObject([
+      { severity: 'info', path: 'MSH-9.3', params: { used: 'ADT_A01' } },
+    ]);
+    const v28 = adt('ADT^A01', '2.8');
+    expect(find(v28, 'HL7-MSG-006')).toMatchObject([{ severity: 'warning' }]);
+    expect(codes(v28).filter((c) => c.endsWith('MSH-9.3'))).toHaveLength(1);
+    // MSH-9.3 does not exist yet in v2.3, and an acknowledgment may leave it out.
+    expect(find(adt('ADT^A01', '2.3'), 'HL7-MSG-006')).toEqual([]);
+    expect(find('MSH|^~\\&|A|B|C|D|20261209||ACK|1|P|2.4\rMSA|AA|1', 'HL7-MSG-006')).toEqual([]);
+  });
+
+  it('reports an MSH-9.3 that does not belong to the message type', () => {
+    expect(find(adt('ADT^A01^ORU_R01', '2.5.1'), 'HL7-MSG-007')).toMatchObject([
+      { severity: 'warning', params: { expected: 'ADT_A01', used: 'ORU_R01' } },
+    ]);
+    expect(find(adt('ADT^A01^XXX_X99', '2.5.1'), 'HL7-MSG-007')).toMatchObject([
+      { params: { used: 'ADT_A01' } },
+    ]);
+    expect(find(adt('ADT^A04^ADT_A01', '2.5.1'), 'HL7-MSG-007')).toEqual([]);
+  });
+
+  it('gives one error for unusable separators in MSH-2', () => {
+    for (const enc of ['^~^&', '^', '', 'HIS1']) {
+      const [m] = validateInput(parseHl7v2(adt('ADT^A01^ADT_A01', '2.5.1', enc)), ref).messages;
+      expect(m!.diagnostics, enc).toMatchObject([
+        { severity: 'error', code: 'HL7-SYNTAX-007', path: 'MSH-2' },
+      ]);
+    }
+    expect(find(adt('ADT^A01^ADT_A01', '2.5.1', '^~'), 'HL7-SYNTAX-007')).toMatchObject([
+      { severity: 'info' },
+    ]);
+    expect(find(adt('ADT^A01^ADT_A01', '2.5.1', '^~\\&#'), 'HL7-SYNTAX-007')).toHaveLength(1);
+    expect(find(adt('ADT^A01^ADT_A01', '2.7', '^~\\&#'), 'HL7-SYNTAX-007')).toEqual([]);
+  });
+
+  it('checks against a chosen version instead of MSH-12', () => {
+    const input = adt('ADT^A01', '2.3');
+    const r = validateInput(parseHl7v2(input), ref, '2.8').messages[0]!;
+    expect(r.version).toBe('2.8');
+    expect(find(input, 'HL7-MSG-006', '2.8')).toHaveLength(1);
+  });
+});

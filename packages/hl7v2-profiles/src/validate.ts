@@ -10,13 +10,15 @@ export function validateWithProfiles(
   result: ParseResult,
   ref: Reference,
   profiles: Profile[],
+  forcedVersion?: string,
 ): InputValidation {
   const profiled = applyProfiles(ref, profiles);
-  const validation = validateInput(result, profiled);
+  const validation = validateInput(result, profiled, forcedVersion);
   if (!profiles.some((p) => p.rules?.length)) return validation;
   return {
     ...validation,
     messages: validation.messages.map((mv, i) => {
+      if (mv.unchecked) return mv;
       const extra = checkRules(result.messages[i]!, profiles, mv.version, i);
       if (extra.length === 0) return mv;
       const diagnostics = [...mv.diagnostics, ...extra].sort(

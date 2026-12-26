@@ -11,7 +11,7 @@ export function About({ onReference }: { onReference: () => void }) {
   const features = t('about.features', { returnObjects: true }) as Record<string, string>;
   return (
     <section
-      className="mx-auto max-w-7xl space-y-3 px-4 pb-8 text-sm leading-relaxed text-slate-700 dark:text-slate-300"
+      className="mx-auto max-w-[112rem] space-y-3 px-4 pb-8 text-sm leading-relaxed text-slate-700 dark:text-slate-300"
       aria-labelledby="about"
       data-testid="about"
     >

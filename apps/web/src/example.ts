@@ -8,8 +8,23 @@ import {
   EXAMPLE_MEDVRI,
 } from '@hl7-viewer/edifact';
 import { exampleDicom, loadDicomDictionary, parseDicom } from '@hl7-viewer/dicom';
-import { EXAMPLE_FHIR_BUNDLE, EXAMPLE_FHIR_PATIENT, EXAMPLE_FHIR_XML } from '@hl7-viewer/fhir';
-import { EXAMPLE_CDA, EXAMPLE_V3 } from '@hl7-viewer/hl7v3';
+import {
+  EXAMPLE_FHIR_ALLERGY,
+  EXAMPLE_FHIR_BUNDLE,
+  EXAMPLE_FHIR_IMAGING_BUNDLE,
+  EXAMPLE_FHIR_IMAGING_STUDY,
+  EXAMPLE_FHIR_MEDICATION,
+  EXAMPLE_FHIR_OUTCOME,
+  EXAMPLE_FHIR_PATIENT,
+  EXAMPLE_FHIR_XML,
+} from '@hl7-viewer/fhir';
+import {
+  EXAMPLE_CDA,
+  EXAMPLE_CDA_RADIOLOGY,
+  EXAMPLE_V3,
+  EXAMPLE_V3_ACK,
+  EXAMPLE_V3_RESPONSE,
+} from '@hl7-viewer/hl7v3';
 
 const lines = (...l: string[]) => l.join('\r');
 
@@ -148,7 +163,7 @@ export const EXAMPLES: Example[] = [
   {
     id: 'ormO01',
     text: lines(
-      'MSH|^~\\&|EPD|ZIEKENHUIS|RIS|RADIOLOGIE|20261209091000||ORM^O01|ORM0001|P|2.4',
+      'MSH|^~\\&|EPD|ZIEKENHUIS|RIS|RADIOLOGIE|20261209091000||ORM^O01^ORM_O01|ORM0001|P|2.4',
       'PID|1||9999456^^^ZH^PI~999910012^^^NLMINBIZA^NNNLD||Visser^Piet^J||19521103|M',
       'PV1|1|O|RAD^^^ZIEKENHUIS',
       'ORC|NW|PLC789|||||^^^20261210080000^^R||20261209090500|||12345678^Specialist^S',
@@ -327,14 +342,27 @@ export function translateExample(input: string, lang: string): string | undefine
   return undefined;
 }
 
-/** FHIR, CDA and HL7 v3. */
-export const DOC_EXAMPLES: Example[] = [
+export const FHIR_EXAMPLES: Example[] = [
   { id: 'fhirPatient', text: EXAMPLE_FHIR_PATIENT },
   { id: 'fhirBundle', text: EXAMPLE_FHIR_BUNDLE },
+  { id: 'fhirImagingStudy', text: EXAMPLE_FHIR_IMAGING_STUDY },
+  { id: 'fhirImagingBundle', text: EXAMPLE_FHIR_IMAGING_BUNDLE },
+  { id: 'fhirMedication', text: EXAMPLE_FHIR_MEDICATION },
+  { id: 'fhirAllergy', text: EXAMPLE_FHIR_ALLERGY },
   { id: 'fhirXml', text: EXAMPLE_FHIR_XML },
-  { id: 'cda', text: EXAMPLE_CDA },
-  { id: 'v3', text: EXAMPLE_V3 },
+  { id: 'fhirOutcome', text: EXAMPLE_FHIR_OUTCOME },
 ];
+
+/** CDA and HL7 v3. */
+export const V3_EXAMPLES: Example[] = [
+  { id: 'cda', text: EXAMPLE_CDA },
+  { id: 'cdaRadiology', text: EXAMPLE_CDA_RADIOLOGY },
+  { id: 'v3', text: EXAMPLE_V3 },
+  { id: 'v3Response', text: EXAMPLE_V3_RESPONSE },
+  { id: 'v3Ack', text: EXAMPLE_V3_ACK },
+];
+
+export const DOC_EXAMPLES: Example[] = [...FHIR_EXAMPLES, ...V3_EXAMPLES];
 
 export const exampleDicomFile = {
   name: 'voorbeeld-ct.dcm',

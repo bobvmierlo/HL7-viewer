@@ -6,6 +6,7 @@ import { findNode, searchNodes, type TreeNode } from '../model';
 import type { EdiView } from '../ediModel';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { EdiDetailPane } from './EdiDetailPane';
+import { Side } from './SideColumn';
 import { SearchResults } from './SearchResults';
 import { Tree } from './Tree';
 
@@ -83,13 +84,15 @@ export function EdiInspector(p: Props) {
 
   if (!view) {
     return inputDiagnostics.length ? (
-      <DiagnosticsPanel
-        input={inputDiagnostics}
-        message={[]}
-        version={undefined}
-        structure={undefined}
-        onJump={p.onJump}
-      />
+      <Side slot="findings">
+        <DiagnosticsPanel
+          input={inputDiagnostics}
+          message={[]}
+          version={undefined}
+          structure={undefined}
+          onJump={p.onJump}
+        />
+      </Side>
     ) : null;
   }
 
@@ -158,18 +161,20 @@ export function EdiInspector(p: Props) {
         </p>
       </section>
 
-      <DiagnosticsPanel
-        input={inputDiagnostics}
-        message={messageDiagnostics}
-        version={undefined}
-        structure={undefined}
-        onJump={p.onJump}
-        noneText={
-          def ? t('edi.none', { message: `${def.type} ${def.version}` }) : t('edi.noneEnvelope')
-        }
-      />
+      <Side slot="findings">
+        <DiagnosticsPanel
+          input={inputDiagnostics}
+          message={messageDiagnostics}
+          version={undefined}
+          structure={undefined}
+          onJump={p.onJump}
+          noneText={
+            def ? t('edi.none', { message: `${def.type} ${def.version}` }) : t('edi.noneEnvelope')
+          }
+        />
+      </Side>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="space-y-4">
         <section className="min-w-0 rounded-md border border-slate-200 dark:border-slate-700">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
             <span className="font-semibold">{t('tree.title')}</span>
@@ -229,15 +234,17 @@ export function EdiInspector(p: Props) {
             )}
           </div>
         </section>
-        <aside className="min-w-0 rounded-md border border-slate-200 p-3 lg:sticky lg:top-4 lg:max-h-[80vh] lg:self-start lg:overflow-auto dark:border-slate-700">
-          <h2 className="mb-2 font-semibold">{t('detail.title')}</h2>
-          <EdiDetailPane
-            node={selectedNode}
-            diagnostics={nodeDiagnostics}
-            known={!!def}
-            onEdit={p.onEdit}
-          />
-        </aside>
+        <Side slot="details">
+          <aside className="min-h-0 min-w-0 overflow-auto rounded-md border border-slate-200 p-3 dark:border-slate-700">
+            <h2 className="mb-2 font-semibold">{t('detail.title')}</h2>
+            <EdiDetailPane
+              node={selectedNode}
+              diagnostics={nodeDiagnostics}
+              known={!!def}
+              onEdit={p.onEdit}
+            />
+          </aside>
+        </Side>
       </div>
     </div>
   );

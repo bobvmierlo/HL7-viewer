@@ -249,6 +249,42 @@ describe('compare', () => {
     ]);
   });
 
+  const ORU = [
+    'MSH|^~\\&|LAB|ZH|EPD|ZH|20260101120000||ORU^R01^ORU_R01|1|P|2.5.1',
+    'PID|1||1^^^ZH^PI||Test^A',
+    'OBR|1|A1|B1|BL^Bloed^L',
+  ];
+  const HB = 'OBX|1|NM|HB^Hb^L||8.1|mmol/L|||||F';
+  const LEUC = 'OBX|2|NM|LEUC^Leuco^L||12.4|10*9/L|||||F';
+  const TROMB = 'OBX|3|NM|TROMB^Trombo^L||250|10*9/L|||||F';
+  const rows = (a: string[], b: string[]) =>
+    compareMessages(
+      parseHl7v2([...ORU, ...a].join('\r')).messages[0]!,
+      parseHl7v2([...ORU, ...b].join('\r')).messages[0]!,
+    ).rows.map((r) => `${r.kind} ${r.path}`);
+
+  it('pairs repeated segments on content, so a missing one is one difference', () => {
+    expect(rows([HB, LEUC, TROMB], [LEUC, TROMB])).toEqual(['removed OBX']);
+    // Renumbered set IDs only follow from the missing segment.
+    expect(
+      rows([HB, LEUC, TROMB], [LEUC.replace('|2|', '|1|'), TROMB.replace('|3|', '|2|')]),
+    ).toEqual(['removed OBX']);
+    expect(rows([LEUC, TROMB], [HB, LEUC, TROMB])).toEqual(['added OBX']);
+  });
+
+  it('still shows a changed value, a renamed code and a wrong set ID as a change', () => {
+    expect(rows([HB, LEUC], [HB.replace('8.1', '7.9'), LEUC])).toEqual(['changed OBX-5']);
+    expect(rows([HB, LEUC], [HB.replace('HB^', 'HGB^'), LEUC])).toEqual(['changed OBX-3.1']);
+    expect(rows([HB, LEUC], [HB, LEUC.replace('|2|', '|7|')])).toEqual(['changed OBX[2]-1']);
+  });
+
+  it('pairs note lines on their text', () => {
+    const nte = (n: number, text: string) => `NTE|${n}||${text}`;
+    expect(rows([nte(1, 'a'), nte(2, 'b'), nte(3, 'c')], [nte(1, 'a'), nte(2, 'c')])).toEqual([
+      'removed NTE[2]',
+    ]);
+  });
+
   it('compares inputs message by message', () => {
     const r = compareInputs(parseHl7v2(`${ADT}\r${ADT}`), parseHl7v2(ADT));
     expect(r.messages[0]!.diff!.rows).toEqual([]);

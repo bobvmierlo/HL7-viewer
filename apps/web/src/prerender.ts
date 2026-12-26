@@ -183,12 +183,12 @@ function layout(site: Site, route: Route, main: string, crumbs: Array<[string, s
         .join('')}</ol></nav>`
     : '';
   return `<div class="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-<header class="border-b border-slate-200 dark:border-slate-800"><div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+<header class="border-b border-slate-200 dark:border-slate-800"><div class="mx-auto flex max-w-[112rem] flex-wrap items-center justify-between gap-3 px-4 py-3">
 <div><p class="text-xl font-bold"><a href="${homePath(route.lang)}">${esc(t('app.title'))}</a></p><p class="text-sm text-slate-600 dark:text-slate-400">${esc(t('app.tagline'))}</p></div>
 <nav class="flex gap-4 text-sm"><a class="${link}" href="${homePath(route.lang)}">${esc(t('seo.home'))}</a><a class="${link}" href="${refPath(route.lang)}">${esc(t('seo.reference'))}</a><a class="${link}" href="${esc(routePath({ ...route, lang: other }))}" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a></nav>
 </div></header>
-<main class="mx-auto max-w-7xl space-y-4 px-4 py-6">${nav}${main}</main>
-<footer class="border-t border-slate-200 dark:border-slate-800"><div class="mx-auto max-w-7xl space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">
+<main class="mx-auto max-w-[112rem] space-y-4 px-4 py-6">${nav}${main}</main>
+<footer class="border-t border-slate-200 dark:border-slate-800"><div class="mx-auto max-w-[112rem] space-y-1 px-4 py-4 text-xs text-slate-600 dark:text-slate-400">
 <p>${esc(t('footer.disclaimer'))}</p><p>${esc(t('footer.sources'))}</p><p>${esc(t('footer.trademark'))}</p>
 <p>${esc(t('footer.visits'))}</p>
 <p>Interop Viewer v${esc(site.appVersion)} · <a class="underline" href="https://github.com/bobvmierlo/HL7-viewer" rel="noopener noreferrer">${esc(t('footer.source'))}</a> · <a class="underline" href="/licenses.txt">${esc(t('credits.link'))}</a></p>

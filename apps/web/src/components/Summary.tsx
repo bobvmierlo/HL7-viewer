@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { AVAILABLE_VERSIONS } from '@hl7-viewer/hl7v2-defs';
 import type { NlPatient } from '@hl7-viewer/hl7v2-profiles';
 import type { MessageView } from '../model';
 
@@ -22,7 +23,15 @@ function Item({
   );
 }
 
-export function Summary({ view, patient }: { view: MessageView; patient?: NlPatient | undefined }) {
+interface Props {
+  view: MessageView;
+  patient?: NlPatient | undefined;
+  /** HL7 version chosen by the user; otherwise MSH-12 decides. */
+  version: string | undefined;
+  onVersion: (version: string | undefined) => void;
+}
+
+export function Summary({ view, patient, version, onVersion }: Props) {
   const { t } = useTranslation();
   const counts = new Map<string, number>();
   for (const s of view.segments) counts.set(s.label, (counts.get(s.label) ?? 0) + 1);
@@ -73,17 +82,39 @@ export function Summary({ view, patient }: { view: MessageView; patient?: NlPati
           <Item label={t('summary.address')} value={patient.address} testId="summary-address" />
         </div>
       )}
-      <p className="font-mono text-xs text-slate-600 dark:text-slate-400">
-        {[...counts].map(([id, n]) => (n > 1 ? `${id}×${n}` : id)).join(' · ')}
-      </p>
-      <p className="text-xs text-slate-500">
-        {t('summary.definitions', { version: view.defs.version })}
-        {!view.exactVersion && (
-          <span className="ml-2 text-amber-700 dark:text-amber-400" data-testid="version-fallback">
-            ({t('summary.fallback', { requested: view.requestedVersion || '—' })})
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+        <p className="font-mono">
+          {[...counts].map(([id, n]) => (n > 1 ? `${id}×${n}` : id)).join(' · ')}
+        </p>
+        <label className="flex items-center gap-1">
+          {t('summary.definitions')}
+          <select
+            value={version ?? ''}
+            onChange={(e) => onVersion(e.target.value || undefined)}
+            className="rounded border border-slate-300 bg-transparent px-1 py-0.5 dark:border-slate-700 dark:bg-slate-950"
+            data-testid="version-select"
+          >
+            <option value="">{t('summary.versionAuto', { version: view.ownVersion })}</option>
+            {AVAILABLE_VERSIONS.map((v) => (
+              <option key={v} value={v}>
+                HL7 v{v}
+              </option>
+            ))}
+          </select>
+        </label>
+        {version && version !== view.requestedVersion ? (
+          <span className="text-amber-700 dark:text-amber-400" data-testid="version-chosen">
+            {t('summary.versionChosen', { requested: view.requestedVersion || '—', version })}
           </span>
+        ) : (
+          !version &&
+          !view.exactVersion && (
+            <span className="text-amber-700 dark:text-amber-400" data-testid="version-fallback">
+              ({t('summary.fallback', { requested: view.requestedVersion || '—' })})
+            </span>
+          )
         )}
-      </p>
+      </div>
     </section>
   );
 }
