@@ -67,6 +67,7 @@ const DATES = [
   'date',
   'birthDate',
   'timestamp',
+  'started',
   'start',
 ];
 
@@ -81,7 +82,8 @@ export function describeResource(n: FhirNode): string {
     concept(child(n, 'code')) ||
     (medication ? describeElement(medication) : '') ||
     concept(child(n, 'type')) ||
-    concept(child(n, 'class'));
+    concept(child(n, 'class')) ||
+    childValue(n, 'description');
   const valueNode = n.children.find((c) => c.def?.name === 'value[x]');
   const value = valueNode ? (valueNode.value ?? describeElement(valueNode)) : '';
   const date = DATES.map((d) => childValue(n, d)).find(Boolean);

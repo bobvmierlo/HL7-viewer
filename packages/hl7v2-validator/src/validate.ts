@@ -1,5 +1,6 @@
 import type { Diagnostic, Severity } from '@hl7-viewer/core';
 import {
+  compareVersions,
   componentDef,
   isComposite,
   resolveStructure,
@@ -33,6 +34,8 @@ export interface MessageValidation {
   structure?: string;
   /** Definitions version used. */
   version: string;
+  /** The separators in MSH-2 are unusable, so nothing after them was checked. */
+  unchecked?: true;
 }
 
 export interface InputValidation {
@@ -234,6 +237,8 @@ function checkRepetition(
     compDefs.forEach((cdef, ci) => {
       if (cdef?.opt !== 'R') return;
       const comp = rep.components[ci];
+      // MSH-9.3 has its own finding, which also names the structure used (checkMessageStructure).
+      if (repPath.base.segment === 'MSH' && repPath.base.field === 9 && ci === 2) return;
       if (!comp || comp.raw === '') {
         const component = ci + 1;
         ctx.out.add(
@@ -352,16 +357,88 @@ function checkSegment(ctx: FieldCtx, seg: Segment, segmentIndex: number, segPath
   }
 }
 
-/** Validate one message: version, structure, segments, fields, components and values. */
+/**
+ * MSH-2 holds the component, repetition, escape and subcomponent separators; v2.7 added a fifth
+ * (truncation). Returns false when the message cannot be split reliably with these characters.
+ */
+function checkEncoding(out: Collector, raw: string, span: Span | undefined, version: string) {
+  const add = (severity: Severity, message: string, params?: Record<string, string | number>) =>
+    out.add(severity, 'HL7-SYNTAX-007', message, 'MSH-2', span, params);
+  const chars = [...raw];
+  if (chars.length < 2) {
+    add('error', 'encodingMissing');
+    return false;
+  }
+  if (chars.some((c) => /[\p{L}\p{N}\s]/u.test(c))) {
+    add('error', 'encodingInvalid', { value: raw });
+    return false;
+  }
+  if (new Set(chars).size < chars.length) {
+    add('error', 'encodingDuplicate', { value: raw });
+    return false;
+  }
+  // The escape and subcomponent characters may be left out when a message does not use them.
+  if (chars.length < 4) add('info', 'encodingShort', { value: raw });
+  const max = compareVersions(version, '2.7') >= 0 ? 5 : 4;
+  if (chars.length > max) add('warning', 'encodingLong', { value: raw, max });
+  return true;
+}
+
+/** MSH-9.3 against the message type and event; `used` is the structure the message is checked as. */
+function checkMessageStructure(
+  out: Collector,
+  defs: VersionDefinitions,
+  field: Field | undefined,
+  given: { type: string; event: string; structure: string },
+  used: string,
+) {
+  const dt = defs.segments['MSH']?.fields[8]?.dt;
+  const def = componentDef(defs, dt, 3);
+  // Before v2.3.1 there is no MSH-9.3. A general acknowledgment (`ACK`) may leave it out.
+  if (!def) return;
+  const messageType = [given.type, given.event].filter(Boolean).join('^');
+  if (!given.structure) {
+    const required = def.opt === 'R';
+    if (given.type === 'ACK' && !required) return;
+    out.add(
+      required ? 'warning' : 'info',
+      'HL7-MSG-006',
+      'messageStructureMissing',
+      'MSH-9.3',
+      field,
+      { used },
+    );
+    return;
+  }
+  const byEvent = given.event ? `${given.type}_${given.event}` : '';
+  const expected = defs.messages[byEvent] ? byEvent : defs.events[byEvent];
+  const actual = defs.messages[given.structure] ? given.structure : defs.events[given.structure];
+  if (!expected || actual === expected) return;
+  out.add(
+    'warning',
+    'HL7-MSG-007',
+    'messageStructureMismatch',
+    'MSH-9.3',
+    field?.repetitions[0]?.components[2] ?? field,
+    { structure: given.structure, messageType, expected, used },
+  );
+}
+
+/**
+ * Validate one message: version, structure, segments, fields, components and values. With
+ * `forcedVersion` it is checked against that version instead of the one in MSH-12.
+ */
 export function validateMessage(
   message: Message,
   ref: Reference,
   messageIndex?: number,
+  forcedVersion?: string,
 ): MessageValidation {
   const out = new Collector(messageIndex);
   const msh = message.segments[0];
   const requested = getValue(message, 'MSH', 12);
-  const { version, exact } = resolveVersion(requested);
+  const { version: ownVersion, exact } = resolveVersion(requested);
+  const version = forcedVersion && ref.versions.has(forcedVersion) ? forcedVersion : ownVersion;
   const defs = ref.versions.get(version)!;
   const mshField = (n: number) => msh?.fields.find((f) => f.position === n);
 
@@ -374,6 +451,17 @@ export function validateMessage(
       requested,
       used: version,
     });
+  }
+
+  const encoding = mshField(2);
+  if (!checkEncoding(out, encoding?.raw ?? '', encoding ?? msh, version)) {
+    // Everything after this would be split in the wrong places: one clear finding instead.
+    return {
+      diagnostics: out.diagnostics.filter((d) => d.path === 'MSH-2'),
+      groups: message.segments.map(() => []),
+      version,
+      unchecked: true,
+    };
   }
 
   const counts = new Map<string, number>();
@@ -393,6 +481,13 @@ export function validateMessage(
   const structure = resolveStructure(defs, type, event, structureName);
   let groups: GroupRef[][] = message.segments.map(() => []);
   if (structure) {
+    checkMessageStructure(
+      out,
+      defs,
+      mshField(9),
+      { type, event, structure: structureName },
+      structure.name,
+    );
     const match = matchStructure(message.segments, paths, structure.name, structure.def);
     groups = match.groups;
     for (const d of match.diagnostics) {
@@ -422,8 +517,12 @@ const fieldValue = (seg: Segment, n: number) =>
   seg.fields.find((f) => f.position === n)?.repetitions[0]?.components[0]?.raw ?? '';
 
 /** Validate every message of a parse result, plus batch counts and duplicate control IDs. */
-export function validateInput(result: ParseResult, ref: Reference): InputValidation {
-  const messages = result.messages.map((m, i) => validateMessage(m, ref, i));
+export function validateInput(
+  result: ParseResult,
+  ref: Reference,
+  forcedVersion?: string,
+): InputValidation {
+  const messages = result.messages.map((m, i) => validateMessage(m, ref, i, forcedVersion));
   const input: Diagnostic[] = [...result.diagnostics];
 
   // MSH-10 must be unique within the input (a batch is sent as one unit).

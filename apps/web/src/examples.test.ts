@@ -3,7 +3,17 @@ import { preloadAll } from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2 } from '@hl7-viewer/hl7v2-parser';
 import { NL_BASE, nlPatient, validateWithProfiles } from '@hl7-viewer/hl7v2-profiles';
 import { parseEdifact, validateEdifact } from '@hl7-viewer/edifact';
-import { EDI_EXAMPLES, EXAMPLES, exampleText, translateExample } from './example';
+import { loadFhirDefinitions } from '@hl7-viewer/fhir';
+import { detectFormat } from '@hl7-viewer/core';
+import { buildFhirDoc, buildV3Doc } from './docModel';
+import {
+  EDI_EXAMPLES,
+  EXAMPLES,
+  FHIR_EXAMPLES,
+  V3_EXAMPLES,
+  exampleText,
+  translateExample,
+} from './example';
 
 const ref = await preloadAll();
 
@@ -43,6 +53,32 @@ describe('EDIFACT examples', () => {
       const v = validateEdifact(parsed);
       const all = [...parsed.diagnostics, ...v.diagnostics].filter((d) => d.severity !== 'info');
       expect(all.map((d) => `${d.code} ${d.path}`)).toEqual([]);
+    });
+  }
+});
+
+describe('FHIR, CDA and HL7 v3 examples', () => {
+  for (const ex of FHIR_EXAMPLES) {
+    it(`${ex.id} has no findings`, async () => {
+      const format = detectFormat(ex.text);
+      expect(format).toMatch(/^fhir-/);
+      const defs = await loadFhirDefinitions();
+      const doc = buildFhirDoc(ex.text, format === 'fhir-xml' ? 'xml' : 'json', defs);
+      expect(doc.title).not.toBe('');
+      expect(doc.diagnostics.map((d) => `${d.message} ${d.path}`)).toEqual([]);
+    });
+  }
+  it('an ImagingStudy is known by its description and date', async () => {
+    const study = FHIR_EXAMPLES.find((e) => e.id === 'fhirImagingStudy')!;
+    const doc = buildFhirDoc(study.text, 'json', await loadFhirDefinitions());
+    expect(doc.subtitle).toBe('CT thorax met contrast · 2026-12-10');
+  });
+  for (const ex of V3_EXAMPLES) {
+    it(`${ex.id} has no findings`, () => {
+      expect(detectFormat(ex.text)).toBe('hl7v3');
+      const doc = buildV3Doc(ex.text, 'nl');
+      expect(doc.items.length).toBeGreaterThan(3);
+      expect(doc.diagnostics).toEqual([]);
     });
   }
 });

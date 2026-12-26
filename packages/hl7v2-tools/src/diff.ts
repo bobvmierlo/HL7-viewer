@@ -74,22 +74,103 @@ function leaves(seg: Segment, ignore: CompareOptions['ignoreField']): Map<string
   return out;
 }
 
-/** Longest common subsequence of segment ids: pairs of indexes that line up. */
-function alignSegments(a: Segment[], b: Segment[]): Array<[number | null, number | null]> {
+/** The field that says what a repeated segment is about, e.g. the test code in OBX-3. */
+const KEY_FIELD: Record<string, number> = {
+  AL1: 3,
+  DG1: 3,
+  FT1: 7,
+  GT1: 3,
+  IN1: 3,
+  NK1: 2,
+  OBR: 4,
+  OBX: 3,
+  ORC: 2,
+  PR1: 3,
+  RXA: 5,
+  RXC: 2,
+  RXE: 2,
+  RXO: 1,
+  SPM: 4,
+  ZCO: 2,
+};
+
+/** Fields that only number the segments: no sign that two segments are the same. */
+const SEQUENCE_FIELDS: Record<string, number[]> = { OBX: [1, 4] };
+
+interface Aligned {
+  id: string;
+  key: string;
+  /** Leaf values by position, without the sequence numbers. */
+  values: Map<string, string>;
+}
+
+function describe(seg: Segment, ignore: CompareOptions['ignoreField']): Aligned {
+  const skip = SEQUENCE_FIELDS[seg.id] ?? [1];
+  const values = new Map<string, string>();
+  for (const [k, l] of leaves(seg, ignore)) if (!skip.includes(l.field)) values.set(k, l.raw);
+  const keyField = KEY_FIELD[seg.id];
+  const field = keyField ? seg.fields.find((f) => f.position === keyField) : undefined;
+  return { id: seg.id, key: field?.repetitions[0]?.components[0]?.raw ?? '', values };
+}
+
+/** Share of the values that are the same, 0 to 1. */
+function similarity(a: Aligned, b: Aligned): number {
+  let same = 0;
+  for (const [k, v] of a.values) if (b.values.get(k) === v) same++;
+  const total = a.values.size + b.values.size - same;
+  return total === 0 ? 1 : same / total;
+}
+
+/** Above this many combinations, long messages are aligned on their keys only. */
+const MAX_SIMILARITY = 1_000_000;
+
+/**
+ * Pairs of indexes that line up, in order. Segments with the same id are paired on what they are
+ * about and how much they have in common, so one missing result does not shift all the others.
+ */
+function alignSegments(
+  a: Segment[],
+  b: Segment[],
+  ignore: CompareOptions['ignoreField'],
+): Array<[number | null, number | null]> {
   const n = a.length;
   const m = b.length;
-  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  const da = a.map((s) => describe(s, ignore));
+  const db = b.map((s) => describe(s, ignore));
+  const count = (list: Aligned[]) => {
+    const c = new Map<string, number>();
+    for (const s of list) c.set(s.id, (c.get(s.id) ?? 0) + 1);
+    return c;
+  };
+  const countA = count(da);
+  const countB = count(db);
+  const compareValues = n * m <= MAX_SIMILARITY;
+
+  /** How well two segments fit together; 0 = do not pair. Whole numbers, so sums are exact. */
+  const score = (x: Aligned, y: Aligned): number => {
+    if (x.id !== y.id) return 0;
+    const same = compareValues ? Math.round(similarity(x, y) * 1000) : 0;
+    if (!x.key || !y.key) return 1000 + same;
+    if (x.key === y.key) return 2000 + same;
+    // Another code: the same segment only if most of it is equal, or if there is no other.
+    const only = countA.get(x.id) === 1 && countB.get(x.id) === 1;
+    return only || same >= 500 ? 500 + Math.floor(same / 2) : 0;
+  };
+
+  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      dp[i]![j] =
-        a[i]!.id === b[j]!.id ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+      const s = score(da[i]!, db[j]!);
+      const skip = Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+      dp[i]![j] = s > 0 ? Math.max(skip, dp[i + 1]![j + 1]! + s) : skip;
     }
   }
   const pairs: Array<[number | null, number | null]> = [];
   let i = 0;
   let j = 0;
   while (i < n && j < m) {
-    if (a[i]!.id === b[j]!.id) pairs.push([i++, j++]);
+    const s = score(da[i]!, db[j]!);
+    if (s > 0 && dp[i]![j] === dp[i + 1]![j + 1]! + s) pairs.push([i++, j++]);
     else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) pairs.push([i++, null]);
     else pairs.push([null, j++]);
   }
@@ -97,6 +178,8 @@ function alignSegments(a: Segment[], b: Segment[]): Array<[number | null, number
   while (j < m) pairs.push([null, j++]);
   return pairs;
 }
+
+const occurrence = (path: string) => Number(/\[(\d+)\]/.exec(path)?.[1] ?? 1);
 
 /** The text of a segment, rebuilt from its fields. */
 function segmentText(seg: Segment, fieldSeparator: string): string {
@@ -124,8 +207,8 @@ function occurrencePaths(segments: Segment[]): string[] {
 }
 
 /**
- * Compare two messages field by field, down to subcomponents. Segments are aligned by id, so an
- * inserted segment shows as one added segment instead of shifting every following one.
+ * Compare two messages field by field, down to subcomponents. Segments are aligned on id
+ * and content, so an inserted segment shows as one added segment instead of shifting the rest.
  */
 export function compareMessages(a: Message, b: Message, options: CompareOptions = {}): MessageDiff {
   const rows: DiffRow[] = [];
@@ -133,12 +216,12 @@ export function compareMessages(a: Message, b: Message, options: CompareOptions 
   const pathsA = occurrencePaths(a.segments);
   const pathsB = occurrencePaths(b.segments);
 
-  for (const [ia, ib] of alignSegments(a.segments, b.segments)) {
+  for (const [ia, ib] of alignSegments(a.segments, b.segments, options.ignoreField)) {
     const sa = ia === null ? undefined : a.segments[ia];
     const sb = ib === null ? undefined : b.segments[ib];
     const seg = (sa ?? sb)!;
     const segPath = ia !== null ? pathsA[ia]! : pathsB[ib!]!;
-    const segmentIndex = Number(/\[(\d+)\]/.exec(segPath)?.[1] ?? 1);
+    const segmentIndex = occurrence(segPath);
     if (!sa || !sb) {
       rows.push({
         kind: sa ? 'removed' : 'added',
@@ -164,6 +247,7 @@ export function compareMessages(a: Message, b: Message, options: CompareOptions 
     for (const l of [...la.values(), ...lb.values()])
       reps.set(l.field, Math.max(reps.get(l.field) ?? 0, l.repetition));
 
+    const shift = occurrence(pathsA[ia!]!) - occurrence(pathsB[ib!]!);
     const keys = [...new Set([...la.keys(), ...lb.keys()])].sort((x, y) => {
       const px = x.split(/[[\].]+/).map(Number);
       const py = y.split(/[[\].]+/).map(Number);
@@ -175,6 +259,8 @@ export function compareMessages(a: Message, b: Message, options: CompareOptions 
       const va = la.get(k);
       const vb = lb.get(k);
       if (va && vb && va.raw === vb.raw) continue;
+      // A set ID that only moved along with an added or removed segment is not a difference.
+      if (shift !== 0 && k === '1[1].1.1' && Number(va?.raw) - Number(vb?.raw) === shift) continue;
       const l = (va ?? vb)!;
       const fr = `${l.field}[${l.repetition}]`;
       const showComponent = (comps.get(fr) ?? 1) > 1;

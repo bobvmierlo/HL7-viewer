@@ -93,6 +93,8 @@ export interface MessageView {
   defs: VersionDefinitions;
   requestedVersion: string;
   exactVersion: boolean;
+  /** The version MSH-12 leads to; `defs` can be another one, chosen by the user. */
+  ownVersion: string;
   messageType: string;
   eventDesc?: string;
   structure?: { name: string; def: MessageDef };
@@ -104,10 +106,16 @@ export interface MessageView {
   segments: TreeNode[];
 }
 
-export function buildMessageView(message: Message, ref: Reference): MessageView {
+/** With `forcedVersion` the message is shown by that version instead of the one in MSH-12. */
+export function buildMessageView(
+  message: Message,
+  ref: Reference,
+  forcedVersion?: string,
+): MessageView {
   const enc = message.encoding;
   const requestedVersion = getValue(message, 'MSH', 12);
-  const { version, exact } = resolveVersion(requestedVersion);
+  const { version: ownVersion, exact } = resolveVersion(requestedVersion);
+  const version = forcedVersion && ref.versions.has(forcedVersion) ? forcedVersion : ownVersion;
   const defs = ref.versions.get(version)!;
   const type = getValue(message, 'MSH', 9, 1);
   const event = getValue(message, 'MSH', 9, 2);
@@ -124,6 +132,7 @@ export function buildMessageView(message: Message, ref: Reference): MessageView 
     defs,
     requestedVersion,
     exactVersion: exact,
+    ownVersion,
     messageType: [type, event].filter(Boolean).join('^'),
     ...optional('eventDesc', event ? tableValue(ref.tables, '0003', event) : undefined),
     ...withStructure(resolveStructure(defs, type, event, structureName)),

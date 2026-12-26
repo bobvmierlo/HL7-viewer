@@ -2,6 +2,30 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.15.0] - 2026-12-26
+
+### Toegevoegd
+
+- **HL7-versie kiezen**: controleer een HL7 v2-bericht tegen een andere versie dan die in MSH-12, met de
+  keuzelijst in de samenvatting. Het bericht zelf verandert niet.
+- **Berichtstructuur (MSH-9.3)**: een melding als die ontbreekt, met de structuur waartegen dan is
+  gecontroleerd, en een waarschuwing als die niet bij het berichttype past, zoals `ADT^A01^ORU_R01`.
+- **Scheidingstekens (MSH-2)**: ontbrekende, dubbele of ongeldige scheidingstekens geven één duidelijke
+  fout in plaats van losse vervolgmeldingen of geen melding.
+- **Meer voorbeelden**: FHIR ImagingStudy (CT thorax), een radiologieaanvraag met onderzoek en verslag,
+  een recept, een allergie en een foutantwoord; een radiologieverslag in CDA; en in HL7 v3 het antwoord
+  op een zoekvraag en een ontvangstbevestiging.
+
+### Gewijzigd
+
+- **Twee kolommen**: meldingen en details staan op een breed scherm rechts naast het bericht en blijven
+  in beeld bij het scrollen. De pagina gebruikt meer van de schermbreedte. Op een smal scherm staat
+  alles nog onder elkaar.
+- **Vergelijken** koppelt herhaalde segmenten op inhoud, zoals de code in OBX-3. Eén ontbrekende uitslag
+  is nu één verschil en verschuift de rest niet meer. Volgnummers die alleen daardoor opschuiven, tellen
+  niet als verschil.
+- Het voorbeeld van een radiologie-order noemt de berichtstructuur in MSH-9.3.
+
 ## [0.14.2] - 2026-12-25
 
 ### Gewijzigd
@@ -393,6 +417,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.15.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.15.0
 [0.14.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.2
 [0.14.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.1
 [0.14.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.0
