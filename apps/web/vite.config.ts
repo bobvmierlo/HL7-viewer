@@ -64,6 +64,32 @@ function offlineHtml(): Plugin {
 }
 
 /**
+ * The policy of public/_headers also in the page itself: a copy on an intranet may be on a server that
+ * does not know that file. Without what only works as a header, and without `upgrade-insecure-requests`,
+ * which would break a copy that is served over http.
+ */
+function metaCsp(): Plugin {
+  const headers = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8');
+  const csp = /Content-Security-Policy: (.*)/.exec(headers)![1]!;
+  const content = csp
+    .split('; ')
+    .filter((d) => !/^(frame-ancestors|upgrade-insecure-requests)/.test(d))
+    .join('; ');
+  return {
+    name: 'hl7viewer-meta-csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) =>
+        html.replace(
+          '<meta charset="UTF-8" />',
+          `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${content}" />`,
+        ),
+    },
+  };
+}
+
+/**
  * Writes a static HTML page per URL (home, reference overview, every message, segment, datatype
  * and table, in Dutch and English) plus sitemap.xml, from the built index.html. Search engines
  * and visitors without JavaScript read those; the app bundle on each page then takes over.
@@ -126,6 +152,7 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'offline'
       ? [viteSingleFile({ removeViteModuleLoader: true }), offlineHtml()]
       : []),
+    mode !== 'offline' && metaCsp(),
     mode !== 'offline' && prerender(),
     mode !== 'offline' &&
       VitePWA({
@@ -156,6 +183,7 @@ export default defineConfig(({ mode }) => ({
           navigateFallbackDenylist: [
             /^\/(sitemap\.xml|robots\.txt|licenses\.txt|og-image\.png)$/,
             /^\/bezoekers(\?|$)/,
+            /^\/\.well-known\//,
           ],
           // Bundle the Workbox runtime into sw.js: importScripts() would be blocked by the
           // Trusted Types policy (require-trusted-types-for 'script') that also applies to workers.

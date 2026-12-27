@@ -251,3 +251,13 @@ describe('personal data', () => {
     expect(detectEdiPersonalData(parsed, validateEdifact(parsed))).toContain('bsn');
   });
 });
+
+describe('unknown segments', () => {
+  it('are reported, and a BSN in them is replaced', () => {
+    const text = MEDREC.replace(/(UNT\+)/, "ZZZ+123456782+GeheimX'\n$1");
+    const { parsed, validation } = run(text);
+    const { output, freeText } = anonymiseEdifact(text, parsed, validation, seeded());
+    expect(output).not.toContain('123456782');
+    expect(freeText.some((p) => p.startsWith('ZZZ'))).toBe(true);
+  });
+});

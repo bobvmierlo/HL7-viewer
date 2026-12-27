@@ -15,14 +15,15 @@ Nederlands · [English](README.en.md)
 
 HL7 v2, FHIR R4, CDA/HL7 v3, EDIFACT (Nederlandse zorgberichten zoals MEDLAB, MEDRAD en MEDSPE) en
 DICOM-headers bekijken en controleren, **volledig in de browser**. Er is geen server die berichten
-ontvangt: de Content-Security-Policy blokkeert technisch elk verzoek naar andere websites, en na het eerste
+ontvangt, de Content-Security-Policy houdt achtergrondverzoeken naar andere websites tegen, en na het eerste
 bezoek werkt de tool offline.
 
 Mogelijkheden: viewer tot op subsubveld, validatie tegen de standaard (HL7 v2.1 t/m v2.9), naslag van
 HL7 v2 per versie, FHIR R4 en DICOM, Nederlandse profielen (BSN, ZCO-toestemmingen, eigen profielen), EDIFACT
 (3i-berichten, MEDSPE, MEDMUT, MEDREC), FHIR R4 (controle tegen de basisstandaard en deels tegen de Nederlandse nl-core-profielen),
 CDA/HL7 v3 en DICOM-headers (bekijken) en gereedschap (anonimiseren, vergelijken, ACK, export). Een
-offline versie als één HTML-bestand staat bij elke [release](https://github.com/bobvmierlo/HL7-viewer/releases).
+offline versie als één HTML-bestand staat bij elke [release](https://github.com/bobvmierlo/HL7-viewer/releases),
+net als een zip om [zelf te hosten](docs/EIGEN-HOSTING.md).
 Wijzigingen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Ontwikkelen

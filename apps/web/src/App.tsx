@@ -140,6 +140,17 @@ function navFromRoute(ref: RefRoute, reference: Reference | null): RefNav {
 }
 
 /** Names, numbers and other personal values in a message; an example has only fictitious ones. */
+/** A long list of paths, with the repetitions of the same field counted: `OBX-5 (12×)`. */
+function summarisePaths(paths: string[]): string {
+  if (paths.length <= 8) return paths.join(', ');
+  const counts = new Map<string, number>();
+  for (const p of paths) {
+    const field = p.replace(/\[\d+\]/g, '');
+    counts.set(field, (counts.get(field) ?? 0) + 1);
+  }
+  return [...counts].map(([field, n]) => (n > 1 ? `${field} (${n}×)` : field)).join(', ');
+}
+
 function personalValues(input: string, defs: DocDefinitions | null): string[] {
   if (isExample(input)) return [];
   const format = detectFormat(input);
@@ -1105,7 +1116,7 @@ export function App() {
                 </p>
                 {notice.freeText.length > 0 && (
                   <p className="text-amber-800 dark:text-amber-300">
-                    {t('tools.freeText', { paths: notice.freeText.join(', ') })}
+                    {t('tools.freeText', { paths: summarisePaths(notice.freeText) })}
                   </p>
                 )}
               </div>

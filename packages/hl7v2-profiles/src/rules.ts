@@ -53,7 +53,8 @@ function valueOk(rule: Rule, value: string): boolean {
     case 'postcode':
       return isValidPostcode(value);
     case 'pattern':
-      return new RegExp(`^(?:${rule.pattern ?? ''})$`).test(value);
+      // Codes are short; a very long value cannot be one, and could take long to check.
+      return value.length <= 1000 && new RegExp(`^(?:${rule.pattern ?? ''})$`).test(value);
     case 'oneOf':
       return (rule.values ?? []).includes(value);
     case 'present':

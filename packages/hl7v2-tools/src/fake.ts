@@ -123,8 +123,8 @@ export function sameShape(value: string, random: () => number): string {
   let out = '';
   for (const ch of value) {
     if (/\d/.test(ch)) out += String(Math.floor(random() * 10));
-    else if (/[A-Z]/.test(ch)) out += String.fromCharCode(65 + Math.floor(random() * 26));
-    else if (/[a-z]/.test(ch)) out += String.fromCharCode(97 + Math.floor(random() * 26));
+    else if (/\p{Lu}/u.test(ch)) out += String.fromCharCode(65 + Math.floor(random() * 26));
+    else if (/\p{L}/u.test(ch)) out += String.fromCharCode(97 + Math.floor(random() * 26));
     else out += ch;
   }
   return out;

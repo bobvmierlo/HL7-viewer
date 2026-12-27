@@ -80,3 +80,22 @@ test('a file that is not a profile is refused', async ({ page }) => {
   });
   await expect(page.getByTestId('profiles').getByRole('alert')).toBeVisible();
 });
+
+test('shows a page to recover on after a crash, and starts again without own profiles', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: /Voorbeeld laden|Load example/ }).click();
+  await expect(page.getByTestId('summary-type')).toHaveText('ADT^A04');
+  await page.evaluate(() => {
+    localStorage.setItem('hl7viewer.profiles.active', '["mijn-ziekenhuis"]');
+    // Make the next render fail, whatever the cause would be.
+    Array.prototype.some = () => {
+      throw new Error('broken');
+    };
+  });
+  await page.locator('[data-path="PID"]').first().click();
+  await expect(page.getByTestId('crash')).toBeVisible();
+  await page.getByTestId('crash-reset').click();
+  await expect(page.getByTestId('status')).toContainText(/2\.9/);
+  expect(await page.evaluate(() => localStorage.getItem('hl7viewer.profiles.active'))).toBeNull();
+});

@@ -16,8 +16,8 @@ deze repository nodig. De configuratie staat in [`wrangler.jsonc`](../wrangler.j
    | Project name | `interopviewer` (moet gelijk zijn aan `name` in `wrangler.jsonc`) |
    | Production branch | `main` |
    | Build command | `pnpm install --frozen-lockfile && pnpm --filter @hl7-viewer/web build` |
-   | Deploy command | `npx wrangler deploy` |
-   | Non-production branch deploy command | `npx wrangler preview` (standaard; vereist het `previews`-blok in `wrangler.jsonc`) |
+   | Deploy command | `pnpm exec wrangler deploy` (de versie staat vast in `package.json`) |
+   | Non-production branch deploy command | `pnpm exec wrangler preview` (vereist het `previews`-blok in `wrangler.jsonc`) |
    | Root directory | `/` |
    | Build variables | geen nodig (Node 22 en pnpm 10.28.0 worden uit `.nvmrc` en `package.json` gehaald) |
 
@@ -35,7 +35,7 @@ De aantallen per dag en maand staan op <https://interopviewer.nl/bezoekers>, ach
 wachtwoord. Stel dat eenmalig in, na de eerste deploy met het Worker-script: Workers & Pages →
 `interopviewer` → **Settings** → **Variables and Secrets** → **Add**, type **Secret**, naam
 `VISITS_PASSWORD`, met een lang, willekeurig wachtwoord. Een volgende deploy laat het staan. Een
-login geldt 30 dagen; een nieuw wachtwoord beëindigt alle logins. Zonder dit secret is de pagina voor
+login geldt 7 dagen, of tot uitloggen; een nieuw wachtwoord beëindigt alle logins. Zonder dit secret is de pagina voor
 niemand te openen; tellen gaat wel door.
 
 De opslag is een Durable Object, dat `wrangler deploy` zelf aanmaakt uit `wrangler.jsonc`. Hernoem of verwijder de klasse `VisitCounter` niet zomaar: daar hangen de tellingen aan. Lokaal
@@ -60,6 +60,17 @@ curl -sI https://interopviewer.<account>.workers.dev | grep -i -E "content-secur
 
 Lokaal precies zoals Cloudflare het serveert: `pnpm --filter @hl7-viewer/web build && npx wrangler dev`.
 De e2e-tests (`pnpm e2e`) draaien tegen een lokale server die hetzelfde `_headers`-bestand toepast.
+
+## security.txt
+
+`apps/web/public/.well-known/security.txt` zegt waar een kwetsbaarheid gemeld kan worden. `Expires` mag
+hooguit een jaar vooruit liggen: verleng die datum op tijd.
+
+## Instellingen op GitHub
+
+De site gaat live vanaf `main`, dus die branch hoort beschermd te zijn: alleen via een pull request met
+geslaagde CI (**Settings** → **Rules**), en tags `v*` niet te wijzigen of te verwijderen. Zet onder
+**Settings** → **Advanced Security** Dependabot security updates, secret scanning en push protection aan.
 
 ## Een release uitbrengen
 

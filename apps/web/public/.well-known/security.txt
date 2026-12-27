@@ -1,0 +1,5 @@
+Contact: https://github.com/bobvmierlo/HL7-viewer/security/advisories/new
+Expires: 2027-12-27T00:00:00Z
+Preferred-Languages: nl, en
+Canonical: https://interopviewer.nl/.well-known/security.txt
+Policy: https://github.com/bobvmierlo/HL7-viewer/blob/main/SECURITY.md

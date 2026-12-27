@@ -291,3 +291,56 @@ describe('compare', () => {
     expect(r.messages[1]).toMatchObject({ diff: null, onlyIn: 'a' });
   });
 });
+
+describe('robustness', () => {
+  const leaky = [
+    'MSH|^~\\&|A|B|C|D|20260101||ADT^A01^ADT_A01|1|P|2.5',
+    'PID|1||1^^^X^PI||Smit^Jan^^SrX^BaronX||19500101|M|||||||||||||||GeboorteX',
+    'NK1|1|Smit^Anna|||||||||||WerkX',
+    'DG1|1||DiagnoseX',
+    'OBR|1||||||||||||KlinischX',
+    'OBX|1|ED|1||^application^pdf^Base64^PdfX',
+    'OBX|2|NM|1||12',
+    'OBX|3|PN|1||NaamX',
+    'NTE|1||Bel over BSN 123456782.',
+    'ZPI|1|123456782|ZetX',
+  ].join('\r');
+
+  it('replaces or reports everything that may be personal', () => {
+    const parsed = parseHl7v2(leaky);
+    expect(detectPersonalData(parsed.messages)).toContain('bsn');
+    const { output, freeText } = anonymise(leaky, parsed, seeded());
+    for (const gone of ['SrX', 'BaronX', 'GeboorteX', 'WerkX', '123456782']) {
+      expect(output, gone).not.toContain(gone);
+    }
+    expect(freeText).toEqual(['DG1-3', 'OBR-13', 'OBX-5', 'OBX[3]-5', 'NTE-3', 'ZPI']);
+    expect(parseHl7v2(output).diagnostics).toEqual(parsed.diagnostics);
+  });
+
+  it('leaves OIDs and longer numbers alone that contain a BSN', () => {
+    const text = leaky.replace('ZetX', '1.2.123456782.4 0123456782 123456782-1');
+    expect(anonymise(text, parseHl7v2(text), seeded()).output).toContain(
+      '1.2.123456782.4 0123456782 123456782-1',
+    );
+  });
+
+  it('answers a message with letters as separators', () => {
+    const text = 'MSH|b~\\&|A|B|C|D|20260101||ADTbA01|1|P|2.5';
+    for (const code of ['AA', 'AE'] as const) {
+      expect(() =>
+        buildAck(parseHl7v2(text).messages[0]!, {
+          code,
+          diagnostics: parseHl7v2(text).diagnostics,
+        }),
+      ).not.toThrow();
+    }
+  });
+
+  it('writes no XML from the message as element names', () => {
+    const text = 'MSH|^~\\&|A|B|C|D|20260101||ADT^A01^x><script/|1|P|2.5\rP<D|\u0001a';
+    const m = parseHl7v2(text).messages[0]!;
+    const xml = toXml(m, { defs: ref.versions.get('2.5')! });
+    expect(xml).not.toContain('<script');
+    expect(xml).not.toContain('\u0001');
+  });
+});

@@ -103,7 +103,8 @@ describe('visit counter', () => {
 
   describe('feedback', () => {
     // The real storage class, on an array instead of SQLite.
-    const setup = () => {
+    const setup = (limits: Partial<Parameters<typeof worker.fetch>[1]> = {}) => {
+      const sessions = new Set<unknown>();
       const rows: Array<Record<string, unknown>> = [];
       const exec = (query: string, ...args: unknown[]) => {
         let out: Array<Record<string, unknown>> = [];
@@ -115,10 +116,15 @@ describe('visit counter', () => {
         } else if (query.startsWith('SELECT COUNT')) {
           out = [{ stored: rows.length, today: rows.filter((r) => r['day'] === args[0]).length }];
         } else if (query.includes('FROM feedback')) out = rows;
+        else if (query.startsWith('INSERT INTO sessions')) sessions.add(args[0]);
+        else if (query.startsWith('DELETE FROM sessions WHERE id')) sessions.delete(args[0]);
+        else if (query.startsWith('SELECT id FROM sessions'))
+          out = sessions.has(args[0]) ? [{ id: args[0] }] : [];
         return { toArray: () => out };
       };
       const counter = new VisitCounter({ storage: { sql: { exec } } });
       const env = {
+        ...limits,
         VISITS_PASSWORD: 'géheim',
         VISITS: {
           idFromName: () => 'id',
@@ -140,10 +146,14 @@ describe('visit counter', () => {
         });
         return (await worker.fetch(request, env)).status;
       };
-      const owner = (fields?: Record<string, string>, cookie = '') =>
+      const owner = (
+        fields?: Record<string, string>,
+        cookie = '',
+        headers: Record<string, string> = {},
+      ) =>
         worker.fetch(
           new Request('https://hl7.example/bezoekers', {
-            headers: { Cookie: cookie },
+            headers: { Cookie: cookie, ...headers },
             ...(fields ? { method: 'POST', body: new URLSearchParams(fields) } : {}),
           }),
           env,
@@ -169,10 +179,33 @@ describe('visit counter', () => {
       expect(rows).toHaveLength(0);
     });
 
+    it('ends a login for good when the owner logs out', async () => {
+      const { owner } = setup();
+      const login = await owner({ password: 'géheim' });
+      const cookie = login.headers.get('Set-Cookie')!.split(';')[0]!;
+      expect((await owner(undefined, cookie)).status).toBe(200);
+      await owner({ logout: '1' }, cookie);
+      expect((await owner(undefined, cookie)).status).toBe(401);
+    });
+
+    it('refuses forms from other sites, large forms and too many attempts', async () => {
+      const { owner } = setup();
+      const other = { 'Sec-Fetch-Site': 'cross-site' };
+      expect((await owner({ password: 'géheim' }, '', other)).status).toBe(403);
+      expect((await owner({ password: 'x'.repeat(5000) })).status).toBe(413);
+      const never = { limit: async () => ({ success: false }) };
+      const limited = setup({ LOGIN_LIMIT: never, FEEDBACK_LIMIT: never });
+      const login = await limited.owner({ password: 'géheim' });
+      expect(login.status).toBe(429);
+      expect(login.headers.get('Set-Cookie')).toBeNull();
+      expect(await limited.send({ message: 'Mooi', contact: '' })).toBe(429);
+    });
+
     it('refuses patient data, other sites and anything that is not feedback', async () => {
       const { rows, send } = setup();
       const ok = { message: 'Mooi', contact: '' };
       expect(await send({ ...ok, message: 'BSN 123456782' })).toBe(422);
+      expect(await send({ ...ok, contact: '123456782@example.org' })).toBe(422);
       expect(await send(ok, { 'Sec-Fetch-Site': 'cross-site' })).toBe(403);
       expect(await send(ok, { 'Content-Length': '99999' })).toBe(413);
       expect(await send({ message: '' })).toBe(400);

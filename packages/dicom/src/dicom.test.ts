@@ -119,3 +119,22 @@ describe('personal data', () => {
     );
   });
 });
+
+describe('limits', () => {
+  it('stops unpacking a file that becomes far too large', { timeout: 30_000 }, async () => {
+    const zeros = new Uint8Array(16 * 1024 * 1024);
+    let left = 20; // 320 MB
+    const source = new ReadableStream<Uint8Array<ArrayBuffer>>({
+      pull(c) {
+        if (left-- > 0) c.enqueue(zeros);
+        else c.close();
+      },
+    });
+    const packed = new Uint8Array(
+      await new Response(source.pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(),
+    );
+    const meta = writeDicom([['00020010', 'UI', '1.2.840.10008.1.2.1.99']], []);
+    const r = await parseDicom(new Uint8Array([...meta, ...packed]), dict);
+    expect(r.diagnostics.map((d) => d.message)).toContain('dicom.tooLarge');
+  });
+});

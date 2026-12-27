@@ -102,6 +102,7 @@ export function parseJson(input: string): JsonResult {
       parent(node);
       pos++;
       space();
+      const keys = new Set<string>();
       if (input[pos] !== close) {
         for (;;) {
           space();
@@ -110,9 +111,10 @@ export function parseJson(input: string): JsonResult {
             if (input[pos] !== '"') expected('"');
             const start = pos;
             const key = string();
-            if (node.props.some((p) => p.key === key)) {
+            if (keys.has(key)) {
               report('jsonDuplicate', start, pos, { key });
             }
+            keys.add(key);
             space();
             if (input[pos] !== ':') expected(':');
             pos++;

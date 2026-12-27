@@ -8,7 +8,7 @@
     "requests_zero": "0 verzoeken naar buiten sinds laden",
     "requests_other": "{{count}} verzoeken naar buiten sinds laden",
     "requests_one": "1 verzoek naar buiten sinds laden",
-    "explanation": "Je bericht verlaat je computer niet. Er is geen server die berichten ontvangt, en de browser blokkeert technisch elk verzoek naar andere websites. Na het eerste bezoek werkt deze tool ook offline.",
+    "explanation": "Je bericht verlaat je computer niet. Er is geen server die berichten ontvangt, en deze pagina mag van de browser geen gegevens op de achtergrond naar andere websites sturen. Na het eerste bezoek werkt deze tool ook offline.",
     "none": "Sinds het laden heeft deze pagina niets naar een server verstuurd, op de anonieme bezoektelling (zie onderaan de pagina) en feedback die je zelf verstuurt na.",
     "listTitle": "Verzoeken die de browser verlieten sinds het laden:",
     "kind": {
@@ -324,7 +324,9 @@
       "otherSyntax": "De gegevens zijn anders gecodeerd dan de transfer syntax zegt",
       "noTransferSyntax": "Transfer syntax (0002,0010) ontbreekt",
       "missing": "{{name}} {{tag}} ontbreekt",
-      "differs": "{{name}} in de bestandsheader wijkt af van die in de gegevens"
+      "differs": "{{name}} in de bestandsheader wijkt af van die in de gegevens",
+      "tooLarge": "De gecomprimeerde gegevens zijn uitgepakt te groot om te lezen (meer dan 256 MB)",
+      "tooMany": "Meer dan 250.000 elementen; de rest is niet gelezen"
     }
   },
   "grid": {
@@ -376,10 +378,10 @@
     "ackWarnings": "Ook waarschuwingen als ERR opnemen",
     "exportTitle": "Export van bericht {{n}} ({{format}})",
     "exportNote": "Waarden zijn gedecodeerd; elementnamen volgen de HL7 v2 XML-codering.",
-    "anonymised": "{{count}} waarden vervangen door fictieve gegevens (consistent binnen deze invoer). Ongedaan maken: Ctrl+Z in de editor.",
-    "nothingReplaced": "Geen persoonsgegevens gevonden in de bekende velden.",
-    "freeText": "Vrije tekst is niet aangepast en kan nog persoonsgegevens bevatten: {{paths}}. Controleer dit zelf.",
-    "anonymiseHelp": "Vervangt namen, BSN, ID's, geboortedatum, adres, telefoon en e-mail in PID, NK1, GT1, IN1, MRG en PV1.",
+    "anonymised": "{{count}} waarden vervangen door fictieve gegevens (consistent binnen deze invoer). Dit is geen garantie dat het bericht anoniem is: controleer het voordat je het deelt. Ongedaan maken: Ctrl+Z in de editor.",
+    "nothingReplaced": "Geen persoonsgegevens gevonden in de bekende velden. Controleer het bericht zelf voordat je het deelt.",
+    "freeText": "Niet aangepast, maar hier kunnen persoonsgegevens staan: {{paths}}. Controleer dit zelf.",
+    "anonymiseHelp": "Vervangt namen, ID's, geboortedatum, adres, telefoon en e-mail van patiënt en naasten in de bekende velden, en een BSN overal. Vrije tekst, documenten en onbekende (Z-)segmenten worden gemeld, niet aangepast.",
     "anonymiseDocHelp": "Vervangt naam, BSN, andere nummers, geboortedatum, adres, telefoon en e-mail van de patiënt en naasten."
   },
   "pii": {
@@ -816,5 +818,11 @@
       "personal": "gegeven van de patiënt",
       "retired": "vervallen in de huidige standaard"
     }
+  },
+  "crash": {
+    "title": "Er ging iets mis",
+    "text": "De pagina kon dit niet tonen. Er is niets verstuurd. Je bericht is niet bewaard; plak het na het herladen opnieuw.",
+    "reload": "Opnieuw laden",
+    "withoutProfiles": "Opnieuw laden zonder eigen profielen"
   }
 }

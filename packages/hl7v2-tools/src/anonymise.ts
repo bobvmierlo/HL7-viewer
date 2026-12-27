@@ -1,4 +1,4 @@
-import { cryptoRandom } from './faker.js';
+import { cryptoRandom, remainingBsns } from './faker.js';
 import type { Component, Message, ParseResult, Repetition } from '@hl7-viewer/hl7v2-parser';
 import { applyEdits, type TextEdit } from './edit.js';
 import { escapeValue } from './escape.js';
@@ -17,27 +17,36 @@ const RULES: Record<string, Record<number, Kind>> = {
     7: 'birthdate',
     9: 'name',
     11: 'address',
+    12: 'text',
     13: 'phone',
     14: 'phone',
     18: 'id',
     19: 'text',
     20: 'text',
     21: 'id',
+    23: 'text',
     29: 'birthdate',
     40: 'phone',
   },
-  PD1: { 12: 'text' },
+  PD1: { 10: 'id', 12: 'text' },
   NK1: {
     2: 'name',
     4: 'address',
     5: 'phone',
     6: 'phone',
+    10: 'text',
+    12: 'id',
+    13: 'text',
     16: 'birthdate',
+    26: 'name',
     30: 'name',
     31: 'phone',
     32: 'address',
     33: 'id',
     37: 'text',
+    38: 'text',
+    40: 'phone',
+    41: 'phone',
   },
   GT1: {
     2: 'id',
@@ -48,16 +57,83 @@ const RULES: Record<string, Record<number, Kind>> = {
     7: 'phone',
     8: 'birthdate',
     12: 'text',
+    16: 'name',
+    17: 'address',
+    18: 'phone',
     19: 'id',
+    21: 'text',
+    29: 'id',
+    42: 'name',
+    45: 'name',
+    46: 'phone',
+    49: 'text',
+    51: 'text',
+    56: 'text',
   },
-  IN1: { 16: 'name', 18: 'birthdate', 19: 'address', 36: 'text', 49: 'id' },
-  IN2: { 1: 'id', 2: 'text', 6: 'text', 8: 'text' },
+  IN1: {
+    10: 'id',
+    11: 'text',
+    16: 'name',
+    18: 'birthdate',
+    19: 'address',
+    36: 'text',
+    44: 'address',
+    49: 'id',
+    52: 'text',
+  },
+  IN2: {
+    1: 'id',
+    2: 'text',
+    6: 'text',
+    7: 'name',
+    8: 'text',
+    9: 'name',
+    10: 'text',
+    26: 'id',
+    40: 'name',
+    46: 'text',
+    49: 'name',
+    50: 'phone',
+    52: 'name',
+    53: 'phone',
+    61: 'id',
+    63: 'phone',
+    64: 'phone',
+    69: 'text',
+    70: 'text',
+  },
   MRG: { 1: 'id', 2: 'id', 3: 'id', 4: 'id', 5: 'id', 6: 'id', 7: 'name' },
-  PV1: { 19: 'id', 50: 'id' },
+  PV1: { 5: 'id', 19: 'id', 50: 'id', 54: 'id' },
+  ACC: { 11: 'address' },
 };
 
-/** Segments with free text that is not changed (it may still contain personal data). */
-const FREE_TEXT = new Set(['NTE', 'OBX']);
+/**
+ * What is not changed but may still say something about the patient, by segment. Only segments listed
+ * here are known: any other segment (such as a Z-segment) is reported as a whole.
+ */
+const REPORTED: Record<string, readonly number[]> = {
+  ...Object.fromEntries(
+    'MSH SFT UAC EVN QAK PID PD1 NK1 GT1 IN1 IN2 MRG ROL RGS AIG AIL AIP AIS TXA CTI BLG'
+      .split(' ')
+      .map((id) => [id, []]),
+  ),
+  MSA: [3],
+  ERR: [7, 8],
+  ORC: [16],
+  OBR: [13, 31],
+  NTE: [3],
+  PV1: [53],
+  PV2: [3, 5, 6, 12],
+  DG1: [3, 4],
+  AL1: [3, 5],
+  PR1: [3, 4],
+  ACC: [3, 8, 9],
+  SCH: [7],
+  SPM: [14],
+  TQ1: [10, 11],
+};
+/** Types of OBX-5 that cannot hold text. */
+const NOT_TEXT = /^(NM|SN|SI|DT|TM|DTM|TS)$/;
 
 export interface AnonymiseResult {
   output: string;
@@ -65,7 +141,7 @@ export interface AnonymiseResult {
   replaced: number;
   /** The personal values that were found, as they were. */
   originals: string[];
-  /** Paths of segments with free text that were left unchanged, for the user to check. */
+  /** Paths of fields and segments left unchanged that may hold personal data, for the user to check. */
   freeText: string[];
 }
 
@@ -127,6 +203,8 @@ function anonymiseName(rep: Repetition, f: Faker, edit: Edit) {
   // Middle names or initials.
   const middle = rep.components[2];
   if (middle?.raw) edit(middle, `${(givenName || 'A')[0]}.`);
+  // Suffix, prefix (title), degree and professional suffix say something about who it is.
+  for (const i of [3, 4, 5, 13]) edit(rep.components[i], '');
 }
 
 function anonymiseAddress(rep: Repetition, f: Faker, edit: Edit) {
@@ -224,6 +302,11 @@ const HANDLERS: Record<Kind, (rep: Repetition, f: Faker, edit: Edit) => void> = 
   text: anonymiseText,
 };
 
+/** More than separators and the HL7 null value. */
+const hasValue = (raw: string, enc: Message['encoding']) =>
+  raw !== '""' &&
+  [...raw].some((c) => c !== enc.component && c !== enc.repetition && c !== enc.subcomponent);
+
 function anonymiseMessage(message: Message, f: Faker, edits: TextEdit[], freeText: string[]) {
   const enc = message.encoding;
   const edit = (c: { start: number; end: number; raw: string } | undefined, value: string) => {
@@ -234,7 +317,7 @@ function anonymiseMessage(message: Message, f: Faker, edits: TextEdit[], freeTex
   for (const seg of message.segments) {
     const n = (counts.get(seg.id) ?? 0) + 1;
     counts.set(seg.id, n);
-    const rules = RULES[seg.id];
+    const rules = Object.hasOwn(RULES, seg.id) ? RULES[seg.id] : undefined;
     if (rules) {
       for (const field of seg.fields) {
         const kind = rules[field.position];
@@ -242,14 +325,14 @@ function anonymiseMessage(message: Message, f: Faker, edits: TextEdit[], freeTex
         for (const rep of field.repetitions) HANDLERS[kind](rep, f, edit);
       }
     }
-    if (FREE_TEXT.has(seg.id)) {
-      const textField = seg.id === 'NTE' ? 3 : 5;
-      const value = seg.fields.find((x) => x.position === textField)?.raw ?? '';
-      const type = seg.id === 'OBX' ? seg.fields.find((x) => x.position === 2)?.raw : 'FT';
-      if (value && /^(TX|FT|ST)$/.test(type ?? '')) {
-        freeText.push(`${n > 1 ? `${seg.id}[${n}]` : seg.id}-${textField}`);
-      }
-    }
+    const raw = (position: number) => seg.fields.find((x) => x.position === position)?.raw ?? '';
+    const name = n > 1 ? `${seg.id}[${n}]` : seg.id;
+    const reported = seg.id === 'OBX' ? (NOT_TEXT.test(raw(2)) ? [] : [5]) : undefined;
+    const known = Object.hasOwn(REPORTED, seg.id) ? REPORTED[seg.id] : undefined;
+    const positions = reported ?? known;
+    if (positions) {
+      for (const p of positions) if (hasValue(raw(p), enc)) freeText.push(`${name}-${p}`);
+    } else if (seg.fields.some((x) => hasValue(x.raw, enc))) freeText.push(name);
   }
 }
 
@@ -257,7 +340,8 @@ function anonymiseMessage(message: Message, f: Faker, edits: TextEdit[], freeTex
  * Replace personal data (names, identifiers incl. BSN, birth dates, addresses, phone numbers,
  * e-mail) with fictitious values. The same original value gets the same replacement within
  * one run, so links between messages remain; a new run uses new random values, so the mapping
- * cannot be reproduced. Free text (NTE, OBX-5) is reported but not changed.
+ * cannot be reproduced. A BSN is replaced wherever it stands. Other fields that may hold personal
+ * data (free text, documents, unknown segments) are reported but not changed.
  */
 export function anonymise(
   input: string,
@@ -268,6 +352,7 @@ export function anonymise(
   const edits: TextEdit[] = [];
   const freeText: string[] = [];
   for (const m of result.messages) anonymiseMessage(m, f, edits, freeText);
+  edits.push(...remainingBsns(input, edits, (v) => f.map('bsn', v, () => fakeBsn(f.random))));
   const changed = edits.filter((e) => input.slice(e.start, e.end) !== e.text);
   return {
     output: applyEdits(input, changed),

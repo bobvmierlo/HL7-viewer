@@ -3,6 +3,7 @@ import {
   cryptoRandom,
   Faker,
   isValidBsn,
+  remainingBsns,
   type PiiKind,
   type TextEdit,
 } from '@hl7-viewer/hl7v2-tools';
@@ -80,6 +81,11 @@ function name(n: FhirNode, f: Faker, visit: Visit) {
     set(visit, 'name', extension(family, 'partner-prefix'), (v) => f.shape('prefix', v));
   }
   const givens = n.children.filter((c) => c.name === 'given' && c.value);
+  // Titles and additions say something about who it is.
+  for (const p of n.children) {
+    if (p.name === 'prefix' || p.name === 'suffix')
+      set(visit, 'name', p, (v) => f.shape('title', v));
+  }
   for (const g of givens) set(visit, 'name', g, (v) => given(f, v));
   set(visit, 'name', child(n, 'text'), (v) =>
     surname ? [...givens.map((g) => given(f, g.value!)), full].join(' ') : wholeName(f, v),
@@ -133,21 +139,32 @@ function date(f: Faker, v: string): string {
   );
 }
 
+/** Datatypes whose text is a label, or that are replaced or belong to staff and organisations. */
+const LABELS =
+  /^(Coding|CodeableConcept|Quantity|Identifier|HumanName|Address|ContactPoint|Reference|Meta)$/;
+
+/** Values that are not changed but may say something about the patient: for the user to check. */
+function mayBePersonal(n: FhirNode, person: boolean): boolean {
+  if (/^(xhtml|markdown|base64Binary)$/.test(n.type) || FREE_TEXT.has(n.name)) return true;
+  const parent = n.parent?.type ?? '';
+  if (parent === 'Attachment') return n.name === 'title' || n.name === 'url';
+  if (parent === 'Annotation') return n.name !== 'time';
+  if (n.name === 'id') return false; // of a person: replaced
+  // A text without a code next to it was typed by someone.
+  if (parent === 'CodeableConcept') return n.name === 'text' && !child(n.parent!, 'coding');
+  if (n.unknown) return true;
+  // Of a person every text counts; elsewhere what a system wrote as a title or name does not.
+  return n.type === 'string' && !LABELS.test(parent) && (person || n.name === 'title');
+}
+
 /** Every personal value of a patient, relative or other person, with a fictitious replacement. */
 function visitPersonal(root: FhirNode, f: Faker, visit: Visit, freeText?: string[]) {
-  const patients = new Map<string, string>();
-  for (const n of walk(root)) {
-    const id = childValue(n, 'id');
-    if (PERSONS.has(n.type) && n.resource && n.name !== 'contained' && id) {
-      patients.set(`${n.type}/${id}`, f.shape('id', id));
-    }
-  }
-  /** Links between resources keep working: `Patient/123` changes everywhere. */
+  /** Links keep working: `Patient/123` changes everywhere, also when the patient is not included. */
   const link = (v: string) =>
-    v.replace(/\b(Patient|RelatedPerson|Person)\/([A-Za-z0-9\-.]+)/, (all, type: string) => {
-      const id = patients.get(all);
-      return id === undefined ? all : `${type}/${id}`;
-    });
+    v.replace(
+      /\b(Patient|RelatedPerson|Person)\/([^/\s?#|]+)/,
+      (_all, type: string, id: string) => `${type}/${f.shape('id', id)}`,
+    );
 
   const go = (n: FhirNode, person: boolean) => {
     if (n.resource) person = PERSONS.has(n.type);
@@ -191,16 +208,8 @@ function visitPersonal(root: FhirNode, f: Faker, visit: Visit, freeText?: string
       }
       return;
     }
-    if (
-      freeText &&
-      n.value &&
-      (n.type === 'xhtml' ||
-        n.type === 'markdown' ||
-        n.type === 'base64Binary' ||
-        n.parent?.type === 'Annotation' ||
-        FREE_TEXT.has(n.name)) &&
-      !['authorString', 'time'].includes(n.name)
-    ) {
+    if (n.name === 'subscriberId') return set(visit, 'id', n, (v) => f.shape('id', v));
+    if (freeText && n.value && mayBePersonal(n, person)) {
       freeText.push(n.path);
     }
     for (const c of n.children) go(c, person);
@@ -248,10 +257,11 @@ export function anonymiseFhir(
   const edits: TextEdit[] = [];
   const originals: string[] = [];
   const freeText: string[] = [];
+  const f = new Faker(random);
   if (result.root) {
     visitPersonal(
       result.root,
-      new Faker(random),
+      f,
       (_kind, node, replacement) => {
         const value = replacement();
         originals.push(node.value!);
@@ -265,5 +275,8 @@ export function anonymiseFhir(
       freeText,
     );
   }
+  const rest = remainingBsns(input, edits, (v) => f.bsn(v));
+  edits.push(...rest);
+  originals.push(...rest.map((e) => input.slice(e.start, e.end)));
   return { output: applyEdits(input, edits), replaced: edits.length, originals, freeText };
 }

@@ -2,6 +2,40 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.16.0] - 2026-12-27
+
+Verbeteringen naar aanleiding van een eigen beveiligingstest.
+
+### Toegevoegd
+
+- **Anonimiseren meldt wat het niet aanpast**: Z-segmenten en andere onbekende segmenten, documenten en
+  gecodeerde waarden in OBX-5, klinische informatie, diagnoses, en in FHIR en CDA bijlagen, titels en
+  uitslagen in tekst.
+- Een foutpagina met een knop om zonder eigen profielen verder te gaan, in plaats van een leeg scherm.
+- [Uitleg voor zelf hosten](docs/EIGEN-HOSTING.md), ook in de zip, met de beveiligingsheaders voor nginx, IIS
+  en Apache.
+- `security.txt`, en bij elke release een controleerbare herkomstverklaring.
+
+### Gewijzigd
+
+- **Anonimiseren** vervangt meer: een geldig BSN overal in het bericht, titels en achtervoegsels van
+  namen, geboorteplaats, werkgever en meer velden van NK1, GT1, IN1 en IN2; in FHIR het polisnummer en
+  verwijzingen naar een patiënt buiten het bericht; in CDA contactpersonen en informanten.
+- De banner over persoonsgegevens ziet ook een BSN in een Z-segment of vrije tekst.
+- Eigen profielen worden bij het importeren volledig gecontroleerd. Een profiel met fouten, of met een patroon
+  als `(a+)+` dat de pagina kan laten vastlopen, wordt geweigerd.
+- De CSP staat ook in de pagina's zelf, zodat een kopie op een eigen server beschermd is.
+- De uitleg over privacy zegt preciezer wat de browser tegenhoudt. WebRTC staat uit.
+- Beheerpagina: uitloggen beëindigt de login ook op de server, een login geldt 7 dagen, en inloggen,
+  feedback en de bezoektelling zijn begrensd per minuut.
+- Het feedbackformulier herkent een BSN in meer schrijfwijzen, ook in het e-mailveld.
+
+### Hersteld
+
+- Een bewerkt DICOM-bestand of een JSON-bestand met heel veel sleutels liet de pagina vastlopen.
+- _ACK genereren_ gaf een leeg scherm bij een letter als scheidingsteken.
+- De export naar XML nam ongeldige namen uit het bericht over als XML-element.
+
 ## [0.15.0] - 2026-12-26
 
 ### Toegevoegd
@@ -417,6 +451,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.16.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.16.0
 [0.15.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.15.0
 [0.14.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.2
 [0.14.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.1
