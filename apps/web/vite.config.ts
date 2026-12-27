@@ -184,6 +184,8 @@ export default defineConfig(({ mode }) => ({
             /^\/(sitemap\.xml|robots\.txt|licenses\.txt|og-image\.png)$/,
             /^\/bezoekers(\?|$)/,
             /^\/\.well-known\//,
+            // Cloudflare's own addresses: the login of Access returns through /cdn-cgi/access/.
+            /^\/cdn-cgi\//,
           ],
           // Bundle the Workbox runtime into sw.js: importScripts() would be blocked by the
           // Trusted Types policy (require-trusted-types-for 'script') that also applies to workers.

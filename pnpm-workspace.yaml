@@ -2,3 +2,7 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'scripts/*'
+
+# workbox-build still asks for glob 11, which has known vulnerabilities (glob and minimatch).
+overrides:
+  'workbox-build>glob': ^14.0.8

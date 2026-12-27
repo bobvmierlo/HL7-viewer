@@ -196,6 +196,19 @@ test.describe('offline', () => {
   });
 });
 
+test('the service worker leaves the owner page and the login of Cloudflare to the server', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  const fromWorker = async (path: string) => (await page.goto(path))!.fromServiceWorker();
+  expect(await fromWorker('/naslag/onbekend')).toBe(true);
+  expect(await fromWorker('/bezoekers')).toBe(false);
+  expect(await fromWorker('/cdn-cgi/access/authorized?nonce=x')).toBe(false);
+});
+
 test.describe('editor, grid and search', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');

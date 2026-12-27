@@ -2,6 +2,15 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.16.1] - 2026-12-27
+
+### Hersteld
+
+- De beheerpagina was niet te openen achter een login van Cloudflare Access: na het inloggen verscheen de
+  gewone site.
+- Bouwgereedschap (`glob`, `minimatch`) bijgewerkt vanwege bekende kwetsbaarheden. De site zelf gebruikt
+  dit niet.
+
 ## [0.16.0] - 2026-12-27
 
 Verbeteringen naar aanleiding van een eigen beveiligingstest.
@@ -451,6 +460,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.16.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.16.1
 [0.16.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.16.0
 [0.15.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.15.0
 [0.14.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.14.2
