@@ -36,17 +36,30 @@ const ELEMENT: Record<string, Check> = {
  * expression takes practically forever, which would freeze the page.
  */
 function hasNestedRepeat(pattern: string): boolean {
+  /** Whether each open group holds a repetition so far. */
   const open: boolean[] = [];
-  // Escapes, character classes, group starts and ends, and quantifiers without an upper limit.
-  const tokens = /\\.|\[(?:\\.|[^\]\\])*\]|\(|\)(?:[*+]|\{\d+,\d*\})?|[*+]|\{\d+,\}/gs;
-  for (const [token] of pattern.matchAll(tokens)) {
-    if (token === '(') open.push(false);
-    else if (token.startsWith(')')) {
+  const mark = () => {
+    if (open.length) open[open.length - 1] = true;
+  };
+  /** Whether a quantifier without an upper limit starts here: `*`, `+` or `{2,}`. */
+  const repeats = (i: number) =>
+    pattern[i] === '*' || pattern[i] === '+' || /^\{\d{1,9},\}/.test(pattern.slice(i, i + 12));
+  /** Up to a large number is nearly as bad as without a limit: `{1,50}`. */
+  const many = (i: number) =>
+    Number(/^\{\d{1,9},(\d{1,9})\}/.exec(pattern.slice(i, i + 21))?.[1] ?? 0) > 10;
+  let inClass = false;
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === '\\') i++;
+    else if (inClass) inClass = c !== ']';
+    else if (c === '[') inClass = true;
+    else if (c === '(') open.push(false);
+    else if (c === ')') {
       const inner = open.pop() ?? false;
-      const repeated = token.length > 1;
+      const repeated = repeats(i + 1) || many(i + 1);
       if (inner && repeated) return true;
-      if ((inner || repeated) && open.length) open[open.length - 1] = true;
-    } else if (/^[*+{]/.test(token) && open.length) open[open.length - 1] = true;
+      if (inner || repeated) mark();
+    } else if (repeats(i)) mark();
   }
   return false;
 }

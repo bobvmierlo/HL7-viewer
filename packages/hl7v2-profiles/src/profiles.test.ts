@@ -214,13 +214,30 @@ describe('parseProfile, hostile input', () => {
     ['if', { rules: [{ ...rule, if: { field: 1, in: [] } }] }],
     ['message', { rules: [{ ...rule, message: { nl: {} } }] }],
     ['pattern', { rules: [{ ...rule, check: 'pattern', pattern: '(a+)+' }] }],
+    ['pattern', { rules: [{ ...rule, check: 'pattern', pattern: '(a+){1,50}' }] }],
     ['pattern', { rules: [{ ...rule, check: 'pattern', pattern: '((?:a|b*)c?){2,}' }] }],
   ])('refuses a wrong %s', (_what, part) => {
     expect(() => parseProfile(JSON.stringify({ id: 'x', name: 'x', ...part }))).toThrow();
   });
 
+  it('checks a long pattern quickly', () => {
+    const pattern = '\\['.repeat(50_000);
+    const start = Date.now();
+    parseProfile(
+      JSON.stringify({ id: 'x', name: 'x', rules: [{ ...rule, check: 'pattern', pattern }] }),
+    );
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it('accepts ordinary patterns, and the built-in profiles themselves', () => {
-    for (const pattern of ['[0-9]{9}', '(ab|cd)+', '\\(a+\\)+', '[(a+)]+', 'a+(b+)c?']) {
+    for (const pattern of [
+      '[0-9]{9}',
+      '(ab|cd)+',
+      '\\(a+\\)+',
+      '[(a+)]+',
+      'a+(b+)c?',
+      '([A-Z]+ ?){1,3}',
+    ]) {
       const profile = { id: 'x', name: 'x', rules: [{ ...rule, check: 'pattern', pattern }] };
       expect(() => parseProfile(JSON.stringify(profile)), pattern).not.toThrow();
     }
