@@ -66,7 +66,7 @@ const PATTERNS: ReadonlyArray<readonly [FindingKind, RegExp]> = [
     /<((?:\w+:)?(?:family|given|name|city|streetName|postalCode|streetAddressLine))>[^<\n]+<\//g,
   ],
   // (0010,0010) PN [Jansen^Jan]: a DICOM tag with its value, unlike a tag on its own.
-  ['message', /\(?\b[\dA-Fa-f]{4},[\dA-Fa-f]{4}\)?[^\n]*(?:\^|\[[^\]\n]+\])[^\n]*/g],
+  ['message', /\(?\b[\dA-Fa-f]{4},[\dA-Fa-f]{4}\)?[^\n[^]{0,200}(?:\^|\[[^\]\n]{1,200}\])[^\n]*/g],
   ['email', EMAIL],
   [
     'phone',
@@ -91,6 +91,7 @@ const PATTERNS: ReadonlyArray<readonly [FindingKind, RegExp]> = [
       'giu',
     ),
   ],
+  ['birthdate', new RegExp(`(?<!\\d)${DATE}\\s+(?:geboren|born)${END}`, 'giu')],
   [
     'name',
     new RegExp(
@@ -108,7 +109,9 @@ const PATTERNS: ReadonlyArray<readonly [FindingKind, RegExp]> = [
   ['name', new RegExp(`(?:[Nn]aam|${START}[Nn]ame)\\s*[:=]\\s*${NAME}`, 'gu')],
 ];
 
-const BSN = /(?<![\d.])(?:\d{9}|\d{4}[. ]\d{2}[. ]\d{3}|\d{3}([ .-])\d{3}\1\d{3})(?!\d|\.\d)/g;
+// In one piece, in groups, or digit by digit: 123456782, 123.456.782, 1 2 3 4 5 6 7 8 2.
+const BSN =
+  /(?<![\d.])(?:\d{9}|\d{4}[. /_-]\d{2}[. /_-]\d{3}|\d{3}([ ./_-])\d{3}\1\d{3}|\d([ /_-])\d(?:\2\d){7})(?!\d|\.\d)/g;
 // Written with the year last, first (also as in HL7: 19800101, with or without a time) or in words.
 const DATES = [
   /(?<!\d)(?:0?[1-9]|[12]\d|3[01])([-/.])(?:0?[1-9]|1[0-2])\1(?<year>(?:19|20)\d{2})(?!\d)/g,
@@ -118,6 +121,23 @@ const DATES = [
 
 const PREFIX_ONLY = new RegExp(`^${PREFIXES}$`, 'iu');
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&');
+
+/** Ordinary characters for look-alikes (１２３), and without invisible ones. */
+const plain = (text: string) => text.normalize('NFKC').replace(/\p{Cf}/gu, '');
+
+function findBsn(text: string): string[] {
+  return [...text.matchAll(BSN)]
+    .map(([match]) => match)
+    .filter((match) => {
+      const digits = match.replace(/\D/g, '');
+      // 9999…: test numbers, as in the examples.
+      return isValidBsn(digits) && !digits.startsWith('9999');
+    });
+}
+
+/** The e-mail address is for a reply, so only a BSN in it is refused. */
+export const findInContact = (contact: string): Finding[] =>
+  findBsn(plain(contact)).map((text) => ({ kind: 'bsn', text }));
 
 /** Personal values of the opened message (names, numbers, …) that also occur in the text. */
 function findKnown(text: string, known: readonly string[]): string[] {
@@ -141,15 +161,12 @@ export function findPersonalText(
   now: Date,
   known: readonly string[] = [],
 ): Finding[] {
+  text = plain(text);
   const found: Finding[] = [];
   for (const [kind, pattern] of PATTERNS) {
     for (const [match] of text.matchAll(pattern)) found.push({ kind, text: match });
   }
-  for (const [match] of text.matchAll(BSN)) {
-    const digits = match.replace(/\D/g, '');
-    // 9999…: test numbers, as in the examples.
-    if (isValidBsn(digits) && !digits.startsWith('9999')) found.push({ kind: 'bsn', text: match });
-  }
+  for (const match of findBsn(text)) found.push({ kind: 'bsn', text: match });
   for (const pattern of DATES) {
     for (const m of text.matchAll(pattern)) {
       // A recent date is more likely about the feedback itself ("since 12-12-2026").

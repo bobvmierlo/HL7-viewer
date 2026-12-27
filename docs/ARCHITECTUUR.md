@@ -97,6 +97,13 @@ het resultaat.
 - Alleen Nederlandse zorgberichten; de UN/EDIFACT-directories zelf zitten er niet in. Bronnen:
   [EDIFACT-BRONNEN.md](EDIFACT-BRONNEN.md).
 
+### Anonimiseren
+
+Bekende velden met persoonsgegevens worden vervangen, en een geldig BSN overal in de invoer. Wat kan
+identificeren maar niet wordt aangepast (vrije tekst, documenten, onbekende segmenten en Z-segmenten), wordt met
+zijn pad gemeld. In HL7 v2 geldt dat voor elk segment dat niet in de lijst van bekende segmenten staat
+(`packages/hl7v2-tools/src/anonymise.ts`). Het resultaat is niet gegarandeerd anoniem; de app zegt dat ook.
+
 ### FHIR, CDA/HL7 v3 en DICOM
 
 - `markup` leest JSON en XML zelf in plaats van met de browser, omdat posities in de tekst nodig zijn en
@@ -156,8 +163,11 @@ het resultaat.
   maand, en per maand voor elk woord en land (van Cloudflare), zonder onderling verband. De
   inhoud van een telverzoek wordt niet gelezen, bots worden overgeslagen en Worker-logs staan uit.
   `/bezoekers` toont de totalen, alleen met het wachtwoord van de beheerder (`worker/pages.ts`, zonder
-  scripts). De login is een ondertekende cookie die alleen voor `/bezoekers` geldt (`worker/session.ts`);
+  scripts). De login is een ondertekende cookie die alleen voor `/bezoekers` geldt (`worker/session.ts`) en
+  die bij uitloggen ook op de server vervalt;
   bezoekers van de site krijgen geen cookie. Al het andere blijft statisch.
+- Inloggen, feedback en tellen zijn per IP-adres per minuut begrensd (`ratelimits` in `wrangler.jsonc`).
+  Cloudflare houdt die teller bij; de Worker bewaart het adres niet.
 - Alleen het publieke adres (`SITE_URL`) telt; de offline versie, intranetkopieën en previews niet.
 - De netwerkindicator slaat alleen deze adressen over; de footer benoemt dat.
 
@@ -189,7 +199,11 @@ het resultaat.
 | Maatregel                                                                                                                         | Waarom                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Statische site; de enige server-side code telt bezoeken en bewaart feedback                                                                              | Er is niets dat berichten verwerkt of bewaart                     |
-| CSP (`apps/web/public/_headers`): `default-src 'self'`, `connect-src 'self'`, `script-src 'self'`, `frame-ancestors 'none'`, enz. | Ook een bug of gecompromitteerde dependency kan niets versturen |
+| CSP (`apps/web/public/_headers`): `default-src 'self'`, `connect-src 'self'`, `script-src 'self'`, `frame-ancestors 'none'`, enz. | Houdt achtergrondverzoeken naar andere sites tegen, ook bij een bug. Tegen kwaadaardige code in de pagina zelf is het geen volledige bescherming: een CSP beperkt navigatie en WebRTC niet |
+| Dezelfde CSP als meta-tag in elke pagina | Beschermt ook een kopie op een server die `_headers` niet kent ([EIGEN-HOSTING.md](EIGEN-HOSTING.md)) |
+| WebRTC uitgezet bij het starten (`src/harden.ts`) | Extra drempel, omdat de CSP dit niet dekt |
+| Profielen volledig gecontroleerd bij het importeren; foutpagina in plaats van een leeg scherm | Een verkeerd profiel kan de app niet blijvend onbruikbaar maken |
+| Grenzen aan uitgepakte omvang en aantal elementen (DICOM) en diepte (JSON, XML) | Een bewerkt bestand laat de browser niet vastlopen |
 | Trusted Types met één beleid dat alleen `/sw.js` toestaat                                                                         | DOM-XSS onmogelijk maken                                       |
 | Geen externe CDN's, fonts, analytics of tellers van derden                                                                                   | Nul verzoeken naar derden                                      |
 | ESLint verbiedt `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` en `sendBeacon` in app-code (uitzonderingen: `visit.ts` en `feedback.ts`)                               | Netwerkcode valt op in review                                  |

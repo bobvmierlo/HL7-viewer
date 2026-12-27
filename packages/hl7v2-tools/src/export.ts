@@ -126,16 +126,28 @@ function withGroups(message: Message, ctx: ExportContext): Node[] {
 }
 
 const xmlEscape = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  s
+    // Control characters and lone surrogates cannot occur in XML, not even escaped.
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]|\p{Cs}/gu, '\ufffd')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+/** Names can come from the message (MSH-9, a segment ID): keep only what a name may hold. */
+const xmlName = (name: string) =>
+  name.replace(/[^\p{L}\p{N}_.-]/gu, '_').replace(/^(?![\p{L}_])/u, '_');
 
 function writeXml(node: Node, indent: string, out: string[]) {
+  const name = xmlName(node.name);
   if (node.text !== undefined) {
-    out.push(`${indent}<${node.name}>${xmlEscape(node.text)}</${node.name}>`);
+    out.push(`${indent}<${name}>${xmlEscape(node.text)}</${name}>`);
     return;
   }
-  out.push(`${indent}<${node.name}>`);
+  out.push(`${indent}<${name}>`);
   for (const c of node.children ?? []) writeXml(c, indent + '  ', out);
-  out.push(`${indent}</${node.name}>`);
+  out.push(`${indent}</${name}>`);
 }
 
 function rootName(message: Message, ctx: ExportContext): string {
@@ -147,7 +159,7 @@ function rootName(message: Message, ctx: ExportContext): string {
 
 /** HL7 v2 XML encoding (namespace urn:hl7-org:v2xml). */
 export function toXml(message: Message, ctx: ExportContext): string {
-  const name = rootName(message, ctx);
+  const name = xmlName(rootName(message, ctx));
   const out = ['<?xml version="1.0" encoding="UTF-8"?>', `<${name} xmlns="urn:hl7-org:v2xml">`];
   for (const n of withGroups(message, { ...ctx, structure: name })) writeXml(n, '  ', out);
   out.push(`</${name}>`);

@@ -72,6 +72,9 @@ const UNDEFINED = 0xffffffff;
 const MAX_TEXT = 20_000;
 const MAX_DEPTH = 50;
 const MAX_FINDINGS = 500;
+/** Far more than a real header has; protects the memory of the browser. */
+const MAX_ELEMENTS = 250_000;
+const MAX_INFLATED = 256 * 1024 * 1024;
 
 const hex = (n: number) => n.toString(16).toUpperCase().padStart(4, '0');
 export const formatTag = (tag: string) => `(${tag.slice(0, 4)},${tag.slice(4)})`;
@@ -91,9 +94,16 @@ export function isDicom(bytes: Uint8Array): boolean {
  * padding byte, a checksum and length (8 bytes) or both after the data. A browser rejects that and
  * drops the end of the output, so then it is tried without those bytes.
  */
-async function inflate(bytes: Uint8Array): Promise<{ data: Uint8Array; complete: boolean }> {
+interface Inflated {
+  data: Uint8Array;
+  complete: boolean;
+  /** Stopped because the result became too large. */
+  tooLarge: boolean;
+}
+
+async function inflate(bytes: Uint8Array): Promise<Inflated> {
   const whole = await inflateExact(bytes);
-  if (whole.complete) return whole;
+  if (whole.complete || whole.tooLarge) return whole;
   for (const extra of [1, 8, 9]) {
     const r = await inflateExact(bytes.subarray(0, Math.max(0, bytes.length - extra)));
     if (r.complete) return r;
@@ -101,7 +111,7 @@ async function inflate(bytes: Uint8Array): Promise<{ data: Uint8Array; complete:
   return whole;
 }
 
-async function inflateExact(bytes: Uint8Array): Promise<{ data: Uint8Array; complete: boolean }> {
+async function inflateExact(bytes: Uint8Array): Promise<Inflated> {
   const stream = new DecompressionStream('deflate-raw');
   const writer = stream.writable.getWriter();
   // A failure shows up on the reading side as well.
@@ -110,22 +120,28 @@ async function inflateExact(bytes: Uint8Array): Promise<{ data: Uint8Array; comp
   const reader = stream.readable.getReader();
   const parts: Uint8Array[] = [];
   let complete = true;
+  let size = 0;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
+      size += value.length;
+      if (size > MAX_INFLATED) {
+        void reader.cancel().catch(() => {});
+        return { data: new Uint8Array(), complete: false, tooLarge: true };
+      }
       parts.push(value);
     }
   } catch {
     complete = false;
   }
-  const data = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  const data = new Uint8Array(size);
   let at = 0;
   for (const p of parts) {
     data.set(p, at);
     at += p.length;
   }
-  return { data, complete };
+  return { data, complete, tooLarge: false };
 }
 
 /**
@@ -171,6 +187,8 @@ export async function parseDicom(bytes: Uint8Array, dict: DicomDictionary): Prom
     signed: boolean;
     creators: Map<string, string>;
   }
+
+  let count = 0;
 
   const looksExplicit = (b: Uint8Array, at: number) =>
     VRS.has(decodeLatin1(b.subarray(at + 4, at + 6)));
@@ -236,6 +254,10 @@ export async function parseDicom(bytes: Uint8Array, dict: DicomDictionary): Prom
         return done();
       }
       const path = ctx.path + formatTag(tag);
+      if (++count > MAX_ELEMENTS) {
+        if (count === MAX_ELEMENTS + 1) report('DICOM-002', 'error', 'tooMany', {}, path);
+        return done(false);
+      }
       const def = lookupTag(dict, tag);
       const isPrivate = group % 2 === 1;
       let vr = def?.vr ?? '';
@@ -454,7 +476,8 @@ export async function parseDicom(bytes: Uint8Array, dict: DicomDictionary): Prom
   }
   if (DEFLATED.has(transferSyntax) && transferSyntax.endsWith('.99')) {
     const r = await inflate(bytes.subarray(pos));
-    if (!r.complete) report('DICOM-001', 'error', 'inflate');
+    if (r.tooLarge) report('DICOM-001', 'error', 'tooLarge');
+    else if (!r.complete) report('DICOM-001', 'error', 'inflate');
     data = r.data;
     pos = 0;
   }

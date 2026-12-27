@@ -15,7 +15,7 @@
 
 View and check HL7 v2, FHIR R4, CDA/HL7 v3, EDIFACT (Dutch healthcare messages such as MEDLAB, MEDRAD
 and MEDSPE) and DICOM headers, **entirely in the browser**. No server ever receives your messages: the Content Security
-Policy technically blocks every request to other websites, and after the first visit the tool works
+Policy stops background requests to other websites, and after the first visit the tool works
 offline.
 
 Features: viewer down to sub-subcomponent level, validation against the standard (HL7 v2.1 to v2.9),

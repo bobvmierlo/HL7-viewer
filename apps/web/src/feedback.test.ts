@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findPersonalText, readFeedback } from './feedback';
+import { findInContact, findPersonalText, readFeedback } from './feedback';
 import en from './locales/en.json';
 import nl from './locales/nl.json';
 
@@ -93,4 +93,27 @@ it('has the same texts in both languages', () => {
   for (const key of ['feedback', 'about'] as const) {
     expect(Object.keys(en[key])).toEqual(Object.keys(nl[key]));
   }
+});
+
+describe('evasive spellings', () => {
+  it.each([
+    '123/456/782',
+    '123_456_782',
+    '1 2 3 4 5 6 7 8 2',
+    '１２３４５６７８２',
+    '1234\u200b56782',
+  ])('recognises a BSN written as %s', (text) => {
+    expect(kinds(`Patiënt ${text} klopt niet`)).toContain('bsn');
+  });
+
+  it('refuses a BSN in the address for a reply, not the address itself', () => {
+    expect(findInContact('123456782@example.org')).toHaveLength(1);
+    expect(findInContact('piet@example.org')).toEqual([]);
+  });
+
+  it('stays fast on a text made to slow it down', () => {
+    const start = performance.now();
+    findPersonalText('(0010,0010)['.repeat(340), now);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
 });

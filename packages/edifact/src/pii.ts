@@ -3,6 +3,7 @@ import {
   cryptoRandom,
   Faker,
   isValidBsn,
+  remainingBsns,
   type PiiKind,
   type TextEdit,
 } from '@hl7-viewer/hl7v2-tools';
@@ -171,9 +172,13 @@ function walk(
         value: (e, c = 1) => unescapeEdi(comp(e, c)?.raw ?? '', release),
         visit,
       };
-      RULES[seg.tag]?.(ctx, family);
+      if (Object.hasOwn(RULES, seg.tag)) RULES[seg.tag]!(ctx, family);
       // In 3i, COM is the lab's general comment (free text).
-      const text = FREE_TEXT.has(seg.tag) || (family === '3i' && seg.tag === 'COM');
+      // A segment the message definition does not know can hold anything.
+      const text =
+        FREE_TEXT.has(seg.tag) ||
+        (family === '3i' && seg.tag === 'COM') ||
+        (!info?.key && !Object.hasOwn(RULES, seg.tag) && !/^UN/.test(seg.tag));
       if (freeText && text && seg.elements.some((e) => e.raw !== ''))
         freeText.push(info?.path ?? seg.tag);
     });
@@ -239,6 +244,7 @@ export function anonymiseEdifact(
     },
     freeText,
   );
+  edits.push(...remainingBsns(input, edits, (v) => f.bsn(v)));
   const changed = edits.filter((e) => input.slice(e.start, e.end) !== e.text);
   return {
     output: applyEdits(input, changed),

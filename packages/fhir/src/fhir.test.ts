@@ -289,3 +289,43 @@ describe('personal data', () => {
     expect(detectFhirPersonalData(r)).toEqual([]);
   });
 });
+
+describe('personal data in less common places', () => {
+  it('is replaced or reported', () => {
+    const r = {
+      resourceType: 'Bundle',
+      type: 'collection',
+      entry: [
+        {
+          resource: {
+            resourceType: 'Patient',
+            id: 'p1',
+            name: [{ family: 'FamX', prefix: ['PreX'], suffix: ['SufX'] }],
+            photo: [{ title: 'FotoX' }],
+          },
+        },
+        { resource: { resourceType: 'Coverage', status: 'active', subscriberId: 'PolisX' } },
+        {
+          resource: {
+            resourceType: 'Observation',
+            status: 'final',
+            code: { text: 'TekstX' },
+            subject: { reference: 'http://x/Patient/ExternX' },
+            note: [{ authorString: 'ZusX', text: 'BSN 123456782' }],
+          },
+        },
+      ],
+    };
+    const text = JSON.stringify(r);
+    const { output, freeText } = anonymiseFhir(text, json(text), seeded());
+    for (const gone of ['FamX', 'PreX', 'SufX', 'PolisX', 'ExternX', '123456782']) {
+      expect(output, gone).not.toContain(gone);
+    }
+    expect(freeText).toEqual([
+      'Bundle.entry[0].resource.photo[0].title',
+      'Bundle.entry[2].resource.code.text',
+      'Bundle.entry[2].resource.note[0].authorString',
+      'Bundle.entry[2].resource.note[0].text',
+    ]);
+  });
+});

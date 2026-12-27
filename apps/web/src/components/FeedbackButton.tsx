@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  findInContact,
   findPersonalText,
   MAX_CONTACT,
   MAX_MESSAGE,
@@ -46,7 +47,7 @@ export function FeedbackButton({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (state === 'sending') return;
-    const personal = findPersonalText(message, new Date(), known());
+    const personal = [...findPersonalText(message, new Date(), known()), ...findInContact(contact)];
     setFound(personal);
     if (personal.length) return setState('personal');
     const feedback = readFeedback({ message, contact });

@@ -88,7 +88,7 @@ describe('personal data', () => {
     expect(out.output).toContain('Cardioloog');
     expect(out.output).toContain('Voorbeeldziekenhuis');
     expect(parseV3(out.output).diagnostics).toEqual([]);
-    expect(out.freeText).toHaveLength(2);
+    expect(out.freeText).toHaveLength(3); // the document title and two text blocks
   });
 
   it('is replaced in the search terms of a query', () => {
@@ -97,5 +97,23 @@ describe('personal data', () => {
     const out = anonymiseV3(EXAMPLE_V3, r, seeded()).output;
     expect(out).not.toMatch(/>Vries<|>Jan<|19800101/);
     expect(out).toContain('Patiëntindex');
+  });
+});
+
+describe('contacts in a CDA document', () => {
+  it('are replaced, and titles and results are reported', () => {
+    const text = `<ClinicalDocument xmlns="urn:hl7-org:v3"><title>Brief over JansenX</title>
+<participant typeCode="IND"><associatedEntity classCode="NOK"><telecom value="tel:0612345678"/><associatedPerson><name><given>AnnaX</given><family>JansenX</family><suffix>SrX</suffix></name></associatedPerson></associatedEntity></participant>
+<participant typeCode="IND"><associatedEntity classCode="PROV"><associatedPerson><name>ArtsX</name></associatedPerson></associatedEntity></participant>
+<component><observation><value>Zoon 123456782 belde</value></observation></component></ClinicalDocument>`;
+    const { output, freeText } = anonymiseV3(text, parseV3(text), seeded());
+    for (const gone of ['0612345678', 'AnnaX', 'SrX', '<family>JansenX', '123456782']) {
+      expect(output, gone).not.toContain(gone);
+    }
+    expect(output).toContain('ArtsX');
+    expect(freeText).toEqual([
+      'ClinicalDocument/title',
+      'ClinicalDocument/component/observation/value',
+    ]);
   });
 });

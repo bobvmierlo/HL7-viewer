@@ -3,6 +3,7 @@ import {
   cryptoRandom,
   Faker,
   isValidBsn,
+  remainingBsns,
   type PiiKind,
   type TextEdit,
 } from '@hl7-viewer/hl7v2-tools';
@@ -19,9 +20,12 @@ const PERSONS = new Set([
   'Person',
   'identifiedPerson',
   'relatedSubject',
+  'relatedEntity',
+  'associatedEntity',
   'guardian',
 ]);
-const NOT_PERSONAL = /^(assigned|represented|providerOrganization|author|performer|custodian)/;
+const NOT_PERSONAL =
+  /^(assigned|represented|providerOrganization|scopingOrganization|author|performer|custodian)/;
 
 /** The replacement is only worked out when it is used: recognising alone needs none. */
 type Visit = (kind: PiiKind | 'id', node: V3Node, replacement: () => string) => void;
@@ -57,6 +61,8 @@ function visitPersonal(root: V3Node, f: Faker, visit: Visit, freeText?: string[]
           const fake = f.surname(v);
           return prefix ? fake[1] : fake.filter(Boolean).join(' ');
         });
+      } else if (p.name === 'suffix' || (p.name === 'prefix' && p !== prefix)) {
+        set('name', p, (v) => f.shape('title', v));
       } else if (p.name === 'given') {
         set('name', p, (v) =>
           /^(\p{Lu}\.?)+$/u.test(v)
@@ -96,7 +102,9 @@ function visitPersonal(root: V3Node, f: Faker, visit: Visit, freeText?: string[]
 
   const go = (n: V3Node, person: boolean, as = n.name) => {
     if (n.attribute) return;
-    if (PERSONS.has(n.name)) person = true;
+    // A participant can also be a care provider (class PROV).
+    const provider = attribute(n.el, 'classCode') === 'PROV';
+    if (PERSONS.has(n.name)) person = !provider;
     else if (NOT_PERSONAL.test(n.name)) person = false;
     const extension = attr(n, 'extension');
     if (isBsn(n.el)) return set('bsn', extension, (v) => f.bsn(v));
@@ -119,6 +127,11 @@ function visitPersonal(root: V3Node, f: Faker, visit: Visit, freeText?: string[]
       for (const c of n.children) if (c.name === 'value') go(c, true, query);
       return;
     }
+    // The title of the document itself, and results in words or as a file, can name the patient.
+    const loose =
+      (n.name === 'title' && n.path.split('/').at(-2) === 'ClinicalDocument') ||
+      (n.name === 'value' && !!n.value?.trim());
+    if (loose) return void freeText?.push(n.path);
     if (n.name === 'text' || n.name === 'originalText') {
       if (n.el.children.length) freeText?.push(n.path);
       return;
@@ -149,10 +162,11 @@ export function anonymiseV3(
   const edits: TextEdit[] = [];
   const originals: string[] = [];
   const freeText: string[] = [];
+  const f = new Faker(random);
   if (result.root) {
     visitPersonal(
       result.root,
-      new Faker(random),
+      f,
       (_kind, node, replacement) => {
         const original = tidy(node.value!);
         const value = replacement();
@@ -163,5 +177,8 @@ export function anonymiseV3(
       freeText,
     );
   }
+  const rest = remainingBsns(input, edits, (v) => f.bsn(v));
+  edits.push(...rest);
+  originals.push(...rest.map((e) => input.slice(e.start, e.end)));
   return { output: applyEdits(input, edits), replaced: edits.length, originals, freeText };
 }

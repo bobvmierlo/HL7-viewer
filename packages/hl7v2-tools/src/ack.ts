@@ -48,6 +48,13 @@ export function formatHl7DateTime(d: Date): string {
   );
 }
 
+/** Without separators at the end; any character can be one, so no regular expression. */
+function trimEnd(text: string, separator: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === separator) end--;
+  return text.slice(0, end);
+}
+
 /**
  * Build an acknowledgement for a message: sender and receiver swapped, MSA with the original
  * control ID and, for errors, ERR segments in the layout of the message's version (ERR-1 up to
@@ -78,7 +85,7 @@ export function buildAck(message: Message, options: AckOptions): string {
     fieldRaw(4),
     now,
     '',
-    messageType.join(c).replace(new RegExp(`\\${c}+$`), ''),
+    trimEnd(messageType.join(c), c),
     esc(controlId),
     fieldRaw(11),
     fieldRaw(12),
@@ -90,25 +97,24 @@ export function buildAck(message: Message, options: AckOptions): string {
     options.code === 'AA' || options.code === 'CA' ? [] : (options.diagnostics ?? []);
   const shown = findings.slice(0, options.maxErrors ?? 20);
   const textMessage = !modern && shown[0] ? esc(describe(shown[0])) : '';
-  lines.push(
-    ['MSA', options.code, esc(originalId), textMessage].join(f).replace(new RegExp(`\\${f}+$`), ''),
-  );
+  lines.push(trimEnd(['MSA', options.code, esc(originalId), textMessage].join(f), f));
 
   for (const d of shown) {
     const p = d.path ? parsePath(d.path) : undefined;
     const [code, text] = errorCode(d.code);
     if (modern) {
       const erl = p
-        ? [
-            p.segment,
-            p.segmentIndex,
-            p.field ?? '',
-            p.field ? p.repetition : '',
-            p.component ?? '',
-            p.subcomponent ?? '',
-          ]
-            .join(c)
-            .replace(new RegExp(`\\${c}+$`), '')
+        ? trimEnd(
+            [
+              p.segment,
+              p.segmentIndex,
+              p.field ?? '',
+              p.field ? p.repetition : '',
+              p.component ?? '',
+              p.subcomponent ?? '',
+            ].join(c),
+            c,
+          )
         : '';
       const err = [
         'ERR',

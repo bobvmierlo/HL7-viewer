@@ -106,10 +106,10 @@ function page(title: string, body: string): string {
 
 const icon = (size: number) => `<img src="/icon.svg" alt="" width="${size}" height="${size}">`;
 
-export function loginPage(problem?: 'wrong' | 'unset'): string {
+export function loginPage(problem?: 'wrong' | 'unset' | 'often'): string {
   const form = `<form method="post" action="${VISITS_PAGE}">
 <label>Wachtwoord<input type="password" name="password" autocomplete="current-password" required autofocus${problem ? ' aria-invalid="true" aria-describedby="problem"' : ''}></label>
-${problem ? '<p class="bad" id="problem" role="alert">Dit wachtwoord klopt niet.</p>' : ''}
+${problem ? `<p class="bad" id="problem" role="alert">${problem === 'often' ? 'Te veel pogingen. Probeer het over een minuut opnieuw.' : 'Dit wachtwoord klopt niet.'}</p>` : ''}
 <button class="main">Inloggen</button></form>`;
   const unset = `<p class="bad" role="alert">Er is nog geen wachtwoord ingesteld. Voeg in Cloudflare het secret <code>VISITS_PASSWORD</code> toe.</p>`;
   return page(

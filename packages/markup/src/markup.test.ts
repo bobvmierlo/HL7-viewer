@@ -71,3 +71,13 @@ describe('parseXml', () => {
     expect(attribute(root!, 'v')).toBe(value);
   });
 });
+
+describe('large input', () => {
+  it('stays fast with very many keys or attributes', () => {
+    const names = Array.from({ length: 50_000 }, (_, i) => `k${i}`);
+    const start = performance.now();
+    parseJson(`{${names.map((n) => `"${n}":1`).join(',')}}`);
+    parseXml(`<a ${names.map((n) => `${n}="1"`).join(' ')}/>`);
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+});

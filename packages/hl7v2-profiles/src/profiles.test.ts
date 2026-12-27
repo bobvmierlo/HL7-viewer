@@ -3,6 +3,7 @@ import { parseHl7v2 } from '@hl7-viewer/hl7v2-parser';
 import { validateInput } from '@hl7-viewer/hl7v2-validator';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  BUILT_IN_PROFILES,
   applyProfiles,
   assembleSurname,
   nlPatient,
@@ -195,5 +196,53 @@ describe('NL display', () => {
     expect(assembleSurname(fn, 'NL3')).toBe('de Boer-van Dijk');
     expect(assembleSurname(fn, 'NL4')).toBe('van Dijk-de Boer');
     expect(assembleSurname(['Jansen'], '')).toBe('Jansen');
+  });
+});
+
+describe('parseProfile, hostile input', () => {
+  const rule = { id: 'r', severity: 'info', field: 'PID-3', check: 'present', message: 'm' };
+  it.each<[string, Record<string, unknown>]>([
+    ['name', { name: { nl: {} } }],
+    ['description', { description: { nl: 1 } }],
+    ['versions', { versions: [{}] }],
+    ['sources', { sources: [{ url: 'x' }] }],
+    ['placement', { placements: [{}] }],
+    ['placement', { placements: [{ segment: 'ZPV', structures: 'x', after: 'PID' }] }],
+    ['element', { elements: { 'PID-3': null } }],
+    ['table', { tables: { '0001': { values: { M: {} } } } }],
+    ['when', { rules: [{ ...rule, when: {} }] }],
+    ['if', { rules: [{ ...rule, if: { field: 1, in: [] } }] }],
+    ['message', { rules: [{ ...rule, message: { nl: {} } }] }],
+    ['pattern', { rules: [{ ...rule, check: 'pattern', pattern: '(a+)+' }] }],
+    ['pattern', { rules: [{ ...rule, check: 'pattern', pattern: '(a+){1,50}' }] }],
+    ['pattern', { rules: [{ ...rule, check: 'pattern', pattern: '((?:a|b*)c?){2,}' }] }],
+  ])('refuses a wrong %s', (_what, part) => {
+    expect(() => parseProfile(JSON.stringify({ id: 'x', name: 'x', ...part }))).toThrow();
+  });
+
+  it('checks a long pattern quickly', () => {
+    const pattern = '\\['.repeat(50_000);
+    const start = Date.now();
+    parseProfile(
+      JSON.stringify({ id: 'x', name: 'x', rules: [{ ...rule, check: 'pattern', pattern }] }),
+    );
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
+  it('accepts ordinary patterns, and the built-in profiles themselves', () => {
+    for (const pattern of [
+      '[0-9]{9}',
+      '(ab|cd)+',
+      '\\(a+\\)+',
+      '[(a+)]+',
+      'a+(b+)c?',
+      '([A-Z]+ ?){1,3}',
+    ]) {
+      const profile = { id: 'x', name: 'x', rules: [{ ...rule, check: 'pattern', pattern }] };
+      expect(() => parseProfile(JSON.stringify(profile)), pattern).not.toThrow();
+    }
+    for (const p of BUILT_IN_PROFILES) {
+      expect(() => parseProfile(JSON.stringify({ ...p, id: 'copy' }))).not.toThrow();
+    }
   });
 });

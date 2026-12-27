@@ -1,4 +1,5 @@
-import { CITIES, fakeBsn, GIVEN_NAMES, sameShape, STREETS, SURNAMES } from './fake.js';
+import type { TextEdit } from './edit.js';
+import { CITIES, fakeBsn, GIVEN_NAMES, isValidBsn, sameShape, STREETS, SURNAMES } from './fake.js';
 
 /** Fictitious values for one anonymisation run, shared by the message formats. */
 export class Faker {
@@ -61,6 +62,35 @@ export class Faker {
     const m = /^(\+\d{2}|00\d{2}|0)?(.*)$/.exec(original)!;
     return (m[1] ?? '') + this.shape('phone', m[2]!);
   }
+}
+
+// Not part of a longer number, a word, an OID or a UUID.
+const BSN = /(?<![\p{L}\d.-])\d{9}(?![\p{L}\d]|[.-]\d)/gu;
+
+/** Every number in a text that passes the 11-proef and is not a 9999 test number. */
+export function* findBsns(text: string): Generator<{ value: string; start: number; end: number }> {
+  for (const m of text.matchAll(BSN)) {
+    const value = m[0];
+    if (!isValidBsn(value) || value.startsWith('9999')) continue;
+    yield { value, start: m.index, end: m.index + value.length };
+  }
+}
+
+/** Edits for the BSNs that `edits` does not cover: in free text, Z-segments, unexpected fields. */
+export function remainingBsns(
+  input: string,
+  edits: readonly TextEdit[],
+  replacement: (bsn: string) => string,
+): TextEdit[] {
+  const sorted = [...edits].sort((a, b) => a.start - b.start);
+  const out: TextEdit[] = [];
+  let i = 0;
+  for (const { value, start, end } of findBsns(input)) {
+    while (i < sorted.length && sorted[i]!.end <= start) i++;
+    if (i < sorted.length && sorted[i]!.start < end) continue;
+    out.push({ start, end, text: replacement(value) });
+  }
+  return out;
 }
 
 export function cryptoRandom(): number {

@@ -8,7 +8,7 @@
     "requests_zero": "0 outgoing requests since load",
     "requests_other": "{{count}} outgoing requests since load",
     "requests_one": "1 outgoing request since load",
-    "explanation": "Your message never leaves your computer. There is no server that receives messages, and the browser technically blocks every request to other websites. After the first visit this tool also works offline.",
+    "explanation": "Your message never leaves your computer. There is no server that receives messages, and the browser does not allow this page to send data to other websites in the background. After the first visit this tool also works offline.",
     "none": "Since loading, this page has sent nothing to a server, apart from the anonymous visit count (see the bottom of the page) and feedback you send yourself.",
     "listTitle": "Requests that left the browser since loading:",
     "kind": {
@@ -324,7 +324,9 @@
       "otherSyntax": "The data is encoded differently from what the transfer syntax says",
       "noTransferSyntax": "Transfer syntax (0002,0010) is missing",
       "missing": "{{name}} {{tag}} is missing",
-      "differs": "{{name}} in the file header differs from the one in the data"
+      "differs": "{{name}} in the file header differs from the one in the data",
+      "tooLarge": "The compressed data is too large to read once unpacked (over 256 MB)",
+      "tooMany": "More than 250,000 elements; the rest was not read"
     }
   },
   "grid": {
@@ -376,10 +378,10 @@
     "ackWarnings": "Also include warnings as ERR",
     "exportTitle": "Export of message {{n}} ({{format}})",
     "exportNote": "Values are decoded; element names follow the HL7 v2 XML encoding.",
-    "anonymised": "{{count}} values replaced with fictitious data (consistent within this input). Undo: Ctrl+Z in the editor.",
-    "nothingReplaced": "No personal data found in the known fields.",
-    "freeText": "Free text was not changed and may still contain personal data: {{paths}}. Please check it yourself.",
-    "anonymiseHelp": "Replaces names, BSN, IDs, birth date, address, phone and e-mail in PID, NK1, GT1, IN1, MRG and PV1.",
+    "anonymised": "{{count}} values replaced with fictitious data (consistent within this input). This does not guarantee that the message is anonymous: check it before you share it. Undo: Ctrl+Z in the editor.",
+    "nothingReplaced": "No personal data found in the known fields. Check the message yourself before you share it.",
+    "freeText": "Not changed, but this may contain personal data: {{paths}}. Please check it yourself.",
+    "anonymiseHelp": "Replaces names, IDs, birth date, address, phone and e-mail of the patient and relatives in the known fields, and a BSN anywhere. Free text, documents and unknown (Z) segments are reported, not changed.",
     "anonymiseDocHelp": "Replaces the name, BSN, other identifiers, date of birth, address, phone and e-mail of the patient and relatives."
   },
   "pii": {
@@ -816,5 +818,11 @@
       "personal": "patient data",
       "retired": "retired in the current standard"
     }
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "The page could not show this. Nothing was sent. Your message was not saved; paste it again after reloading.",
+    "reload": "Reload",
+    "withoutProfiles": "Reload without own profiles"
   }
 }

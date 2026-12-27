@@ -59,6 +59,9 @@ export function saveActive(ids: string[]): void {
   else localStorage.setItem(ACTIVE_KEY, JSON.stringify(ids));
 }
 
+/** Back to the default choice; own profiles stay available. */
+export const resetActive = () => localStorage.removeItem(ACTIVE_KEY);
+
 /** Built-in profiles first, then own ones; an own profile cannot take a built-in id. */
 export function allProfiles(own: Profile[]): Profile[] {
   const builtIn = new Set(BUILT_IN_PROFILES.map((p) => p.id));

@@ -97,6 +97,17 @@ test.describe('privacy guarantees', () => {
     expect(blocked).toBe(true);
   });
 
+  test('the page has the same policy itself, and no WebRTC', async ({ page }) => {
+    await page.goto('/');
+    const csp = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content');
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("connect-src 'self'");
+    expect(csp).not.toContain('upgrade-insecure-requests');
+    expect(await page.evaluate(() => typeof window.RTCPeerConnection)).toBe('undefined');
+  });
+
   test('input field has spellcheck and autocomplete disabled', async ({ page }) => {
     await page.goto('/');
     const input = page.getByTestId('hl7-input');

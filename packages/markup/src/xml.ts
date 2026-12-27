@@ -200,6 +200,7 @@ export function parseXml(input: string): XmlResult {
       continue;
     }
     const attributes: XmlAttribute[] = [];
+    const names = new Set<string>();
     let selfClosing = false;
     for (;;) {
       match(SPACE);
@@ -231,9 +232,10 @@ export function parseXml(input: string): XmlResult {
         pos = next < 0 ? input.length : next + 1;
         break;
       }
-      if (attributes.some((a) => a.qname === name)) {
+      if (names.has(name)) {
         report('xmlDuplicate', at, end + 1, { attribute: name });
       }
+      names.add(name);
       attributes.push({
         name: name.slice(name.indexOf(':') + 1),
         qname: name,
