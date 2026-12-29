@@ -2,6 +2,13 @@ import type { TextEdit } from './edit.js';
 import { CITIES, fakeBsn, GIVEN_NAMES, isValidBsn, sameShape, STREETS, SURNAMES } from './fake.js';
 
 /** Fictitious values for one anonymisation run, shared by the message formats. */
+/** `Lange Kerkstraat 12 a` → `Lange Kerkstraat` and `12 a`; undefined without a house number. */
+export function splitStreet(line: string): [street: string, number: string] | undefined {
+  // Starts at a character that is not a space, so a long row of spaces is read only once.
+  const m = /\S\s+\d/.exec(line);
+  return m ? [line.slice(0, m.index + 1), line.slice(m.index + m[0].length - 1)] : undefined;
+}
+
 export class Faker {
   private readonly maps = new Map<string, Map<string, string>>();
   private readonly counters = new Map<string, number>();

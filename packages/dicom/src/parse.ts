@@ -221,7 +221,7 @@ export async function parseDicom(bytes: Uint8Array, dict: DicomDictionary): Prom
     }
     if (BINARY.has(vr)) return { value: '', binary: true, truncated: false };
     const raw = s.bytes.subarray(at, at + Math.min(length, MAX_TEXT));
-    const text = (LOCALISED.has(vr) ? decode : decodeLatin1)(raw).replace(/[\0 ]+$/, '');
+    const text = withoutPadding((LOCALISED.has(vr) ? decode : decodeLatin1)(raw));
     return {
       ...plain,
       value: FREE_TEXT.has(vr)
@@ -523,13 +523,20 @@ function realDate(v: string): boolean {
   return date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
 }
 
+/** Without the spaces and NULs at the end that make a value an even length. */
+function withoutPadding(s: string): string {
+  let end = s.length;
+  while (end > 0 && (s[end - 1] === ' ' || s[end - 1] === '\0')) end--;
+  return s.slice(0, end);
+}
+
 const INVALID: Record<string, (v: string) => boolean> = {
   // The old notation with dots is still read everywhere.
   DA: (v) => !realDate(v.replaceAll('.', '')),
   TM: (v) => !/^([01]\d|2[0-3])(:?[0-5]\d(:?([0-5]\d|60)(\.\d{1,6})?)?)?$/.test(v),
   UI: (v) => !/^(0|[1-9]\d*)(\.(0|[1-9]\d*))*$/.test(v),
   IS: (v) => !/^[+-]?\d+$/.test(v),
-  DS: (v) => !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v),
+  DS: (v) => !/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(v),
   AS: (v) => !/^\d{3}[DWMY]$/.test(v),
   CS: (v) => !/^[A-Z0-9 _]*$/.test(v),
 };

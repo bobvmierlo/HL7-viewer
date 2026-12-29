@@ -2,6 +2,13 @@
 
 Alle noemenswaardige wijzigingen. Versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.16.2] - 2026-12-29
+
+### Hersteld
+
+- Een bestand met een extreem lange verwijzing, adresregel of waarde kon de pagina bij FHIR, CDA en DICOM
+  seconden laten vastlopen. Gevonden door de codecontrole van GitHub (CodeQL).
+
 ## [0.16.1] - 2026-12-27
 
 ### Hersteld
@@ -460,6 +467,7 @@ Eerste publieke release: HL7 v2-viewer die volledig in de browser werkt.
   versie; OBX-5 krijgt het datatype uit OBX-2.
 - Interface in het Nederlands en Engels; donkere modus volgt de systeeminstelling.
 
+[0.16.2]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.16.2
 [0.16.1]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.16.1
 [0.16.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.16.0
 [0.15.0]: https://github.com/bobvmierlo/HL7-viewer/releases/tag/v0.15.0

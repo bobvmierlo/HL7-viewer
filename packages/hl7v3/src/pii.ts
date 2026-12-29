@@ -4,6 +4,7 @@ import {
   Faker,
   isValidBsn,
   remainingBsns,
+  splitStreet,
   type PiiKind,
   type TextEdit,
 } from '@hl7-viewer/hl7v2-tools';
@@ -86,8 +87,8 @@ function visitPersonal(root: V3Node, f: Faker, visit: Visit, freeText?: string[]
     const number = (of: string, v: string) =>
       f.map('houseNumber', `${of}|${v}`, () => String(1 + Math.floor(f.random() * 150)));
     const line = (v: string) => {
-      const m = /^(.*?\S)\s+(\d.*)$/.exec(v);
-      return m ? `${f.street(m[1]!)} ${number(m[1]!, m[2]!)}` : f.street(v);
+      const parts = splitStreet(v);
+      return parts ? `${f.street(parts[0])} ${number(...parts)}` : f.street(v);
     };
     for (const p of n.children) {
       if (p.attribute || p.name === 'country' || p.name === 'useablePeriod') continue;
