@@ -4,6 +4,7 @@ import {
   Faker,
   isValidBsn,
   remainingBsns,
+  splitStreet,
   type PiiKind,
   type TextEdit,
 } from '@hl7-viewer/hl7v2-tools';
@@ -93,9 +94,10 @@ function name(n: FhirNode, f: Faker, visit: Visit) {
 }
 
 function streetLine(f: Faker, line: string): string {
-  const m = /^(.*?\S)\s+(\d.*)$/.exec(line);
-  if (!m) return f.street(line);
-  return `${f.street(m[1]!)} ${houseNumber(f, m[1]!, m[2]!)}`;
+  const parts = splitStreet(line);
+  if (!parts) return f.street(line);
+  const [street, number] = parts;
+  return `${f.street(street)} ${houseNumber(f, street, number)}`;
 }
 const houseNumber = (f: Faker, street: string, v: string) =>
   f.map('houseNumber', `${street}|${/^\d+/.exec(v)?.[0] ?? v}`, () =>
@@ -157,6 +159,10 @@ function mayBePersonal(n: FhirNode, person: boolean): boolean {
   return n.type === 'string' && !LABELS.test(parent) && (person || n.name === 'title');
 }
 
+/** `https://server/fhir/Patient/123` → `Patient`. */
+const typeInReference = (reference: string): string =>
+  reference.split('/').at(-2)?.split(/\W/).at(-1) ?? '';
+
 /** Every personal value of a patient, relative or other person, with a fictitious replacement. */
 function visitPersonal(root: FhirNode, f: Faker, visit: Visit, freeText?: string[]) {
   /** Links keep working: `Patient/123` changes everywhere, also when the patient is not included. */
@@ -183,7 +189,7 @@ function visitPersonal(root: FhirNode, f: Faker, visit: Visit, freeText?: string
       const type =
         childValue(n, 'type') ||
         (ref?.value && resolveReference(n, ref.value)?.type) ||
-        (/(\w+)\/[^/]+$/.exec(ref?.value ?? '')?.[1] ?? '');
+        typeInReference(ref?.value ?? '');
       const subject = n.name === 'subject' || n.name === 'patient' || n.name === 'beneficiary';
       if (PERSONS.has(type) || (subject && !type)) {
         set(visit, 'name', child(n, 'display'), (v) => wholeName(f, v));

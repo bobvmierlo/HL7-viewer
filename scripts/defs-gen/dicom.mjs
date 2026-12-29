@@ -24,9 +24,14 @@ const xml = (
 ).toString('utf8');
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-const text = (s) =>
+/** Without tags: of every part after a `<`, only what comes after the `>`. */
+const withoutTags = (s) =>
   s
-    .replace(/<[^>]+>/g, '')
+    .split('<')
+    .map((part, i) => (i ? part.slice(part.indexOf('>') + 1) : part))
+    .join('');
+const text = (s) =>
+  withoutTags(s)
     .replace(/&(\w+);/g, (m, n) => ENTITIES[n] ?? m)
     .replace(/[\u200b\u00ad]/g, '')
     .replace(/\s+/g, ' ')

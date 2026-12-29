@@ -138,3 +138,19 @@ describe('limits', () => {
     expect(r.diagnostics.map((d) => d.message)).toContain('dicom.tooLarge');
   });
 });
+
+describe('very long values', () => {
+  it('do not take long, and lose only the padding at the end', async () => {
+    const start = performance.now();
+    const digits = Array.from({ length: 20 }, (_, i): WriteElement => [
+      `0009${(0x1001 + i).toString(16)}`,
+      'DS',
+      '1'.repeat(19_000) + 'x',
+    ]);
+    const spaces: WriteElement = ['00104000', 'LT', 'a' + ' '.repeat(19_000) + 'b  '];
+    const r = await parseDicom(file(...digits, spaces), dict);
+    expect(performance.now() - start).toBeLessThan(2000);
+    const value = r.elements.find((e) => e.path === '(0010,4000)')!.value;
+    expect(value).toBe('a' + ' '.repeat(19_000) + 'b');
+  });
+});

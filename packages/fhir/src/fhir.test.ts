@@ -290,6 +290,51 @@ describe('personal data', () => {
   });
 });
 
+describe('very long values', () => {
+  it('do not take long, in references and in addresses', () => {
+    const n = 200_000;
+    const start = performance.now();
+    for (const reference of ['A'.repeat(n), '/_history/'.repeat(n / 10) + '\n\n']) {
+      const text = JSON.stringify({
+        resourceType: 'Observation',
+        status: 'final',
+        code: { text: 'x' },
+        subject: { reference, display: 'JansenX' },
+      });
+      anonymiseFhir(text, json(text), seeded());
+    }
+    const text = JSON.stringify({
+      resourceType: 'Patient',
+      address: [{ line: ['a 1'.repeat(n / 3) + '\n', 'a' + ' '.repeat(n) + 'b'] }],
+    });
+    anonymiseFhir(text, json(text), seeded());
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('a reference with a server and a version still finds the resource and its type', () => {
+    const text = JSON.stringify({
+      resourceType: 'Bundle',
+      type: 'collection',
+      entry: [
+        { resource: { resourceType: 'Patient', id: 'p1' } },
+        {
+          resource: {
+            resourceType: 'Observation',
+            status: 'final',
+            code: { text: 'x' },
+            subject: { reference: 'https://x/fhir/Patient/p1/_history/2' },
+            performer: [{ reference: 'https://x/fhir/Patient/p9', display: 'JansenX' }],
+          },
+        },
+      ],
+    });
+    const r = json(text);
+    const subject = at(r, 'Bundle.entry[1].resource.subject');
+    expect(resolveReference(subject, subject.children[0]!.value!)?.type).toBe('Patient');
+    expect(anonymiseFhir(text, r, seeded()).output).not.toContain('JansenX');
+  });
+});
+
 describe('personal data in less common places', () => {
   it('is replaced or reported', () => {
     const r = {

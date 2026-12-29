@@ -3,6 +3,7 @@ import { preloadAll } from '@hl7-viewer/hl7v2-defs';
 import { parseHl7v2, unescapeValue, DEFAULT_ENCODING } from '@hl7-viewer/hl7v2-parser';
 import { validateInput, validateMessage } from '@hl7-viewer/hl7v2-validator';
 import {
+  splitStreet,
   anonymise,
   applyEdits,
   buildAck,
@@ -342,5 +343,14 @@ describe('robustness', () => {
     const xml = toXml(m, { defs: ref.versions.get('2.5')! });
     expect(xml).not.toContain('<script');
     expect(xml).not.toContain('\u0001');
+  });
+});
+
+describe('splitStreet', () => {
+  it('splits at the first house number', () => {
+    expect(splitStreet('Lange Kerkstraat 12 a')).toEqual(['Lange Kerkstraat', '12 a']);
+    expect(splitStreet('Plein 1945  7')).toEqual(['Plein', '1945  7']);
+    expect(splitStreet('Kerkstraat')).toBeUndefined();
+    expect(splitStreet('12 Kerkstraat')).toBeUndefined();
   });
 });

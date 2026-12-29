@@ -347,8 +347,9 @@ export function resolveReference(node: FhirNode, reference: string): FhirNode | 
   let root = node;
   while (root.parent) root = root.parent;
   const map = resourcesOf(root);
-  const plain = reference.replace(/\/_history\/.*$/, '');
-  return map.get(plain) ?? map.get(/[A-Z][A-Za-z]+\/[A-Za-z0-9\-.]+$/.exec(plain)?.[0] ?? '');
+  const plain = reference.split('/_history/', 1)[0]!;
+  // `https://server/fhir/Patient/123` also finds `Patient/123`.
+  return map.get(plain) ?? map.get(plain.split('/').slice(-2).join('/'));
 }
 
 function checkReferences(
